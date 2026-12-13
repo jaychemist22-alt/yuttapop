@@ -22289,11 +22289,11 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
 })();
 
 /* [v8.6.2-auto-deploy] */
-/* ยุทธภพพเนจร v8.6.2 (v3-modular) · 08f-ui-clean-dialogs-hub.js (Gemini · 2026-12-13)
- * FULL v8.6 INTEGRATION + 37-FILE CODEBASE AUDIT (28 VERIFIED BUGS FIXED: B1-B28) + CLEAN NPC DIALOGS + 5-TAB HUB + MOBILE POLISH
+/* ยุทธภพพเนจร v8.6.5 (v3-modular) · 08f-ui-clean-dialogs-hub.js (Gemini · 2026-12-14)
+ * FULL v8.6 INTEGRATION + 37-FILE CODEBASE AUDIT (31 VERIFIED BUGS FIXED: B1-B31) + GUARD-CANCEL ATTACK & AUTO-RESUME PARRY + SECT NEIGONG & SKILL MASTER NPCS (ALL 8 SECTS) + CLEAN NPC DIALOGS + 5-TAB HUB + MOBILE POLISH
  * Loads LAST (after 06s-cultivation-9yin.js). Strictly disabled under ST_LEGACY.
  *
- * ALL 28 VERIFIED BUGS FIXED AUTOMATICALLY (B1-B24 + 4 NEW v8.6 `06s` FIXES B25-B28):
+ * ALL 31 VERIFIED BUGS FIXED AUTOMATICALLY (B1-B28 + 3 NEW UI/MINIMAP FIXES B29-B31):
  * [B1] Spatial-Grid Desync (06r+06a+06j): Rebuilds `grid` after `zoneDerived()` + snaps 06j inn/forge behind NPCs.
  * [B2] Peace Mode vs Caravan Bandits/Guards (06o+07b): Allows hitting & auto-aiming `bandit67`/`guard67`.
  * [B3] Free PK Karma Penalty on Caravan/Party (06o+07b): Zero pink/karma on `bandit67`/`guard67` & blocks false pink on own Party.
@@ -22322,11 +22322,29 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  * [B24] Stuck Modals/Tooltips + Stale HUD Hint + HP Overflow (08c+08d+07b+06q): Hides #sc613Card/#st612Tip on `clearInput`,
  * updates Qi Yu HUD hint text, and clamps `P.hp <= P.mhp` after buffs expire.
  * [B25] 06s Cultivation Infinite Stat Stacking (06s): `statPas()` stacked `mParryE +20` (wind3), `gCritD +0.25/+0.40` (moon3),
- *       `gCrit +0.07` (moon1 Lv.15), and `qiRM *1.15` (jade1 Lv.15) on every `applyStats()`/`warpTo()`/`wear()`! Fixed via delta undo.
+ * `gCrit +0.07` (moon1 Lv.15), and `qiRM *1.15` (jade1 Lv.15) on every `applyStats()`/`warpTo()`/`wear()`! Fixed via delta undo.
  * [B26] 06s Wind T2 Lv.15 Wall-Slam `blocked(x, y)` NaN Bug (06s+03): `blocked()` called without radius `r` -> `NaN` -> never triggered!
  * [B27] 06s Cultivation Ink-Jade & Mobile UI Polish + Exact 17-Key Save Sync (06s+08e+06e): Styles `.c86ng`/`.c86card`/`.c86sk` buttons
- *       for dark Ink-Jade & mobile touch, fixes duplicate "แต้มวิชา พลังฝึก" text, and calls `CULT86.save()` in `P66_CORE.exportSave()`.
+ * for dark Ink-Jade & mobile touch, fixes duplicate "แต้มวิชา พลังฝึก" text, and calls `CULT86.save()` in `P66_CORE.exportSave()`.
  * [B28] 06s `parryE` Clamp on Unequipping Wind T3 + Safe `wear()` / Dev Panel Synergy.
+ * [B29] Top-Left Player Card (`#me .who`) Text Overlap + Bar Clipping (styles.css+09d): Adds ellipsis clipping on `#me .who b`
+ * and `#me .who span` so GM Luo Feng / long sect names NEVER bleed over realm/level text; gives `.bar.rg`/`.bar.qg` clean height.
+ * [B30] Top-Center HUD Overlap (`#pk84Btn` + `#lfBar`) (06o+09d+styles.css): Keeps `#pk84Btn` cleanly stacked inside `#hudTopCenter`
+ * with 5px gap and gives `#lfBar` a crisp dark Ink-Jade backdrop card so text never collides or washes out on bright floors.
+ * [B31] Top-Right Minimap (`#mm` & `#zn`) Click-to-Expand Unresponsive (styles.css+08b): `#mm` inherited `pointer-events:none` from `#ui`!
+ * Restores `pointer-events:auto` + stopPropagation on pointerdown (no accidental attack) + tap/click to expand 2-level map (`openWm(1)`),
+ * and updates the 13-map label in `#mm611` to dynamically match all 16 zones.
+ * [F1] Authentic 9Yin Sect Neigong Master & Sect Skill Master NPCs in ALL 8 Sects (`sect_cloud`..`sect_venom`):
+ * - Spawns 2 interactive masters in every sect courtyard (`อาจารย์ถ่ายทอดปราณ` & `อาจารย์ถ่ายทอดวิชา`), indexed in `grid` + Minimap Level 1.
+ * - Neigong NPC: Suppresses silent auto-unlock at Lv.10; grants Tier 2 Lv.1 when Tier 1 hits Lv.10, Tier 3 Lv.1 when Tier 2 hits Lv.10,
+ * and exchanges/sells Tier 1/2/3 Lv.11-15 manuals (requires that tier >= Lv.10) via Silver, Honor, Script Fragments, or Achievement.
+ * - Skill NPC: Unlocks Skill Set 2 (requires Neigong Tier 2) & Skill Set 3 (requires Neigong Tier 3) + grants missing training weapon,
+ * and exchanges/sells Advanced Skill manuals Lv.4-6 (requires skill >= Lv.3) via Silver, Honor, or Script Fragments.
+ * [F2] Guard-Cancel Attack/Skill & Auto-Resume Parry While Held (04+08+09a):
+ *      - Fixes PC chorded mouse buttons (holding Right-Click + clicking Left-Click via `mousedown`/`mouseup` + `e.buttons` sync + fast-tap buffer).
+ *      - Allows attacking (`I.atk`) or casting ready skills (`I.cast`) while holding Guard (Right-Click / Space / Touch `#bP`):
+ *        Guard drops cleanly for the attack/skill duration, and automatically resumes once finished if Guard is still held.
+ *      - Prevents infinite free Perfect Parry (`ปัดสมบูรณ์`) exploit on auto-resumed guard while keeping normal 75% guard & parryProc intact.
  */
 (function () {
  'use strict';
@@ -22340,6 +22358,25 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  function byId(id) { return hasDom() && document.getElementById ? document.getElementById(id) : null; }
  function silverNow() { return (typeof S6 === 'object' && S6) ? (S6.silver | 0) : 0; }
  function honorNow() { return (typeof S6 === 'object' && S6) ? (S6.honor | 0) : 0; }
+ function fragNow() { return (typeof W3 === 'object' && W3) ? (W3.frag | 0) : 0; }
+ function paySilver86(n) {
+ if (typeof S6 !== 'object' || !S6 || (S6.silver | 0) < n) return false;
+ S6.silver -= n;
+ try { if (typeof s6Save === 'function') s6Save(); } catch (e) {}
+ return true;
+ }
+ function payHonor86(n) {
+ if (typeof S6 !== 'object' || !S6 || (S6.honor | 0) < n) return false;
+ S6.honor -= n;
+ try { if (typeof s6Save === 'function') s6Save(); } catch (e) {}
+ return true;
+ }
+ function payFrag86(n) {
+ if (typeof W3 !== 'object' || !W3 || (W3.frag | 0) < n) return false;
+ W3.frag -= n;
+ try { if (typeof wSave === 'function') wSave(); } catch (e) {}
+ return true;
+ }
  function zn(id) { return (typeof ZONES === 'object' && ZONES && ZONES[id]) ? ZONES[id].n : id; }
  function mmss(t) { t = Math.max(0, Math.ceil(t || 0)); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
  function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
@@ -22366,94 +22403,632 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  };
  }
 
-   /* [B26] Fix 06s wind2 Lv.15 wall-slam calling blocked(x, y) without radius r (NaN bug in 03-world-maps.js) */
-  if (typeof blocked === 'function') {
-    var _blk86 = blocked;
-    blocked = function (x, y, r) {
-      if (isOn() && r === undefined) return _blk86.call(this, x, y, 14);
-      return _blk86.apply(this, arguments);
-    };
-  }
+ /* [B26] Fix 06s wind2 Lv.15 wall-slam calling blocked(x, y) without radius r (NaN bug in 03-world-maps.js) */
+ if (typeof blocked === 'function') {
+ var _blk86 = blocked;
+ blocked = function (x, y, r) {
+ if (isOn() && r === undefined) return _blk86.call(this, x, y, 14);
+ return _blk86.apply(this, arguments);
+ };
+ }
 
-  /* [B25 & B28] Fix 06s-cultivation-9yin.js `statPas()` Infinite Stat Stacking on applyStats()/warpTo()/wear() */
-  function c86StatDeltas(f) {
-    if (typeof CULT86 !== 'object' || !CULT86 || typeof CULT86.pas !== 'function') return null;
-    var p = CULT86.pas(f);
-    if (!p) return { crit: 0, critD: 0, qiMul: 1, parryE: 0 };
-    var K = p.sc + p.t;
-    return {
-      crit:   (K === 'moon1' && p.l15) ? 0.07 : 0,
-      critD:  (K === 'moon3') ? (p.l15 ? 0.40 : 0.25) : 0,
-      qiMul:  (K === 'jade1' && p.l15) ? 1.15 : 1,
-      parryE: (K === 'wind3') ? 20 : 0
-    };
-  }
-  if (typeof applyStats === 'function') {
-    var _as86fix = applyStats;
-    applyStats = function (f) {
-      if (!isOn() || !f || !f.isP || typeof CULT86 !== 'object' || !CULT86) {
-        return _as86fix.apply(this, arguments);
-      }
-      if (f._c86dParryE) { f.mParryE = Math.max(100, (f.mParryE || 100) - f._c86dParryE); f._c86dParryE = 0; }
-      if (f._c86dCrit)   { f.gCrit   = Math.max(0, (f.gCrit || 0) - f._c86dCrit);        f._c86dCrit   = 0; }
-      if (f._c86dCritD)  { f.gCritD  = Math.max(0, (f.gCritD || 0) - f._c86dCritD);      f._c86dCritD  = 0; }
-      if (f._c86dQiMul && f._c86dQiMul !== 1) { f.qiRM = (f.qiRM || 1) / f._c86dQiMul;   f._c86dQiMul  = 1; }
+ /* [B25 & B28] Fix 06s-cultivation-9yin.js `statPas()` Infinite Stat Stacking on applyStats()/warpTo()/wear() */
+ function c86StatDeltas(f) {
+ if (typeof CULT86 !== 'object' || !CULT86 || typeof CULT86.pas !== 'function') return null;
+ var p = CULT86.pas(f);
+ if (!p) return { crit: 0, critD: 0, qiMul: 1, parryE: 0 };
+ var K = p.sc + p.t;
+ return {
+ crit: (K === 'moon1' && p.l15) ? 0.07 : 0,
+ critD: (K === 'moon3') ? (p.l15 ? 0.40 : 0.25) : 0,
+ qiMul: (K === 'jade1' && p.l15) ? 1.15 : 1,
+ parryE: (K === 'wind3') ? 20 : 0
+ };
+ }
+ if (typeof applyStats === 'function') {
+ var _as86fix = applyStats;
+ applyStats = function (f) {
+ if (!isOn() || !f || !f.isP || typeof CULT86 !== 'object' || !CULT86) {
+ return _as86fix.apply(this, arguments);
+ }
+ if (f._c86dParryE) { f.mParryE = Math.max(100, (f.mParryE || 100) - f._c86dParryE); f._c86dParryE = 0; }
+ if (f._c86dCrit) { f.gCrit = Math.max(0, (f.gCrit || 0) - f._c86dCrit); f._c86dCrit = 0; }
+ if (f._c86dCritD) { f.gCritD = Math.max(0, (f.gCritD || 0) - f._c86dCritD); f._c86dCritD = 0; }
+ if (f._c86dQiMul && f._c86dQiMul !== 1) { f.qiRM = (f.qiRM || 1) / f._c86dQiMul; f._c86dQiMul = 1; }
 
-      var r = _as86fix.apply(this, arguments);
-      try {
-        var d = c86StatDeltas(f);
-        if (d) {
-          f._c86dCrit = d.crit;
-          f._c86dCritD = d.critD;
-          f._c86dQiMul = d.qiMul;
-          f._c86dParryE = d.parryE;
-        }
-        if (f.parryE > f.mParryE) f.parryE = f.mParryE;
-      } catch (e) {}
-      return r;
-    };
-  }
-  try {
-    if (isOn() && typeof P === 'object' && P && P.sc && typeof CULT86 === 'object' && CULT86) {
-      var d0 = c86StatDeltas(P);
-      if (d0) {
-        P._c86dCrit = d0.crit; P._c86dCritD = d0.critD; P._c86dQiMul = d0.qiMul; P._c86dParryE = d0.parryE;
-      }
-    }
-  } catch (e) {}
+ var r = _as86fix.apply(this, arguments);
+ try {
+ var d = c86StatDeltas(f);
+ if (d) {
+ f._c86dCrit = d.crit;
+ f._c86dCritD = d.critD;
+ f._c86dQiMul = d.qiMul;
+ f._c86dParryE = d.parryE;
+ }
+ if (f.parryE > f.mParryE) f.parryE = f.mParryE;
+ } catch (e) {}
+ return r;
+ };
+ }
+ try {
+ if (isOn() && typeof P === 'object' && P && P.sc && typeof CULT86 === 'object' && CULT86) {
+ var d0 = c86StatDeltas(P);
+ if (d0) {
+ P._c86dCrit = d0.crit; P._c86dCritD = d0.critD; P._c86dQiMul = d0.qiMul; P._c86dParryE = d0.parryE;
+ }
+ }
+ } catch (e) {}
 
-  /* [B27] Polish 06s Cultivation Skills Screen (#skp) Header Text & Ensure Ink-Jade Mobile CSS Always Injected */
-  if (typeof renderSkills === 'function') {
-    var _rs86 = renderSkills;
-    renderSkills = function () {
-      var r = _rs86.apply(this, arguments);
-      try {
-        if (!isOn() || !hasDom()) return r;
-        injectStyles();
-        if (typeof CULT86 === 'object' && CULT86 && typeof P === 'object' && P && CULT86.onFor && CULT86.onFor(P)) {
-          var pts = byId('skPts');
-          if (pts && pts.parentNode) {
-            var pSub = pts.parentNode;
-            for (var i = 0; i < pSub.childNodes.length; i++) {
-              var nd = pSub.childNodes[i];
-              if (nd && nd.nodeType === 3 && nd.nodeValue && nd.nodeValue.indexOf('แต้มวิชา') >= 0) {
-                nd.nodeValue = nd.nodeValue.replace('แต้มวิชา', '').replace(/\s+$/, ' ');
-              }
-            }
-          }
-          var skp = byId('skp');
-          var note = skp && skp.querySelector ? skp.querySelector('p.note') : null;
-          if (note && note.textContent && note.textContent.indexOf('ทุกระดับได้แต้มวิชา 1 แต้ม') >= 0) {
-            note.textContent = 'สะสมพลังฝึกจากการต่อสู้และนั่งสมาธิ เพื่ออัปปราณ 3 ขั้นและวิชายุทธ Lv.1–6 (เลือกฝึกได้ทีละ 1 ช่อง)';
-          }
-        }
-      } catch (e) {}
-      return r;
-    };
-  }
+ /* [B27] Polish 06s Cultivation Skills Screen (#skp) Header Text & Ensure Ink-Jade Mobile CSS Always Injected */
+ if (typeof renderSkills === 'function') {
+ var _rs86 = renderSkills;
+ renderSkills = function () {
+ var r = _rs86.apply(this, arguments);
+ try {
+ if (!isOn() || !hasDom()) return r;
+ injectStyles();
+ if (typeof CULT86 === 'object' && CULT86 && typeof P === 'object' && P && CULT86.onFor && CULT86.onFor(P)) {
+ var pts = byId('skPts');
+ if (pts && pts.parentNode) {
+ var pSub = pts.parentNode;
+ for (var i = 0; i < pSub.childNodes.length; i++) {
+ var nd = pSub.childNodes[i];
+ if (nd && nd.nodeType === 3 && nd.nodeValue && nd.nodeValue.indexOf('แต้มวิชา') >= 0) {
+ nd.nodeValue = nd.nodeValue.replace('แต้มวิชา', '').replace(/\s+$/, ' ');
+ }
+ }
+ }
+ var skp = byId('skp');
+ var note = skp && skp.querySelector ? skp.querySelector('p.note') : null;
+ if (note && note.textContent && note.textContent.indexOf('ทุกระดับได้แต้มวิชา 1 แต้ม') >= 0) {
+ note.textContent = 'สะสมพลังฝึกจากการต่อสู้และนั่งสมาธิ · รับปราณขั้นใหม่/คัมภีร์ Lv.11–15 ที่ "อาจารย์ถ่ายทอดปราณ" และปลดชุดวิชา/ขั้นสูง Lv.4–6 ที่ "อาจารย์ถ่ายทอดวิชา" ในลานสำนัก';
+ }
+ var r86 = getCultRec86(P);
+ if (r86 && skp) {
+ /* Replace inline Neigong Lv.11-15 buttons with NPC guidance */
+ var ngCardsEl = skp.querySelectorAll('.c86ng .c86card');
+ for (var ci = 0; ci < ngCardsEl.length; ci++) {
+ var tIdx = ci + 1;
+ var nObj = r86.ng[tIdx];
+ var cardEl = ngCardsEl[ci];
+ var btnsC = cardEl.querySelectorAll('button');
+ for (var bi = 0; bi < btnsC.length; bi++) {
+ var btTxt = btnsC[bi].textContent || '';
+ if (btTxt.indexOf('ปลด Lv.') === 0 || btTxt.indexOf('หรือจ่าย ') === 0) {
+ if (btnsC[bi].parentNode) btnsC[bi].parentNode.removeChild(btnsC[bi]);
+ }
+ }
+ var oldHint = cardEl.querySelector('.c86npcHint');
+ if (oldHint && oldHint.parentNode) oldHint.parentNode.removeChild(oldHint);
+ var hMsg = '';
+ if (nObj && !nObj.unl) {
+ var prevN = r86.ng[tIdx - 1];
+ hMsg = (prevN && prevN.unl && prevN.lv >= 10)
+ ? '✨ ปราณก่อนหน้าถึง Lv.10 แล้ว! ไปพบ "อาจารย์ถ่ายทอดปราณ" ที่ลานสำนักเพื่อรับปราณนี้ Lv.1'
+ : ('ฝึก' + SECT_TIER_N[tIdx - 1] + ' ถึง Lv.10 แล้วไปพบ "อาจารย์ถ่ายทอดปราณ" ที่ลานสำนัก');
+ } else if (nObj && nObj.unl && nObj.cap < 15) {
+ hMsg = nObj.lv >= 10
+ ? '📜 พร้อมแลก/ซื้อคัมภีร์ Lv.' + (nObj.cap + 1) + '–15 ที่ "อาจารย์ถ่ายทอดปราณ" ในลานสำนัก'
+ : '🔒 ฝึกถึง Lv.10 เพื่อแลก/ซื้อคัมภีร์ Lv.11–15 ที่ "อาจารย์ถ่ายทอดปราณ"';
+ }
+ if (hMsg) cardEl.appendChild(el('div', 'c86d c86npcHint', hMsg));
+ }
+ /* Replace inline Skill Lv.4-6 buttons with NPC guidance */
+ var skBoxes = skp.querySelectorAll('.c86sk');
+ for (var si = 0; si < skBoxes.length; si++) {
+ var sb = skBoxes[si];
+ var sBtns = sb.querySelectorAll('button');
+ var removedAny = false;
+ for (var sbi = 0; sbi < sBtns.length; sbi++) {
+ var stx = sBtns[sbi].textContent || '';
+ if (stx.indexOf('ปลดขั้น ') === 0 || stx.indexOf('ใช้เศษคัมภีร์') === 0) {
+ if (sBtns[sbi].parentNode) sBtns[sbi].parentNode.removeChild(sBtns[sbi]);
+ removedAny = true;
+ }
+ }
+ if (removedAny) {
+ sb.appendChild(el('span', 'c86npcHint', '📜 แลก/ซื้อคัมภีร์ขั้นสูง Lv.4–6 ที่ "อาจารย์ถ่ายทอดวิชา" ประจำสำนัก'));
+ }
+ }
+ /* Show banner if Skill Set 2 or 3 is ready to claim at Sect Skill Master */
+ var p1 = byId('skpPane1') || byId('skl');
+ if (p1) {
+ var oldB = p1.querySelector('.c86setBanner');
+ if (oldB && oldB.parentNode) oldB.parentNode.removeChild(oldB);
+ var bMsg = '';
+ if (r86.ng[2].unl && !r86.sets[1].unl) bMsg = '✨ ท่านได้รับปราณขั้นกลางแล้ว! ไปพบ "อาจารย์ถ่ายทอดวิชา" ที่ลานสำนักเพื่อปลดชุดวิชาที่ 2';
+ else if (r86.ng[3].unl && !r86.sets[2].unl) bMsg = '✨ ท่านได้รับปราณขั้นสูงแล้ว! ไปพบ "อาจารย์ถ่ายทอดวิชา" ที่ลานสำนักเพื่อปลดชุดวิชาที่ 3';
+ if (bMsg) p1.insertBefore(el('div', 'c86pool c86setBanner', bMsg), p1.firstChild);
+ }
+ }
+ }
+ } catch (e) {}
+ return r;
+ };
+ }
 
-  /* [B1] Spatial-Grid Re-Index + Snap 06j Inn/Forge Landmarks Directly Behind Relocated NPCs */
+
+ /* ============================================================================
+ * [F1] 9YIN SECT NEIGONG MASTER & SECT SKILL MASTER NPCS (ALL 8 SECTS)
+ * ============================================================================ */
+ var SECT_TIER_N = ['', 'ปราณขั้นต้น (ปราณ 1)', 'ปราณขั้นกลาง (ปราณ 2)', 'ปราณขั้นสูง (ปราณ 3)'];
+ var SECT_NG_PRICES = {
+ 11: { silver: 400, honor: 30, frag: 1 },
+ 12: { silver: 700, honor: 50, frag: 1 },
+ 13: { silver: 1100, honor: 80, frag: 2 },
+ 14: { silver: 1600, honor: 120, frag: 2 },
+ 15: { silver: 2400, honor: 160, frag: 2 }
+ };
+ var SECT_SK_PRICES = {
+ 4: { silver: 250, honor: 20, frag: 1 },
+ 5: { silver: 500, honor: 40, frag: 1 },
+ 6: { silver: 900, honor: 70, frag: 1 }
+ };
+ var SECT_ACT_KEYS = ['atk', 's1', 's2', 's3'];
+ var SECT_SH_KEYS = ['dash', 'feint'];
+
+ function sectShortName86(scKey) {
+ return (typeof SCH === 'object' && SCH && SCH[scKey]) ? (SCH[scKey].sh || SCH[scKey].n || scKey) : scKey;
+ }
+ function sectFullName86(scKey) {
+ return (typeof SCH === 'object' && SCH && SCH[scKey]) ? (SCH[scKey].n || scKey) : scKey;
+ }
+ function sectSetMeta86(scKey, idx) {
+ var scObj = (typeof SCH === 'object' && SCH && SCH[scKey]) ? SCH[scKey] : null;
+ var st = scObj && scObj.sets && scObj.sets[idx] ? scObj.sets[idx] : null;
+ var wepKey = st && st.wep ? st.wep : 'fist';
+ var wepN = (typeof WEP === 'object' && WEP && WEP[wepKey] && WEP[wepKey].n) ? WEP[wepKey].n : wepKey;
+ return { name: (st && st.n) ? st.n : ('ชุดวิชาที่ ' + (idx + 1)), wep: wepKey, wepName: wepN, obj: st };
+ }
+ function sectSkillName86(scKey, setIdx, k) {
+ try {
+ var scObj = (typeof SCH === 'object' && SCH && SCH[scKey]) ? SCH[scKey] : null;
+ if (!scObj) return k;
+ if (k === 'atk') return 'โจมตีปกติ';
+ if (k === 'dash') return (scObj.dash && scObj.dash.n) || 'ก้าวเมฆา';
+ if (k === 'feint') return (scObj.feint && scObj.feint.n) || 'ท่าหลอก';
+ var st = scObj.sets && scObj.sets[setIdx];
+ return (st && st.sk && st.sk[k] && st.sk[k].n) || k;
+ } catch (e) { return k; }
+ }
+ function getCultRec86(f) {
+ f = f || (typeof P === 'object' ? P : null);
+ if (!f || !f.sc || typeof CULT86 !== 'object' || !CULT86 || typeof CULT86.rec !== 'function') return null;
+ return CULT86.rec(f);
+ }
+ function syncPlayerAfterCult86() {
+ if (typeof P !== 'object' || !P || typeof CULT86 !== 'object' || !CULT86) return;
+ var r0 = P.mhp ? P.hp / P.mhp : 1, q0 = P.mqi ? P.qi / P.mqi : 1;
+ try { CULT86.project(P); } catch (e) {}
+ try { if (typeof applyStats === 'function') applyStats(P); } catch (e) {}
+ if (P.mhp > 0) P.hp = Math.min(P.mhp, Math.max(1, Math.round(P.mhp * r0)));
+ if (P.mqi > 0) P.qi = Math.min(P.mqi, P.mqi * q0);
+ try { CULT86.save(); } catch (e) {}
+ try { if (typeof applySchoolUi === 'function') applySchoolUi(); } catch (e) {}
+ try { if (typeof save === 'function') save(); } catch (e) {}
+ }
+
+ /* Suppress 06s silent auto-unlock at Lv.10 so player MUST visit Sect Neigong Master NPC */
+ function runWithoutAutoTierUnlock86(fn, isBulk) {
+ if (!isOn() || typeof CULT86 !== 'object' || !CULT86 || typeof P !== 'object' || !P || !CULT86.onFor || !CULT86.onFor(P)) {
+ return fn();
+ }
+ var r = getCultRec86(P);
+ if (!r || !r.ng || !r.tr || r.tr.t !== 'ng') return fn();
+ var tier = r.tr.tier | 0;
+ if (tier !== 1 && tier !== 2) return fn();
+ var nextT = tier + 1;
+ if (r.ng[nextT].unl) return fn();
+ var lvBefore = r.ng[tier].lv;
+ if (!isBulk && lvBefore !== 9) return fn();
+ if (isBulk && lvBefore >= 10) return fn();
+
+ r.ng[nextT].unl = true;
+ try {
+ return fn();
+ } finally {
+ r.ng[nextT].unl = false;
+ if (r.ng[tier].lv >= 10 && lvBefore < 10) {
+ syncPlayerAfterCult86();
+ if (typeof toast === 'function') {
+ toast(
+ SECT_TIER_N[tier] + ' ถึง Lv.10 แล้ว!',
+ 'ไปพบ "อาจารย์ถ่ายทอดปราณ" ที่ลานสำนัก เพื่อรับ' + SECT_TIER_N[nextT] + ' และแลก/ซื้อคัมภีร์ Lv.11–15'
+ );
+ }
+ } else {
+ try { CULT86.project(P); } catch (e) {}
+ }
+ }
+ }
+
+
+ /* ============================================================================
+ * [F2] GUARD-CANCEL ATTACK / SKILL & AUTO-RESUME PARRY WHILE HELD (PC + MOBILE)
+ * ============================================================================ */
+ var gcMouseAtk86 = false;
+ var gcMouseParry86 = false;
+ var gcAtkTap86 = false;
+ var gcAtkTapTs86 = 0;
+
+ function triggerAtkTap86() {
+ gcAtkTap86 = true;
+ gcAtkTapTs86 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+ }
+
+ function canCastOutOfGuard86(f, c) {
+ if (!f || !c || !c.k || typeof skOf !== 'function') return false;
+ var k = c.k;
+ if (k === 'dash') return true;
+ var S = skOf(f, k);
+ if (!S) return false;
+ if (f.noWep && (k === 's1' || k === 's2' || k === 's3')) return false;
+ var isLeg = !!(f.lg && typeof LGS === 'object' && LGS && LGS[f.lg]);
+ if (!f.lfPlay && !isLeg && ((f.sl && f.sl[k]) | 0) < 1) return false;
+ if (isLeg && typeof lgLocked === 'function' && lgLocked(f, k)) return false;
+ if (f.cd && (f.cd[k] || 0) > 0) return false;
+ if ((f.silT || 0) > 0) return false;
+ if ((S.t === 'dash' || S.t === 'blink') && ((f.rootT || 0) > 0 || (f.bellT || 0) > 0)) return false;
+ if (k === 's3') {
+ if ((f.rage || 0) < (f.mRage || 100)) return false;
+ } else if ((f.qi || 0) < (S.cost || 0)) {
+ return false;
+ }
+ if (S.aim === 'lock' && typeof lockPick === 'function') {
+ if (!lockPick(f, (S.rng || 220) * 1.05, c.dx, c.dy)) return false;
+ }
+ return true;
+ }
+
+ /* Fix PC chorded mouse buttons (holding Right-Click + clicking Left-Click) + fast-tap capture */
+ if (hasDom()) {
+ var cv86 = (typeof cv === 'object' && cv) ? cv : byId('cv');
+ if (cv86 && cv86.addEventListener) {
+ cv86.addEventListener('mousedown', function (e) {
+ if (!isOn() || typeof state !== 'string' || state !== 'play') return;
+ if (e.button === 0) {
+ gcMouseAtk86 = true;
+ triggerAtkTap86();
+ try { if (typeof mouseAtk !== 'undefined') mouseAtk = true; } catch (_) {}
+ try {
+ if (typeof camX === 'number' && typeof camY === 'number' && typeof scale === 'number' && scale > 0) {
+ mouseW = { x: camX + (e.clientX - window.innerWidth / 2) / scale, y: camY + (e.clientY - window.innerHeight / 2) / scale };
+ }
+ } catch (_) {}
+ } else if (e.button === 2) {
+ gcMouseParry86 = true;
+ try { if (typeof mouseParry !== 'undefined') mouseParry = true; } catch (_) {}
+ }
+ });
+ }
+ if (typeof addEventListener === 'function') {
+ addEventListener('mouseup', function (e) {
+ if (e.button === 0) {
+ gcMouseAtk86 = false;
+ try { if (typeof mouseAtk !== 'undefined') mouseAtk = false; } catch (_) {}
+ } else if (e.button === 2) {
+ gcMouseParry86 = false;
+ try { if (typeof mouseParry !== 'undefined') mouseParry = false; } catch (_) {}
+ }
+ });
+ addEventListener('pointermove', function (e) {
+ if (e.pointerType !== 'mouse' || typeof e.buttons !== 'number') return;
+ if ((e.buttons & 1) === 0 && gcMouseAtk86) {
+ gcMouseAtk86 = false;
+ try { if (typeof mouseAtk !== 'undefined') mouseAtk = false; } catch (_) {}
+ }
+ if ((e.buttons & 2) === 0 && gcMouseParry86) {
+ gcMouseParry86 = false;
+ try { if (typeof mouseParry !== 'undefined') mouseParry = false; } catch (_) {}
+ }
+ });
+ addEventListener('keydown', function (e) {
+ if (!isOn() || e.repeat || typeof state !== 'string' || state !== 'play') return;
+ var k = (e.key || '').toLowerCase();
+ var act = (typeof KBC === 'object' && KBC && e.code) ? KBC[e.code] : '';
+ if (k === 'j' || act === 'atk') triggerAtkTap86();
+ });
+ }
+ var bA86 = byId('bA');
+ if (bA86 && bA86.addEventListener) {
+ bA86.addEventListener('pointerdown', function () {
+ if (isOn() && typeof state === 'string' && state === 'play') triggerAtkTap86();
+ });
+ }
+ }
+
+ /* Sync chorded mouse state & fast-tap buffer into playerI() */
+ if (typeof playerI === 'function') {
+ var _pi86gc = playerI;
+ playerI = function () {
+ var inp = _pi86gc.apply(this, arguments);
+ if (!isOn() || !inp) return inp;
+ if (gcAtkTap86) {
+ var nowMs = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+ if (nowMs - gcAtkTapTs86 > 180) gcAtkTap86 = false;
+ }
+ if (gcMouseParry86) {
+ inp.parry = true;
+ if (inp.pdir == null && typeof mouseW === 'object' && mouseW && typeof P === 'object' && P) {
+ inp.pdir = Math.atan2(mouseW.y - P.y, mouseW.x - P.x);
+ }
+ }
+ if (gcMouseAtk86 || gcAtkTap86) inp.atk = true;
+ return inp;
+ };
+ }
+
+ if (typeof stepF === 'function') {
+ var _sf86m = stepF;
+ stepF = function (f, dt, I) {
+ if (isOn() && f && f.isP && I) {
+ var self = this;
+ var wantParry = !!I.parry;
+ var canActNow = !f.dead && (f.stun || 0) <= 0 && (f.kdT || 0) <= 0 && (f.airCcT || 0) <= 0 &&
+ (f.vaultT || 0) <= 0 && (f.airT || 0) <= 0 && (f.dashT || 0) <= 0 &&
+ (f.atkT || 0) <= 0 && (f.spinT || 0) <= 0 && (f.castT || 0) <= 0 && !f.pend;
+ var wantCastOut = !!(wantParry && canActNow && I.cast && canCastOutOfGuard86(f, I.cast));
+ var wantAtkOut = !!(wantParry && canActNow && !wantCastOut && I.atk);
+
+ if (!wantParry) f._gcDrop86 = false;
+
+ var origParry = I.parry, origQg = I.qg;
+ var wasParryBefore = !!f.parry;
+ if (wantAtkOut || wantCastOut) {
+ I.parry = false;
+ I.qg = false;
+ f._gcDrop86 = true;
+ if (I.pdir != null) f.fa = I.pdir;
+ }
+
+ var res;
+ try {
+ res = runWithoutAutoTierUnlock86(function () { return _sf86m.call(self, f, dt, I); }, false);
+ } finally {
+ I.parry = origParry;
+ I.qg = origQg;
+ }
+
+ if (gcAtkTap86 && (f.atkT > 0 || f.castT > 0 || f.spinT > 0 || f.dashT > 0 || f.airT > 0 || f.dead)) {
+ gcAtkTap86 = false;
+ }
+ /* Auto-resumed guard after guard-cancel attack: keep normal 75% guard & parryProc without free Perfect Parry spam */
+ if (wantParry && !wantAtkOut && !wantCastOut && f._gcDrop86 && f.parry && !wasParryBefore) {
+ if (typeof gt === 'number') f.parryStartT = Math.min(f.parryStartT || gt, gt - 0.25);
+ f._gcDrop86 = false;
+ }
+ return res;
+ }
+ return _sf86m.apply(this, arguments);
+ };
+ }
+ if (typeof CULT86 === 'object' && CULT86 && typeof CULT86.addPts === 'function' && !CULT86._ap86m) {
+ var _ap86orig = CULT86.addPts;
+ CULT86._ap86m = true;
+ CULT86.addPts = function () {
+ var self = this, args = arguments;
+ return runWithoutAutoTierUnlock86(function () { return _ap86orig.apply(self, args); }, true);
+ };
+ }
+
+ /* Actions invoked by Sect Neigong Master & Sect Skill Master NPCs */
+ function claimSectNeigongTier86(t) {
+ var r = getCultRec86(P);
+ if (!r || (t !== 2 && t !== 3)) return { ok: false, msg: 'ข้อมูลปราณไม่พร้อม' };
+ if (r.ng[t].unl) return { ok: false, msg: 'ท่านได้รับ' + SECT_TIER_N[t] + ' ไปแล้ว' };
+ var prevT = t - 1;
+ var devFree = (typeof devOn === 'function' && devOn() && P.devNoCd);
+ if (!devFree && (!r.ng[prevT].unl || r.ng[prevT].lv < 10)) {
+ var needMsg = 'ต้องฝึก' + SECT_TIER_N[prevT] + ' ให้ถึง Lv.10 ก่อน (ตอนนี้ Lv.' + r.ng[prevT].lv + '/10)';
+ if (typeof toast === 'function') toast('ยังไม่ถึงเกณฑ์รับปราณ', needMsg);
+ if (typeof sfx === 'function') sfx('no');
+ return { ok: false, msg: needMsg };
+ }
+ r.ng[t].unl = true;
+ r.ng[t].lv = Math.max(1, r.ng[t].lv | 0);
+ r.ng[t].cap = Math.max(10, r.ng[t].cap | 0);
+ r.act = t;
+ if (r.tr && r.tr.t === 'ng' && r.tr.tier === prevT) r.tr = { t: 'ng', tier: t };
+ syncPlayerAfterCult86();
+ if (typeof toast === 'function') {
+ toast('รับถ่ายทอด' + SECT_TIER_N[t] + ' Lv.1 สำเร็จ!', 'สวมปราณใหม่ให้แล้ว · ไปคุยกับ "อาจารย์ถ่ายทอดวิชา" เพื่อปลดชุดวิชาที่ ' + t + ' ได้เลย');
+ }
+ if (typeof sfx === 'function') sfx('lvl');
+ return { ok: true, tier: t };
+ }
+
+ function unlockSectNeigongCap86(t, payMode) {
+ var r = getCultRec86(P);
+ if (!r || !r.ng[t] || !r.ng[t].unl) return { ok: false, msg: 'ยังไม่ได้รับปราณขั้นนี้' };
+ var n = r.ng[t];
+ if (n.cap >= 15) return { ok: false, msg: 'ปลดเพดานถึง Lv.15 สูงสุดแล้ว' };
+ var devFree = (typeof devOn === 'function' && devOn() && P.devNoCd);
+ if (!devFree && n.lv < 10) {
+ var m10 = 'ต้องฝึก' + SECT_TIER_N[t] + ' ถึง Lv.10 ก่อน จึงจะแลก/ซื้อคัมภีร์ Lv.11–15 ได้';
+ if (typeof toast === 'function') toast('ยังไม่ถึง Lv.10', m10);
+ if (typeof sfx === 'function') sfx('no');
+ return { ok: false, msg: m10 };
+ }
+ var nextLv = n.cap + 1;
+ var price = SECT_NG_PRICES[nextLv] || { silver: 2400, honor: 160, frag: 2 };
+ var sCost = nextLv === 15 ? price.silver * t : price.silver;
+ var hCost = nextLv === 15 ? price.honor * t : price.honor;
+ var fCost = nextLv === 15 ? Math.max(t, price.frag) : price.frag;
+ var uInfo = CULT86.ngUnlockInfo ? CULT86.ngUnlockInfo(t) : null;
+
+ if (!devFree) {
+ if (payMode === 'cond') {
+ if (!uInfo || !uInfo.met) {
+ if (typeof toast === 'function') toast('ยังไม่ผ่านเงื่อนไขผลงาน', (uInfo && uInfo.label) || '');
+ if (typeof sfx === 'function') sfx('no');
+ return { ok: false, msg: 'ยังไม่ผ่านเงื่อนไข' };
+ }
+ } else if (payMode === 'honor') {
+ if (!payHonor86(hCost)) {
+ if (typeof toast === 'function') toast('เกียรติยศไม่พอ', 'ต้องใช้ ' + hCost + ' เกียรติยศ');
+ if (typeof sfx === 'function') sfx('no');
+ return { ok: false, msg: 'เกียรติยศไม่พอ' };
+ }
+ } else if (payMode === 'frag') {
+ if (!payFrag86(fCost)) {
+ if (typeof toast === 'function') toast('เศษคัมภีร์ไม่พอ', 'ต้องใช้เศษคัมภีร์ ' + fCost + ' ชิ้น');
+ if (typeof sfx === 'function') sfx('no');
+ return { ok: false, msg: 'เศษคัมภีร์ไม่พอ' };
+ }
+ } else {
+ if (!paySilver86(sCost)) {
+ if (typeof toast === 'function') toast('ตำลึงไม่พอ', 'ต้องใช้ ' + sCost + ' ตำลึง');
+ if (typeof sfx === 'function') sfx('no');
+ return { ok: false, msg: 'ตำลึงไม่พอ' };
+ }
+ }
+ }
+ n.cap = nextLv;
+ CULT86.save();
+ if (typeof toast === 'function') toast('ได้คัมภีร์' + SECT_TIER_N[t] + ' ขั้น ' + nextLv + '!', 'ฝึกต่อได้ถึง Lv.' + nextLv + ' แล้ว');
+ if (typeof sfx === 'function') sfx('pick');
+ return { ok: true, cap: nextLv };
+ }
+
+ function claimSectSkillSet86(setIdx) {
+ var r = getCultRec86(P);
+ if (!r || (setIdx !== 1 && setIdx !== 2)) return { ok: false, msg: 'ข้อมูลชุดวิชาไม่ถูกต้อง' };
+ if (r.sets[setIdx].unl) return { ok: false, msg: 'ปลดล็อกชุดวิชานี้ไปแล้ว' };
+ var reqTier = setIdx + 1; // set 1 -> ng[2], set 2 -> ng[3]
+ var devFree = (typeof devOn === 'function' && devOn() && P.devNoCd);
+ if (!devFree && (!r.ng[reqTier] || !r.ng[reqTier].unl)) {
+ var msg = 'ต้องได้รับ ' + SECT_TIER_N[reqTier] + ' จากอาจารย์ถ่ายทอดปราณก่อน';
+ if (typeof toast === 'function') toast('ยังไม่มีปราณรองรับ', msg);
+ if (typeof sfx === 'function') sfx('no');
+ return { ok: false, msg: msg };
+ }
+ r.sets[setIdx].unl = true;
+ var meta = sectSetMeta86(P.sc, setIdx);
+ try {
+ if (meta.wep && meta.wep !== 'fist' && typeof WEAPON67 === 'object' && WEAPON67 && WEAPON67.grantMissing) {
+ WEAPON67.grantMissing('ปลดชุดวิชาที่ ' + (setIdx + 1), [meta.wep]);
+ }
+ } catch (e) {}
+ syncPlayerAfterCult86();
+ if (typeof toast === 'function') {
+ toast('ปลดล็อกชุดวิชาที่ ' + (setIdx + 1) + ': ' + meta.name + '!', 'กดปุ่มสลับวิชา (Q) หรือเลือกในหน้าวิชาได้เลย');
+ }
+ if (typeof sfx === 'function') sfx('lvl');
+ return { ok: true, set: setIdx };
+ }
+
+ function unlockSectSkillCap86(setIdx, k, payMode) {
+ var r = getCultRec86(P);
+ if (!r) return { ok: false, msg: 'ข้อมูลวิชาไม่พร้อม' };
+ var h = setIdx < 0 ? r.sh : r.sets[setIdx];
+ if (!h || (setIdx >= 0 && !h.unl)) return { ok: false, msg: 'ยังไม่ได้ปลดชุดวิชานี้' };
+ var curLv = h.sl[k] | 0, curCap = h.cap[k] | 0;
+ if (curCap >= 6) return { ok: false, msg: 'ปลดเพดานถึง Lv.6 สูงสุดแล้ว' };
+ var devFree = (typeof devOn === 'function' && devOn() && P.devNoCd);
+ if (!devFree && curLv < 3) {
+ var m3 = 'ต้องฝึกท่านี้ถึง Lv.3 ก่อน จึงจะแลก/ซื้อคัมภีร์ขั้นสูง Lv.4–6 ได้ (ตอนนี้ Lv.' + curLv + '/3)';
+ if (typeof toast === 'function') toast('ยังไม่ถึง Lv.3', m3);
+ if (typeof sfx === 'function') sfx('no');
+ return { ok: false, msg: m3 };
+ }
+ var nextLv = curCap + 1;
+ var price = SECT_SK_PRICES[nextLv] || { silver: 900, honor: 70, frag: 1 };
+ if (!devFree) {
+ if (payMode === 'honor') {
+ if (!payHonor86(price.honor)) {
+ if (typeof toast === 'function') toast('เกียรติยศไม่พอ', 'ต้องใช้ ' + price.honor + ' เกียรติยศ');
+ if (typeof sfx === 'function') sfx('no');
+ return { ok: false, msg: 'เกียรติยศไม่พอ' };
+ }
+ } else if (payMode === 'frag') {
+ if (!payFrag86(price.frag)) {
+ if (typeof toast === 'function') toast('เศษคัมภีร์ไม่พอ', 'ต้องใช้เศษคัมภีร์ ' + price.frag + ' ชิ้น');
+ if (typeof sfx === 'function') sfx('no');
+ return { ok: false, msg: 'เศษคัมภีร์ไม่พอ' };
+ }
+ } else {
+ if (!paySilver86(price.silver)) {
+ if (typeof toast === 'function') toast('ตำลึงไม่พอ', 'ต้องใช้ ' + price.silver + ' ตำลึง');
+ if (typeof sfx === 'function') sfx('no');
+ return { ok: false, msg: 'ตำลึงไม่พอ' };
+ }
+ }
+ }
+ h.cap[k] = nextLv;
+ CULT86.save();
+ if (typeof toast === 'function') toast('ได้คัมภีร์ ' + sectSkillName86(P.sc, setIdx, k) + ' Lv.' + nextLv + '!', 'ฝึกต่อได้ถึง Lv.' + nextLv + ' แล้ว');
+ if (typeof sfx === 'function') sfx('pick');
+ return { ok: true, cap: nextLv };
+ }
+
+ function sectMasterAlert86(role, sectKey) {
+ if (typeof P !== 'object' || !P || !P.sc || P.sc !== sectKey) return '';
+ var r = getCultRec86(P);
+ if (!r) return '';
+ if (role === 'sectNg') {
+ if (r.ng[1].lv >= 10 && !r.ng[2].unl) return '★ รับปราณ 2!';
+ if (r.ng[2].unl && r.ng[2].lv >= 10 && !r.ng[3].unl) return '★ รับปราณ 3!';
+ for (var t = 1; t <= 3; t++) if (r.ng[t].unl && r.ng[t].lv >= 10 && r.ng[t].cap < 15) return '📜 ปลดปราณ 11–15';
+ } else if (role === 'sectSk') {
+ if (r.ng[2].unl && !r.sets[1].unl) return '★ ปลดชุดวิชา 2!';
+ if (r.ng[3].unl && !r.sets[2].unl) return '★ ปลดชุดวิชา 3!';
+ }
+ return '';
+ }
+
+ /* Spawn BOTH Sect Masters in ALL 8 Sect Courtyards (sect_cloud .. sect_venom) */
+ function spawnSectMasters86() {
+ if (!isOn() || typeof Z !== 'object' || !Z || Z.t !== 'sect' || !Z.sect) return 0;
+ if (typeof obs === 'undefined' || !Array.isArray(obs) || typeof addObs !== 'function') return 0;
+ if (obs.some(function (o) { return o && o.k === 'npc85' && (o.role === 'sectNg' || o.role === 'sectSk'); })) return 0;
+
+ var sx = (typeof SX === 'number') ? SX : 0;
+ var sy = (typeof SY === 'number') ? SY : 0;
+ var sw = (typeof SW === 'number' && SW > 0) ? SW : 640;
+ var sh = (typeof SH === 'number' && SH > 0) ? SH : 520;
+ var cx = sx + sw * 0.5;
+ var off = Math.min(115, Math.max(78, sw * 0.22));
+ var ny = sy + Math.max(190, sh * 0.45);
+ var col = (typeof SCHC === 'object' && SCHC && SCHC[Z.sect]) ? SCHC[Z.sect] : '#6ee2ba';
+ var shN = sectShortName86(Z.sect);
+
+ var pNg = (typeof spotNear === 'function') ? spotNear(cx - off, ny, 48) : { x: cx - off, y: ny };
+ var pSk = (typeof spotNear === 'function') ? spotNear(cx + off, ny, 48) : { x: cx + off, y: ny };
+
+ addObs({
+ k: 'npc85', nc: 1, x: pNg.x, y: pNg.y, r: 18,
+ role: 'sectNg', sect: Z.sect,
+ name: 'อาจารย์ถ่ายทอดปราณ · ' + shN, col: col, spr: 'npc_tower_sage'
+ });
+ addObs({
+ k: 'npc85', nc: 1, x: pSk.x, y: pSk.y, r: 18,
+ role: 'sectSk', sect: Z.sect,
+ name: 'อาจารย์ถ่ายทอดวิชา · ' + shN, col: '#f2cf66', spr: 'npc_questmaster'
+ });
+ return 2;
+ }
+
+ /* Draw floating golden badge above Sect Master NPCs when an unlock is ready */
+ if (typeof drawObs === 'function') {
+ var _dob86m = drawObs;
+ drawObs = function (o) {
+ var r = _dob86m.apply(this, arguments);
+ try {
+ if (isOn() && o && o.k === 'npc85' && (o.role === 'sectNg' || o.role === 'sectSk') && typeof ctx === 'object' && ctx) {
+ var badge = sectMasterAlert86(o.role, o.sect);
+ if (badge) {
+ var bob = Math.sin(((typeof gt === 'number' ? gt : 0) * 4.5) + (o.x * 0.01)) * 3;
+ if (typeof pill === 'function') pill(o.x, o.y - 96 + bob, badge, '#ffd966');
+ }
+ }
+ } catch (e) {}
+ return r;
+ };
+ }
+
+ /* [B1] Spatial-Grid Re-Index + Snap 06j Inn/Forge Landmarks Directly Behind Relocated NPCs */
  function syncBuildingsAndGrid86() {
+ try { spawnSectMasters86(); } catch (e) {}
  if (typeof obs === 'undefined' || !Array.isArray(obs)) return false;
  var innNpc = null, smithNpc = null;
  for (var k = 0; k < obs.length; k++) {
@@ -22511,8 +23086,8 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  'yuttapop-theme-inkjade-v1',
  'yuttapop-p84-v1',
  'yuttapop-p85-v1',
-    'yuttapop-cult86-v1'
-  ];
+ 'yuttapop-cult86-v1'
+ ];
  try {
  if (typeof P66_CORE === 'object' && P66_CORE && Array.isArray(P66_CORE.saveKeys)) {
  EXTRA_SAVE_KEYS.forEach(function (k) {
@@ -22525,7 +23100,7 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  try { if (typeof PK84 === 'object' && PK84 && PK84.save) PK84.save(); } catch (e) {}
  try { if (typeof EQ71 === 'object' && EQ71 && EQ71.save) EQ71.save(); } catch (e) {}
  try { if (typeof JIANGHU66 === 'object' && JIANGHU66 && JIANGHU66.save) JIANGHU66.save(); } catch (e) {}
-          try { if (typeof CULT86 === 'object' && CULT86 && CULT86.save) CULT86.save(); } catch (e) {}
+ try { if (typeof CULT86 === 'object' && CULT86 && CULT86.save) CULT86.save(); } catch (e) {}
  return _origEx.apply(this, arguments);
  };
  }
@@ -22753,6 +23328,9 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  if (typeof clearInput === 'function') {
  var _ci86 = clearInput;
  clearInput = function () {
+ gcMouseAtk86 = false;
+ gcMouseParry86 = false;
+ gcAtkTap86 = false;
  hideAllTooltips86();
  return _ci86.apply(this, arguments);
  };
@@ -22992,6 +23570,7 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  var g = cvM && cvM.getContext && cvM.getContext('2d');
  if (!g) return;
  var W = cvM.width, H = cvM.height;
+ syncMm611ZoneCount86();
  var lv = MM611.level ? MM611.level() : 1;
 
  if (lv === 2) {
@@ -23021,7 +23600,8 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  var roleLabels = {
  inn: { c: '#ffaa66', l: 'โรงเตี๊ยม' }, smith: { c: '#ff7744', l: 'ช่างตีเหล็ก' }, bm: { c: '#c7a8ff', l: 'ตลาดมืด' },
  registrar: { c: '#ffd86b', l: 'อาลักษณ์' }, warden: { c: '#ff8a7a', l: 'ปราบปราม' }, censor: { c: '#9fd8ff', l: 'ตรวจการ' },
- envoy: { c: '#ffd86b', l: 'การค้า' }, teller: { c: '#9fe8c8', l: 'เล่านิทาน' }, wayInn: { c: '#ffaa66', l: 'โรงเตี๊ยม' }
+ envoy: { c: '#ffd86b', l: 'การค้า' }, teller: { c: '#9fe8c8', l: 'เล่านิทาน' }, wayInn: { c: '#ffaa66', l: 'โรงเตี๊ยม' },
+ sectNg: { c: '#6ee2ba', l: 'ปราณสำนัก' }, sectSk: { c: '#ffd86b', l: 'วิชาสำนัก' }
  };
  var keyLabels = {
  dgate: { c: '#69dcf0', l: 'ดันเจี้ยน' }, twgate: { c: '#c7a8ff', l: 'หอคอย' },
@@ -23093,9 +23673,71 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  }
 
  /* [B18 & B24] Fix HUD #jh67Hud Overlap + Stale Qi Yu Hint + Mojibake Emoji on #qt6Tog */
+ var mmWired86 = false;
+ function wireMinimapExpand86() {
+ if (!isOn() || !hasDom() || mmWired86) return;
+ var mm = byId('mm'), znEl = byId('zn');
+ if (!mm) return;
+ mmWired86 = true;
+ mm.title = 'แตะหรือคลิกเพื่อขยายแผนที่ (2 ระดับ)';
+ if (znEl) znEl.title = 'แตะหรือคลิกเพื่อขยายแผนที่ (2 ระดับ)';
+ var stopAtk = function (e) {
+ if (!isOn() || (document.body && document.body.classList.contains('uiedit'))) return;
+ if (typeof state === 'string' && state === 'play') {
+ e.stopPropagation();
+ }
+ };
+ var openExpanded = function (e) {
+ if (!isOn() || (document.body && document.body.classList.contains('uiedit'))) return;
+ if (typeof state === 'string' && state === 'play') {
+ e.preventDefault();
+ e.stopPropagation();
+ if (typeof openWm === 'function') openWm(1);
+ else if (typeof MM611 === 'object' && MM611 && MM611.open) MM611.open(1);
+ }
+ };
+ mm.addEventListener('pointerdown', stopAtk);
+ mm.addEventListener('mousedown', stopAtk);
+ mm.addEventListener('click', openExpanded);
+ if (znEl) {
+ znEl.addEventListener('pointerdown', stopAtk);
+ znEl.addEventListener('mousedown', stopAtk);
+ znEl.addEventListener('click', openExpanded);
+ }
+ }
+
+ function syncMm611ZoneCount86() {
+ if (!isOn() || !hasDom() || typeof ZONES !== 'object' || !ZONES) return;
+ var n = Object.keys(ZONES).length;
+ if (n <= 13) return;
+ var t2 = byId('mm611T2');
+ if (t2 && t2.textContent && t2.textContent.indexOf('13 แมพ') >= 0) {
+ t2.textContent = 'แผนที่โลก ' + n + ' แมพ (ขยายออก)';
+ }
+ var ttl = byId('mm611Title');
+ if (ttl && ttl.textContent && ttl.textContent.indexOf('13 แมพ') >= 0) {
+ ttl.textContent = ttl.textContent.replace('13 แมพ', n + ' แมพ');
+ }
+ var inf = byId('mm611Info');
+ if (inf && inf.textContent && inf.textContent.indexOf('13 แมพ') >= 0) {
+ inf.textContent = inf.textContent.replace('13 แมพ', n + ' แมพ');
+ }
+ }
+
  function polishHud86() {
  if (!isOn() || !hasDom()) return;
  try {
+ injectStyles();
+ wireMinimapExpand86();
+ syncMm611ZoneCount86();
+ var pkBtn = byId('pk84Btn'), tc86 = byId('hudTopCenter');
+ if (pkBtn && tc86 && pkBtn.parentNode !== tc86) {
+ pkBtn.style.position = '';
+ pkBtn.style.left = '';
+ pkBtn.style.top = '';
+ pkBtn.style.transform = '';
+ tc86.insertBefore(pkBtn, tc86.firstChild);
+ }
  var qb = byId('qt6Tog');
  if (qb && qb.textContent && qb.textContent.indexOf('ð') >= 0) {
  var collapsed = qb.getAttribute('aria-expanded') === 'false';
@@ -23170,14 +23812,34 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  '#menu .m86-danger button{width:100%;border-color:rgba(255,130,120,.5)!important;color:#ffc4ba!important}',
  '#hub6Tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}',
  '#hub6Tabs button{flex:1 1 auto;min-width:92px}',
-      '#skp .c86ng{display:grid;gap:8px;margin:0 0 10px;text-align:left;box-sizing:border-box;max-width:100%}',
-      '#skp .c86pool{padding:7px 10px;border-radius:10px;background:linear-gradient(135deg,rgba(20,46,44,.95),rgba(11,24,26,.96));border:1px solid rgba(223,190,120,.48);color:#f3dca6;font:600 12.5px/1.4 Kanit,sans-serif}',
-      '#skp .c86card{background:linear-gradient(175deg,rgba(16,33,35,.95),rgba(10,21,23,.97))!important;border:1.5px solid rgba(110,226,186,.35)!important;border-radius:12px!important;padding:9px 11px!important;color:#eef4ef;box-sizing:border-box}',
-      '#skp .c86card > b{display:block;font-size:14px;color:#dfbe78;margin-bottom:3px}',
-      '#skp .c86d{font-size:12px;color:#c5d8d2;line-height:1.45;margin:1.5px 0}',
-      '#skp .c86sk{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px;padding-top:5px;border-top:1px dashed rgba(110,226,186,.22)}',
-      '#skp .c86ng button,#skp .c86sk button{min-height:30px;padding:4px 10px;border-radius:9px;border:1px solid rgba(110,226,186,.45)!important;background:linear-gradient(180deg,rgba(24,56,54,.96),rgba(12,30,32,.98))!important;color:#eef4ef!important;font:600 12px Kanit,sans-serif;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.35)}',
-      '#skp .c86ng button:disabled,#skp .c86sk button:disabled{opacity:.72!important;color:#9eb5ae!important;background:rgba(18,32,34,.85)!important;border-style:dashed!important;border-color:rgba(169,189,183,.38)!important;cursor:default}'
+ '#skp .c86ng{display:grid;gap:8px;margin:0 0 10px;text-align:left;box-sizing:border-box;max-width:100%}',
+ '#skp .c86pool{padding:7px 10px;border-radius:10px;background:linear-gradient(135deg,rgba(20,46,44,.95),rgba(11,24,26,.96));border:1px solid rgba(223,190,120,.48);color:#f3dca6;font:600 12.5px/1.4 Kanit,sans-serif}',
+ '#skp .c86card{background:linear-gradient(175deg,rgba(16,33,35,.95),rgba(10,21,23,.97))!important;border:1.5px solid rgba(110,226,186,.35)!important;border-radius:12px!important;padding:9px 11px!important;color:#eef4ef;box-sizing:border-box}',
+ '#skp .c86card > b{display:block;font-size:14px;color:#dfbe78;margin-bottom:3px}',
+ '#skp .c86d{font-size:12px;color:#c5d8d2;line-height:1.45;margin:1.5px 0}',
+ '#skp .c86sk{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px;padding-top:5px;border-top:1px dashed rgba(110,226,186,.22)}',
+ '#skp .c86ng button,#skp .c86sk button{min-height:30px;padding:4px 10px;border-radius:9px;border:1px solid rgba(110,226,186,.45)!important;background:linear-gradient(180deg,rgba(24,56,54,.96),rgba(12,30,32,.98))!important;color:#eef4ef!important;font:600 12px Kanit,sans-serif;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.35)}',
+ '#skp .c86ng button:disabled,#skp .c86sk button:disabled{opacity:.72!important;color:#9eb5ae!important;background:rgba(18,32,34,.85)!important;border-style:dashed!important;border-color:rgba(169,189,183,.38)!important;cursor:default}',
+ '#me .who{display:flex!important;align-items:center;justify-content:space-between;gap:6px;overflow:hidden;white-space:nowrap}',
+ '#me .who b{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+ '#me .who span{flex:0 1 auto;min-width:0;max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right;font-size:11.5px}',
+ '#me .bar.rg{height:12px!important}',
+ '#me .bar.rg span{font-size:9.5px!important;line-height:12px!important}',
+ '#me .bar.qg{height:11px!important}',
+ '#me .bar.qg span{font-size:9px!important;line-height:11px!important}',
+ '#hudTopCenter{gap:5px!important}',
+ 'body.hud70 #hudTopCenter>#pk84Btn{order:0!important;position:relative!important;left:auto!important;top:auto!important;transform:none!important;margin:0 0 1px 0!important;flex:none}',
+ 'body.hud70 #hudTopCenter>#lfBar{order:3!important;width:100%!important;background:rgba(10,18,20,.84)!important;border:1px solid rgba(223,190,120,.48)!important;border-radius:11px!important;padding:5px 10px 6px!important;box-shadow:0 3px 12px rgba(0,0,0,.48)!important;box-sizing:border-box!important}',
+ '#lfBar b{display:block;font-size:12px!important;line-height:1.45!important;margin-bottom:4px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f6e2a8!important;text-shadow:0 1px 2px #000}',
+ '#lfBar em{display:block;font-size:11px!important;line-height:1.35!important;margin-top:3px!important;color:#dcebe5!important;opacity:.95!important}',
+ '#mm{pointer-events:auto!important;cursor:pointer!important;touch-action:manipulation;transition:box-shadow .15s,transform .12s}',
+ '#mm:hover{box-shadow:0 0 0 2.5px #dfbe78,0 4px 16px rgba(0,0,0,.55)!important}',
+ '#mm:active{transform:scale(.97)}',
+ '#zn{pointer-events:auto!important;cursor:pointer!important;touch-action:manipulation}',
+ '#mm611 .box{background:linear-gradient(175deg,rgba(14,28,30,.97),rgba(8,16,18,.98))!important;border-color:rgba(110,226,186,.5)!important}',
+ '#mm611 .tbtn.on{background:linear-gradient(135deg,#184e43,#236b5c)!important;border-color:#dfbe78!important}',
+ '#skp .c86npcHint{color:#8ee8d4!important;font-size:11.5px!important;margin-top:4px;font-weight:500}',
+ '#skp .c86setBanner{margin-bottom:8px;border-color:#ffd86b!important;color:#fff2bd!important}'
  ].join('\n');
  if (document.head) document.head.appendChild(s);
  }
@@ -23188,6 +23850,9 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  var npcEl = null;
  var curNpc = null;
  var smithSub = 'forge';
+ var sectNgSub = 'tier';
+ var sectSkSub = 'sets';
+ var sectSkGroup = 0;
  var forgeUseCharm = true;
 
  var NPC_META = {
@@ -23200,7 +23865,9 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  envoy: { icon: '🏛', title: 'ผู้แทนการค้าประจำเมือง', sub: 'รายงานเจ้าของเมือง · โบนัสการค้า · สถานการณ์ศึก', quote: 'ยินดีต้อนรับสู่เมืองการค้า อยากทราบข่าวสารบ้านเมืองเรื่องใดเชิญถามได้' },
  teller: { icon: '📖', title: 'ผู้เฒ่าเล่านิทาน', sub: 'ข่าวลือยอดฝีมือในตำนาน · บทเรียนการต่อสู้พื้นฐาน', quote: 'ยุทธภพกว้างใหญ่ไพศาล... อยากฟังข่าวลือลับหรือทบทวนพื้นฐานเพลงยุทธดีล่ะ?' },
  wayInn: { icon: '🍵', title: 'เถ้าแก่โรงเตี๊ยมกลางทาง', sub: 'จุดพักแรมแดนพเนจร · ฟื้นพลัง · เครื่องดื่มพกพา', quote: 'เดินทางข้ามทุ่งเหนื่อยไหมจอมยุทธ? จิบชาร้อนพักฟื้นก่อนไปต่อเถิด' },
- qiyu: { icon: '✨', title: 'วาสนาลับยุทธภพ', sub: 'เหตุการณ์พิเศษกลางทาง', quote: '' }
+ qiyu: { icon: '✨', title: 'วาสนาลับยุทธภพ', sub: 'เหตุการณ์พิเศษกลางทาง', quote: '' },
+ sectNg: { icon: '☯', title: 'อาจารย์ถ่ายทอดปราณประจำสำนัก', sub: 'รับปราณขั้น 2–3 เมื่อฝึกถึง Lv.10 · แลก/ซื้อคัมภีร์ปราณขั้น 11–15', quote: 'รากฐานลมปราณคือหัวใจของจอมยุทธ! ฝึกปราณขั้นเดิมถึง Lv.10 เมื่อใด จงมารับถ่ายทอดปราณขั้นถัดไปและคัมภีร์ขั้น 11–15 จากข้า' },
+ sectSk: { icon: '🥋', title: 'อาจารย์ถ่ายทอดวิชาประจำสำนัก', sub: 'ปลดชุดวิชาที่ 2–3 ตามขั้นปราณ · แลก/ซื้อคัมภีร์วิชาขั้นสูง Lv.4–6', quote: 'เพลงยุทธสูงส่งต้องคู่กับลมปราณที่แข็งแกร่ง! ได้ปราณขั้น 2 หรือ 3 เมื่อใด จงมาปลดชุดวิชาใหม่และรับคัมภีร์ขั้นสูง Lv.4–6 ที่นี่' }
  };
 
  function ensureNpcEl() {
@@ -23574,6 +24241,205 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  wrap.appendChild(s);
  }
 
+
+ function renderWrongSectNotice(wrap, npcSect) {
+ var s = el('div', 'n86-sec');
+ s.appendChild(el('h3', null, '🚫 เฉพาะศิษย์สำนัก' + sectShortName86(npcSect)));
+ s.appendChild(el('p', null, 'เจ้าเป็นศิษย์สำนัก' + sectShortName86(P.sc) + ' — ลมปราณและเคล็ดวิชาประจำ' + sectFullName86(npcSect) + 'ถ่ายทอดให้เฉพาะศิษย์ในสำนักเท่านั้น'));
+ s.appendChild(el('p', 'hi', 'กรุณากลับไปคุยกับอาจารย์ที่ลานสำนัก' + sectShortName86(P.sc) + ' หรือเปลี่ยนสำนักผ่านเมนูพักเกม (Esc)'));
+ var b = el('div', 'n86-btns');
+ var ownZone = 'sect_' + P.sc;
+ if (typeof ZONES === 'object' && ZONES && ZONES[ownZone] && typeof warpTo === 'function') {
+ mkBtn(b, 'วาร์ปกลับสำนัก' + sectShortName86(P.sc), function () {
+ closeNpcDialog();
+ if (typeof fastTravel === 'function') {
+ var err = fastTravel(ownZone);
+ if (err && typeof toast === 'function') toast('เดินทางไม่ได้', err);
+ } else {
+ warpTo(ownZone);
+ }
+ }, 'ivb go');
+ }
+ s.appendChild(b);
+ wrap.appendChild(s);
+ }
+
+ function renderSectNgBody(wrap) {
+ var npcSect = (curNpc && curNpc.obj && curNpc.obj.sect) ? curNpc.obj.sect : P.sc;
+ if (npcSect && P && P.sc && npcSect !== P.sc) { renderWrongSectNotice(wrap, npcSect); return; }
+ var r = getCultRec86(P);
+ if (!r) { wrap.appendChild(el('p', null, 'ระบบปราณ 9Yin (v8.6) ยังไม่โหลด')); return; }
+
+ if (P && (P.lfPlay || P.lfGM)) {
+ var gmNote = el('div', 'n86-sec');
+ gmNote.appendChild(el('p', 'hi', 'หมายเหตุ: ตอนนี้ท่านกำลังแปลงร่างเป็น GM หลัวเฟิง · สามารถรับปราณและแลกคัมภีร์ของสำนัก' + sectShortName86(P.sc) + ' เก็บไว้ล่วงหน้าได้ (ผลปราณจะทำงานเมื่อกลับร่างปกติ)'));
+ wrap.appendChild(gmNote);
+ }
+
+ var tabs = el('div', 'n86-subtabs');
+ var b1 = el('button', sectNgSub === 'tier' ? 'on' : '', '☯ รับถ่ายทอดปราณ (ขั้น 1→2→3)'); b1.type = 'button';
+ var b2 = el('button', sectNgSub === 'cap' ? 'on' : '', '📜 แลก/ซื้อคัมภีร์ขั้น 11–15'); b2.type = 'button';
+ b1.addEventListener('click', function () { sectNgSub = 'tier'; renderNpcDialog(); });
+ b2.addEventListener('click', function () { sectNgSub = 'cap'; renderNpcDialog(); });
+ tabs.append(b1, b2);
+ wrap.appendChild(tabs);
+
+ var devFree = (typeof devOn === 'function' && devOn() && P.devNoCd);
+
+ if (sectNgSub === 'tier') {
+ var s1 = el('div', 'n86-sec');
+ s1.appendChild(el('h3', null, '☯ ลำดับการถ่ายทอดลมปราณประจำ' + sectFullName86(P.sc)));
+ s1.appendChild(el('p', null, 'เริ่มต้นศิษย์ใหม่จะมีเฉพาะปราณขั้น 1 · เมื่อฝึกปราณ 1 ถึง Lv.10 มารับปราณ 2 ขั้น 1 ได้ฟรี · และฝึกปราณ 2 ถึง Lv.10 มารับปราณ 3 ขั้น 1 ได้ฟรี'));
+
+ for (var t = 1; t <= 3; t++) (function (t) {
+ var n = r.ng[t];
+ var row = el('div', 'n86-row');
+ var l = el('div');
+ var titleTxt = SECT_TIER_N[t] + (n.unl ? (' · Lv.' + n.lv + '/' + n.cap + (r.act === t ? ' [สวมอยู่]' : '')) : ' · ยังไม่ได้รับ');
+ l.appendChild(el('b', null, titleTxt));
+ if (t === 1) {
+ l.appendChild(el('small', null, n.lv >= 10 ? '✓ ฝึกถึง Lv.10 แล้ว · รับปราณขั้นกลางและแลกคัมภีร์ 11–15 ได้' : ('ปราณเริ่มต้นประจำสำนัก · ฝึกให้ถึง Lv.10 (ตอนนี้ Lv.' + n.lv + '/10)')));
+ } else {
+ var prev = r.ng[t - 1];
+ l.appendChild(el('small', null, n.unl ? (n.lv >= 10 ? '✓ ฝึกถึง Lv.10 แล้ว · แลกคัมภีร์ Lv.11–15 ได้ที่แท็บถัดไป' : 'ได้รับถ่ายทอดแล้ว · กดฝึกต่อในหน้าวิชา') : (prev.unl && prev.lv >= 10 ? '✨ ผ่านเงื่อนไขแล้ว! กดรับถ่ายทอดขั้น 1 ได้ทันที (ฟรี)' : ('เงื่อนไข: ฝึก' + SECT_TIER_N[t - 1] + ' ถึง Lv.10 ก่อน (ตอนนี้ Lv.' + (prev.unl ? prev.lv : 0) + '/10)'))));
+ }
+ row.appendChild(l);
+ if (t > 1) {
+ if (n.unl) {
+ mkBtn(row, r.act === t ? 'สวมอยู่' : 'สวมปราณนี้', function () { if (CULT86.wear) CULT86.wear(t); }, r.act === t ? 'ivb on' : 'ivb', r.act === t);
+ } else {
+ var canClaim = devFree || (r.ng[t - 1].unl && r.ng[t - 1].lv >= 10);
+ mkBtn(row, 'รับปราณ ' + t + ' Lv.1 (ฟรี)', function () { claimSectNeigongTier86(t); }, 'ivb go', !canClaim);
+ }
+ }
+ s1.appendChild(row);
+ })(t);
+ wrap.appendChild(s1);
+ } else {
+ var s2 = el('div', 'n86-sec');
+ s2.appendChild(el('h3', null, '📜 คัมภีร์ทะลวงปราณขั้น 11–15 (ต้องฝึกขั้นนั้นถึง Lv.10 ก่อน)'));
+ s2.appendChild(el('p', null, 'เลือกวิธีรับคัมภีร์ได้ทั้ง ซื้อด้วยตำลึง, แลกด้วยเกียรติยศสำนัก, แลกด้วยเศษคัมภีร์ หรือรับฟรีเมื่อผ่านผลงานยุทธภพ'));
+
+ for (var t2 = 1; t2 <= 3; t2++) (function (t2) {
+ var n = r.ng[t2];
+ var box = el('div', 'n86-sec');
+ box.appendChild(el('h3', null, SECT_TIER_N[t2] + (n.unl ? (' · Lv.' + n.lv + ' / เพดาน Lv.' + n.cap) : ' (ยังไม่ได้รับปราณ)')));
+ if (!n.unl) {
+ box.appendChild(el('p', null, '🔒 รับถ่ายทอดปราณขั้นนี้ที่แท็บแรกก่อน'));
+ } else if (n.cap >= 15) {
+ box.appendChild(el('p', 'hi', '✓ ปลดคัมภีร์ครบสูงสุด Lv.15 แล้ว!'));
+ } else if (n.lv < 10 && !devFree) {
+ box.appendChild(el('p', null, '🔒 ต้องฝึก' + SECT_TIER_N[t2] + ' ถึง Lv.10 ก่อน จึงจะแลก/ซื้อคัมภีร์ขั้น 11–15 ได้ (ตอนนี้ Lv.' + n.lv + '/10)'));
+ } else {
+ var nx = n.cap + 1;
+ var pr = SECT_NG_PRICES[nx] || { silver: 2400, honor: 160, frag: 2 };
+ var sCost = nx === 15 ? pr.silver * t2 : pr.silver;
+ var hCost = nx === 15 ? pr.honor * t2 : pr.honor;
+ var fCost = nx === 15 ? Math.max(t2, pr.frag) : pr.frag;
+ var uInfo = CULT86.ngUnlockInfo ? CULT86.ngUnlockInfo(t2) : null;
+ box.appendChild(el('p', 'hi', 'คัมภีร์ถัดไป: ปลดเพดานถึง Lv.' + nx + (uInfo ? (' · ผลงาน: ' + uInfo.label + (uInfo.met ? ' [ผ่านแล้ว!]' : '')) : '')));
+ var bRow = el('div', 'n86-btns');
+ if (uInfo && uInfo.met) {
+ mkBtn(bRow, 'รับฟรี (ผ่านผลงาน)', function () { unlockSectNeigongCap86(t2, 'cond'); }, 'ivb go');
+ }
+ mkBtn(bRow, 'ซื้อ ' + sCost + ' ตำลึง', function () { unlockSectNeigongCap86(t2, 'silver'); }, 'ivb go', !devFree && silverNow() < sCost);
+ mkBtn(bRow, 'แลก ' + hCost + ' เกียรติยศ', function () { unlockSectNeigongCap86(t2, 'honor'); }, 'ivb', !devFree && honorNow() < hCost);
+ mkBtn(bRow, 'แลกเศษคัมภีร์ ' + fCost + ' ชิ้น', function () { unlockSectNeigongCap86(t2, 'frag'); }, 'ivb', !devFree && fragNow() < fCost);
+ box.appendChild(bRow);
+ }
+ s2.appendChild(box);
+ })(t2);
+ wrap.appendChild(s2);
+ }
+ }
+
+ function renderSectSkBody(wrap) {
+ var npcSect = (curNpc && curNpc.obj && curNpc.obj.sect) ? curNpc.obj.sect : P.sc;
+ if (npcSect && P && P.sc && npcSect !== P.sc) { renderWrongSectNotice(wrap, npcSect); return; }
+ var r = getCultRec86(P);
+ if (!r) { wrap.appendChild(el('p', null, 'ระบบวิชา 9Yin (v8.6) ยังไม่โหลด')); return; }
+
+ var tabs = el('div', 'n86-subtabs');
+ var b1 = el('button', sectSkSub === 'sets' ? 'on' : '', '⚔ ปลดล็อกชุดวิชา (ชุด 1–3)'); b1.type = 'button';
+ var b2 = el('button', sectSkSub === 'adv' ? 'on' : '', '📖 คัมภีร์วิชาขั้นสูง (Lv.4–6)'); b2.type = 'button';
+ b1.addEventListener('click', function () { sectSkSub = 'sets'; renderNpcDialog(); });
+ b2.addEventListener('click', function () { sectSkSub = 'adv'; renderNpcDialog(); });
+ tabs.append(b1, b2);
+ wrap.appendChild(tabs);
+
+ var devFree = (typeof devOn === 'function' && devOn() && P.devNoCd);
+
+ if (sectSkSub === 'sets') {
+ var s1 = el('div', 'n86-sec');
+ s1.appendChild(el('h3', null, '⚔ ชุดวิชายุทธประจำ' + sectFullName86(P.sc)));
+ s1.appendChild(el('p', null, 'เมื่อได้รับปราณขั้น 2 จากอาจารย์ถ่ายทอดปราณ ให้มาปลดชุดวิชาที่ 2 ที่นี่ · และเมื่อได้ปราณขั้น 3 ให้มาปลดชุดวิชาที่ 3 ที่นี่ (แถมอาวุธฝึกหัดประจำชุด)'));
+
+ for (var i = 0; i < 3; i++) (function (idx) {
+ var st = r.sets[idx];
+ var meta = sectSetMeta86(P.sc, idx);
+ var row = el('div', 'n86-row');
+ var l = el('div');
+ l.appendChild(el('b', null, 'ชุดที่ ' + (idx + 1) + ': ' + meta.name + ' (อาวุธ: ' + meta.wepName + ')'));
+ if (idx === 0) {
+ l.appendChild(el('small', null, '✓ ชุดวิชาเริ่มต้นประจำสำนัก'));
+ } else {
+ var reqT = idx + 1;
+ var hasNg = !!(r.ng[reqT] && r.ng[reqT].unl);
+ l.appendChild(el('small', null, st.unl ? '✓ ปลดล็อกเรียบร้อยแล้ว · แลกคัมภีร์ Lv.4–6 ได้ที่แท็บถัดไป' : (hasNg ? ('✨ มี' + SECT_TIER_N[reqT] + 'แล้ว! กดปลดชุดวิชานี้ได้เลย (ฟรี)') : ('เงื่อนไข: ต้องได้รับ ' + SECT_TIER_N[reqT] + ' จากอาจารย์ถ่ายทอดปราณก่อน'))));
+ }
+ row.appendChild(l);
+ if (idx > 0) {
+ if (st.unl) {
+ mkBtn(row, 'ปลดแล้ว ✓', function () {}, 'ivb on', true);
+ } else {
+ var canUnl = devFree || (r.ng[idx + 1] && r.ng[idx + 1].unl);
+ mkBtn(row, 'ปลดชุดวิชาที่ ' + (idx + 1) + ' (ฟรี)', function () { claimSectSkillSet86(idx); }, 'ivb go', !canUnl);
+ }
+ }
+ s1.appendChild(row);
+ })(i);
+ wrap.appendChild(s1);
+ } else {
+ var grpBar = el('div', 'n86-btns');
+ [0, 1, 2, -1].forEach(function (gIdx) {
+ var unlocked = gIdx < 0 || (r.sets[gIdx] && r.sets[gIdx].unl);
+ var lbl = gIdx < 0 ? 'ท่าร่วม (พุ่ง/หลอก)' : ('ชุด ' + (gIdx + 1) + ': ' + sectSetMeta86(P.sc, gIdx).name + (unlocked ? '' : ' 🔒'));
+ mkBtn(grpBar, lbl, function () { sectSkGroup = gIdx; }, sectSkGroup === gIdx ? 'ivb on' : 'ivb', !unlocked);
+ });
+ if (sectSkGroup >= 0 && (!r.sets[sectSkGroup] || !r.sets[sectSkGroup].unl)) sectSkGroup = 0;
+
+ var s2 = el('div', 'n86-sec');
+ s2.appendChild(el('h3', null, '📖 คัมภีร์วิชาขั้นสูง Lv.4–6 (ต้องฝึกท่านั้นถึง Lv.3 ก่อน)'));
+ s2.appendChild(grpBar);
+
+ var holder = sectSkGroup < 0 ? r.sh : r.sets[sectSkGroup];
+ var keys = sectSkGroup < 0 ? SECT_SH_KEYS : SECT_ACT_KEYS;
+ keys.forEach(function (k) {
+ var lv = holder.sl[k] | 0, cap = holder.cap[k] | 0;
+ var nm = sectSkillName86(P.sc, sectSkGroup, k);
+ var row = el('div', 'n86-sec');
+ row.style.marginTop = '8px';
+ row.appendChild(el('h3', null, nm + ' · Lv.' + lv + ' / เพดาน Lv.' + cap));
+ if (cap >= 6) {
+ row.appendChild(el('p', 'hi', '✓ ปลดคัมภีร์ขั้นสูงสุด Lv.6 แล้ว!'));
+ } else if (lv < 3 && !devFree) {
+ row.appendChild(el('p', null, '🔒 ต้องฝึกท่านี้อย่างน้อย Lv.3 ก่อน จึงจะแลก/ซื้อคัมภีร์ขั้นสูง Lv.4–6 ได้ (ตอนนี้ Lv.' + lv + '/3)'));
+ } else {
+ var nx = cap + 1;
+ var pr = SECT_SK_PRICES[nx] || { silver: 900, honor: 70, frag: 1 };
+ row.appendChild(el('p', 'hi', 'คัมภีร์ถัดไป: ปลดเพดานถึง Lv.' + nx + (nx === 6 ? ' (ปลดโบนัสพิเศษ Lv.6!)' : '')));
+ var br = el('div', 'n86-btns');
+ mkBtn(br, 'ซื้อ ' + pr.silver + ' ตำลึง', function () { unlockSectSkillCap86(sectSkGroup, k, 'silver'); }, 'ivb go', !devFree && silverNow() < pr.silver);
+ mkBtn(br, 'แลก ' + pr.honor + ' เกียรติยศ', function () { unlockSectSkillCap86(sectSkGroup, k, 'honor'); }, 'ivb', !devFree && honorNow() < pr.honor);
+ mkBtn(br, 'แลกเศษคัมภีร์ ' + pr.frag + ' ชิ้น', function () { unlockSectSkillCap86(sectSkGroup, k, 'frag'); }, 'ivb', !devFree && fragNow() < pr.frag);
+ row.appendChild(br);
+ }
+ s2.appendChild(row);
+ });
+ wrap.appendChild(s2);
+ }
+ }
+
  function renderNpcDialog() {
  if (!curNpc || !hasDom()) return;
  ensureNpcEl();
@@ -23591,6 +24457,7 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  var curBar = el('div', 'n86-cur');
  curBar.appendChild(el('span', 'n86-pill', 'ตำลึง: ' + silverNow()));
  curBar.appendChild(el('span', 'n86-pill', 'เกียรติยศ: ' + honorNow()));
+ curBar.appendChild(el('span', 'n86-pill', 'เศษคัมภีร์: ' + fragNow()));
  mt.appendChild(curBar);
  hd.appendChild(mt);
  var xb = el('button', 'n86-x', '✕'); xb.type = 'button'; xb.setAttribute('aria-label', 'ปิด');
@@ -23610,6 +24477,8 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  else if (role === 'teller') renderTellerBody(body);
  else if (role === 'wayInn') renderWayInnBody(body);
  else if (role === 'qiyu') renderQiyuBody(body);
+ else if (role === 'sectNg') renderSectNgBody(body);
+ else if (role === 'sectSk') renderSectSkBody(body);
  card.appendChild(body);
 
  var ft = el('div', 'n86-ft');
@@ -23631,6 +24500,8 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  return openNpcDialog(r, DGNEAR, (DGNEAR.def && DGNEAR.def.n) || null);
  }
  if (DGNEAR.k === 'npc85') {
+ if (DGNEAR.role === 'sectNg') sectNgSub = 'tier';
+ if (DGNEAR.role === 'sectSk') { sectSkSub = 'sets'; sectSkGroup = 0; }
  return openNpcDialog(DGNEAR.role, DGNEAR, DGNEAR.name || null);
  }
  }
@@ -24100,9 +24971,9 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  try {
  var elD = byId('devBody');
  if (!elD || typeof dvSec !== 'function' || typeof dvBt !== 'function') return r;
- var g = dvSec(elD, 'แก้บั๊กครบ 28 จุดทั้งระบบ + รวม v8.6 + จัด UI (v8.6.2)', 'รวมปราณ 9Yin v8.6 + แก้บั๊กสเตตัสซ้อนไม่สิ้นสุดใน 06s + จัด UI มือถือ/หมึกหยก + เซฟครบ 17 คีย์');
+ var g = dvSec(elD, 'แก้บั๊ก 31 จุด + กดกาดค้างตีได้ + NPC ปราณ/วิชา 8 สำนัก (v8.6.5)', 'กดปัดป้องค้างแล้วกดโจมตี/สกิลได้ (ปล่อยกาดมาตีแล้วกาดต่ออัตโนมัติ) + อาจารย์ปราณ/วิชาครบ 8 สำนัก + แก้ UI ซ้อน + แตะมินิแมพขยาย');
  dvBt(g, 'เปิดใช้ UI86: ' + (ON86 ? 'เปิด' : 'ปิด'), ON86, function () { ON86 = !ON86; });
- [['inn', 'โรงเตี๊ยม'], ['smith', 'ช่างตีเหล็ก'], ['bm', 'ตลาดมืด'], ['registrar', 'เจ้ากรมอาลักษณ์'], ['warden', 'เจ้ากรมปราบปราม'], ['censor', 'ขุนนางตรวจการ'], ['teller', 'ผู้เฒ่าเล่านิทาน'], ['wayInn', 'โรงเตี๊ยมกลางทาง']].forEach(function (pair) {
+ [['inn', 'โรงเตี๊ยม'], ['smith', 'ช่างตีเหล็ก'], ['bm', 'ตลาดมืด'], ['registrar', 'เจ้ากรมอาลักษณ์'], ['warden', 'เจ้ากรมปราบปราม'], ['censor', 'ขุนนางตรวจการ'], ['teller', 'ผู้เฒ่าเล่านิทาน'], ['sectNg', 'อาจารย์ถ่ายทอดปราณ'], ['sectSk', 'อาจารย์ถ่ายทอดวิชา'], ['wayInn', 'โรงเตี๊ยมกลางทาง']].forEach(function (pair) {
  dvBt(g, 'คุย: ' + pair[1], false, function () {
  if (typeof devClose === 'function') devClose();
  openNpcDialog(pair[0], null, pair[1]);
@@ -24116,8 +24987,8 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  try { if (isOn()) organizePauseMenu(); } catch (e) {}
 
  var api = {
- version: '8.6.2',
-    auditFixes: 28,
+ version: '8.6.5',
+ auditFixes: 31,
  isOn: isOn,
  setOn: function (v) { ON86 = !!v; },
  openNpc: openNpcDialog,
@@ -24129,7 +25000,14 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  fixOutlawSects: fixOutlawSects86,
  restWayInn: restAtWayInn86,
  polishHud: polishHud86,
- hideTooltips: hideAllTooltips86
+ hideTooltips: hideAllTooltips86,
+ wireMinimap: wireMinimapExpand86,
+ spawnSectMasters: spawnSectMasters86,
+ claimNeigongTier: claimSectNeigongTier86,
+ unlockNeigongCap: unlockSectNeigongCap86,
+ claimSkillSet: claimSectSkillSet86,
+ unlockSkillCap: unlockSectSkillCap86,
+ canCastOutOfGuard: canCastOutOfGuard86
  };
  if (typeof window !== 'undefined') window.UI86 = api;
  if (G) G.UI86 = api;
