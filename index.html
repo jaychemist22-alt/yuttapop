@@ -22289,8 +22289,8 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
 })();
 
 /* [auto-deploy-08f] */
-/* ยุทธภพพเนจร v8.6.9 (v3-modular) · 08f-ui-clean-dialogs-hub.js (Gemini · 2026-12-14)
- * FULL v8.6 INTEGRATION + 37-FILE CODEBASE AUDIT (41 VERIFIED BUGS FIXED: B1-B41) + GUARD-CANCEL ATTACK & AUTO-RESUME PARRY + SECT NEIGONG & SKILL MASTER NPCS (ALL 8 SECTS) + CLEAN NPC DIALOGS + 5-TAB HUB + MOBILE POLISH
+/* ยุทธภพพเนจร v8.6.11 (v3-modular) · 08f-ui-clean-dialogs-hub.js (Gemini · 2026-12-14)
+ * FULL v8.6 INTEGRATION + 37-FILE CODEBASE AUDIT (54 VERIFIED BUGS FIXED: B1-B54) + GUARD-CANCEL ATTACK & AUTO-RESUME PARRY + SECT NEIGONG & SKILL MASTER NPCS (ALL 8 SECTS) + CLEAN NPC DIALOGS + 5-TAB HUB + MOBILE POLISH
  * Loads LAST (after 06s-cultivation-9yin.js). Strictly disabled under ST_LEGACY.
  *
  * ALL 31 VERIFIED BUGS FIXED AUTOMATICALLY (B1-B28 + 3 NEW UI/MINIMAP FIXES B29-B31):
@@ -22362,14 +22362,32 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  * - Skill cooldowns, projectile speeds (fast 660–860 / mid 460–580 / heavy-slow 340–440 px/s), ranges (close/mid/long),
  * and Lock-On vs Free-Aim targeting balanced across all 8 schools, plus smoother Dash (520 px/s), Leap (0.56s) & Spin (0.76s).
  * [B36-B41] Skills Page Layout & Full System Audit Fixes:
- *      - [B36] Fixes #skp .row 1-word-per-line vertical squish bug! (styles.css `.row` 2-col CSS grid put `.c86sk` in col 2 `auto`,
- *        crushing col 1 to ~35px wide. Now stacks `.row` cleanly full-width, spans `.c86sk` across `1 / -1`, prevents `.sk72t` wrapping,
- *        and widens #skp .card to 760px on desktop).
- *      - [B37] Fixes misleading locked set labels (`เปิดที่ระดับ 3/6`) on #skp .sets buttons to show real 9Yin Neigong/NPC requirements.
- *      - [B38] Deduplicates & corrects `.sk72t.sh` targeting chips (no more duplicate `[ล็อคเป้าเดี่ยว] [ล็อคเป้าเดี่ยว]`!).
- *      - [B39] Fixes `BALANCE86.spinDur` from 0.76s -> 0.68s so spin skills stay at exact 5 ticks without unintended +20% 6th-tick DPS.
- *      - [B40] Resets guard-cancel mouse states (`gcMouseAtk86`/`gcMouseParry86`) on `window` blur & `visibilitychange` (zero stuck guard/attack).
- *      - [B41] Syncs Phoenix T3 Lv.15 revive (`หงส์คืนชีพ`) to exact 30% HP, 80s CD & radial knockback pulse matching its description.
+ * - [B36] Fixes #skp .row 1-word-per-line vertical squish bug! (styles.css `.row` 2-col CSS grid put `.c86sk` in col 2 `auto`,
+ * crushing col 1 to ~35px wide. Now stacks `.row` cleanly full-width, spans `.c86sk` across `1 / -1`, prevents `.sk72t` wrapping,
+ * and widens #skp .card to 760px on desktop).
+ * - [B37] Fixes misleading locked set labels (`เปิดที่ระดับ 3/6`) on #skp .sets buttons to show real 9Yin Neigong/NPC requirements.
+ * - [B38] Deduplicates & corrects `.sk72t.sh` targeting chips (no more duplicate `[ล็อคเป้าเดี่ยว] [ล็อคเป้าเดี่ยว]`!).
+ * - [B39] Fixes `BALANCE86.spinDur` from 0.76s -> 0.68s so spin skills stay at exact 5 ticks without unintended +20% 6th-tick DPS.
+ * - [B40] Resets guard-cancel mouse states (`gcMouseAtk86`/`gcMouseParry86`) on `window` blur & `visibilitychange` (zero stuck guard/attack).
+ * - [B41] Syncs Phoenix T3 Lv.15 revive (`หงส์คืนชีพ`) to exact 30% HP, 80s CD & radial knockback pulse matching its description.
+ * [B42] Water-Edge Unstick Fix After Releasing Qinggong (03+04):
+ * - Allows exiting water smoothly onto land after releasing Qinggong (bounded to step distance) while blocking re-entry & obstacles.
+ * [B43-B54] Deep 14-File System Audit (12 Additional Real Bugs Fixed):
+ * - [B43] Flying Mounts (กระบี่เหาะ/หงส์/มังกร/น้ำเต้า) & Luo Feng Ship no longer drown/teleport via rescueWater() over water;
+ *         dismounting over water auto-catches with Qinggong if qg > 5.
+ * - [B44] Boss 3-Phase Red AoE Telegraph hitbox synced to exact visual perspective ellipse (ry = r * 0.65) instead of oversized circle.
+ * - [B45] Blacksmith +10..+15 Protection Charm (ยันต์กันแตก) no longer wasted on 100% Pity-guaranteed upgrades.
+ * - [B46] Free PK Pink timer (`ST.pinkUntil`) no longer gets stuck for 30+ min after page reload (gt=0 desync).
+ * - [B47] Moon T2 Stealth Ambush (`จันทร์เสี้ยวซ่อนคม`) now triggers from actual Stealth (`a.amb > 0` after `unstealth()`).
+ * - [B48] Cultivation math fixes: Venom T2 no longer boosts dmg on unpoisoned foes; Venom T3 anti-heal halving runs once (no exponential -> 0%);
+ *         Wind T1 Lv.15 suppresses unintended defender-stun proc; Venom T1 Lv.15 exact 1.22x even without poisStack.
+ * - [B49] Perfect Parry at full guard bar (100/100) now properly completes Tutorial Step 1/3.
+ * - [B50] New Game (`wReset`) cleanly resets cached `_c86d*`/`_ng86d*` stat deltas & `P.potCd` (no permanent -12.3% gSk nerf);
+ *         `wearTitle6`/`usePet6` clamp `P.hp >= 1` when alive.
+ * - [B51] Guild War 30v30 blocks accidental map-edge gate warps cancelling the match & resets bot knockback/stun on wave respawn.
+ * - [B52] Set weapon `needle` (เข็มลับ) now accepted by `wepSync` for Needle sets (Moon Set 3 / Venom Set 1) instead of `noWep`.
+ * - [B53] Expands `isUiControlTarget86` to all HUD panels (#me, #board, #war84Bar, #lfBar, #buffs, #right, #pad, #stick, #sz).
+ * - [B54] Updates `#bW` locked-set prompt from legacy "เปิดที่ระดับ 3" to 9Yin Sect Skill Master guidance.
  */
 (function () {
  'use strict';
@@ -22435,6 +22453,174 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  if (isOn() && r === undefined) return _blk86.call(this, x, y, 14);
  return _blk86.apply(this, arguments);
  };
+ }
+
+ /* [B42 & B43] Water-Edge Unstick + Flying Mounts / Luo Feng Ship Water Flight Fix */
+ function isWaterFlying86(f) {
+ if (!f) return false;
+ if (f.lfSet === 'mount') return true;
+ if (f.isP && typeof RIDE6 === 'object' && RIDE6 && RIDE6.on && typeof S6 === 'object' && S6 && S6.mount && typeof MNT6 === 'object' && MNT6 && MNT6[S6.mount] && MNT6[S6.mount].water) {
+ return true;
+ }
+ return false;
+ }
+
+ if (typeof canAt === 'function') {
+ var _ca86w = canAt;
+ canAt = function (f, x, y) {
+ if (isOn() && f && f.lfSet !== 'mount' && isWaterFlying86(f)) {
+ var qf0 = f.qgRun, gf0 = f.qg;
+ f.qgRun = true; f.qg = Math.max(1, gf0 || 0);
+ try { return _ca86w.call(this, f, x, y); }
+ finally { f.qgRun = qf0; f.qg = gf0; }
+ }
+ var ok = _ca86w.apply(this, arguments);
+ if (ok || !isOn() || !f) return ok;
+ try {
+ if (typeof onWaterAt !== 'function' || typeof RING === 'undefined' || !RING) return false;
+ if (onWaterAt(x, y)) return false;
+ var r = f.r || 14;
+ var dx = x - f.x, dy = y - f.y;
+ if (dx * dx + dy * dy > (r + 24) * (r + 24)) return false;
+ var wx = 0, wy = 0, curTouch = onWaterAt(f.x, f.y);
+ for (var i = 0; i < RING.length; i++) {
+ var a = RING[i][0], b = RING[i][1];
+ if (onWaterAt(f.x + a * r, f.y + b * r)) {
+ curTouch = true;
+ wx += a;
+ wy += b;
+ }
+ }
+ if (!curTouch) return false;
+ if (dx * wx + dy * wy > 1e-6) return false;
+ var q0 = f.qgRun, g0 = f.qg;
+ f.qgRun = true;
+ f.qg = Math.max(1, g0 || 0);
+ try {
+ return _ca86w.call(this, f, x, y);
+ } finally {
+ f.qgRun = q0;
+ f.qg = g0;
+ }
+ } catch (e) {
+ return false;
+ }
+ };
+ }
+
+ if (typeof rescueWater === 'function') {
+ var _rw86w = rescueWater;
+ rescueWater = function (f) {
+ if (isOn() && f) {
+ if (isWaterFlying86(f)) return;
+ if (f.isP && f._wasFlyW86 && (f.qg || 0) > 5) {
+ f.qgRun = true;
+ f._wasFlyW86 = false;
+ return;
+ }
+ }
+ return _rw86w.apply(this, arguments);
+ };
+ }
+
+ /* [B45] Never consume a Protection Charm (ยันต์กันแตก) when enhancement is already 100% Pity-guaranteed */
+ if (typeof FORGE84 === 'object' && FORGE84 && typeof FORGE84.enhanceSlot === 'function' && !FORGE84._es86p) {
+ var _es86orig = FORGE84.enhanceSlot;
+ FORGE84._es86p = true;
+ FORGE84.enhanceSlot = function (slot, useCharm, rngOverride) {
+ if (isOn() && useCharm && typeof GEAR === 'object' && GEAR && GEAR.eq && GEAR.eq[slot]) {
+ try {
+ var it = GEAR.eq[slot];
+ var lv = FORGE84.enhLevelOf ? FORGE84.enhLevelOf(it) : (it.enh | 0);
+ var cfg = FORGE84.forgeCostOf ? FORGE84.forgeCostOf(lv) : null;
+ var st = (typeof PK84 === 'object' && PK84 && PK84.state && PK84.state.enh && PK84.state.enh[it.id]) || null;
+ var pity = st ? (st.pity | 0) : (it.pity | 0);
+ if (cfg && pity >= cfg.pityReq) useCharm = false;
+ } catch (e) {}
+ }
+ return _es86orig.call(this, slot, useCharm, rngOverride);
+ };
+ }
+
+ /* [B46] Reset stale PK84.state.pinkUntil from a previous browser session (gt resets to 0 on reload) */
+ function sanitizePinkTimer86() {
+ try {
+ if (!isOn() || typeof PK84 !== 'object' || !PK84 || !PK84.state) return;
+ var gNow = (typeof gt === 'number' && isFinite(gt)) ? gt : 0;
+ if (PK84.state.pinkUntil > gNow + 46) {
+ PK84.state.pinkUntil = 0;
+ if (PK84.save) PK84.save();
+ }
+ } catch (e) {}
+ }
+ sanitizePinkTimer86();
+ if (typeof PK84 === 'object' && PK84 && typeof PK84.load === 'function' && !PK84._ld86p) {
+ var _pkld86 = PK84.load;
+ PK84._ld86p = true;
+ PK84.load = function () {
+ var r = _pkld86.apply(this, arguments);
+ sanitizePinkTimer86();
+ return r;
+ };
+ }
+
+ /* [B50] Prevent wearTitle6 / usePet6 from rounding a 1-HP living player down to 0 HP */
+ if (typeof wearTitle6 === 'function') {
+ var _wt6_86 = wearTitle6;
+ wearTitle6 = function () {
+ var r = _wt6_86.apply(this, arguments);
+ if (isOn() && typeof P === 'object' && P && !P.dead && P.hp < 1) P.hp = 1;
+ return r;
+ };
+ }
+ if (typeof usePet6 === 'function') {
+ var _up6_86 = usePet6;
+ usePet6 = function () {
+ var r = _up6_86.apply(this, arguments);
+ if (isOn() && typeof P === 'object' && P && !P.dead && P.hp < 1) P.hp = 1;
+ return r;
+ };
+ }
+
+ /* [B52] Allow `needle` (เข็มลับ) set weapons to satisfy Needle sets (Moon Set 3 / Venom Set 1) in wepSync */
+ if (typeof wepSync === 'function') {
+ var _wsy86 = wepSync;
+ wepSync = function (f, ann) {
+ var r = _wsy86.apply(this, arguments);
+ try {
+ if (!isOn() || !f || !f.isP || !f.noWep) return r;
+ if (typeof needleSet6 === 'function' && needleSet6(f) && typeof GEAR === 'object' && GEAR && GEAR.eq) {
+ var e = GEAR.eq, m = e.main, o = e.off;
+ if (m && m.t === 'needle') {
+ f.noWep = false; f.wep = 'needle';
+ if (typeof itemBase === 'function') f.gWa = 1 + ((itemBase(m).wa || 0) / 100);
+ } else if (o && o.t === 'needle') {
+ e.main = o; if (m) e.off = m; else delete e.off;
+ f.noWep = false; f.wep = 'needle';
+ if (typeof itemBase === 'function') f.gWa = 1 + ((itemBase(e.main).wa || 0) / 100);
+ GEAR.sum = null; if (typeof gearCalc === 'function') gearCalc(); if (typeof gSave === 'function') gSave();
+ }
+ if (!f.noWep && hasDom() && document.body && document.body.classList) document.body.classList.remove('nowep');
+ }
+ } catch (e) {}
+ return r;
+ };
+ }
+
+ /* [B54] Fix `#bW` stale legacy "เปิดที่ระดับ 3" message when CULT86 is active */
+ if (hasDom()) {
+ var bwBtn86 = byId('bW');
+ if (bwBtn86 && bwBtn86.addEventListener) {
+ bwBtn86.addEventListener('pointerdown', function (e) {
+ if (!isOn() || typeof state !== 'string' || state !== 'play' || typeof P !== 'object' || !P || P.dead) return;
+ if (typeof CULT86 === 'object' && CULT86 && CULT86.onFor && CULT86.onFor(P) && typeof nextSet === 'function' && nextSet(P) < 0) {
+ e.preventDefault();
+ e.stopImmediatePropagation();
+ if (typeof txt === 'function') txt(P.x, P.y - 74, 'ปลดชุดวิชาที่ 2 ที่อาจารย์ถ่ายทอดวิชา (ต้องมีปราณ 2)', '#ffd98a', 13);
+ if (typeof sfx === 'function') sfx('no');
+ }
+ }, true);
+ }
  }
 
  /* [B25 & B28] Fix 06s-cultivation-9yin.js `statPas()` Infinite Stat Stacking on applyStats()/warpTo()/wear() */
@@ -22669,6 +22855,10 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  onPerfParry6 = function (g, a) {
  var r = _opp86ng.apply(this, arguments);
  try {
+ /* [B49] Perfect Parry at 100/100 guard bar keeps parryE unchanged (100===100), so advance Tutorial 1/3 explicitly */
+ if (isOn() && g && g.isP && typeof JIANGHU66 === 'object' && JIANGHU66 && JIANGHU66.state && JIANGHU66.state.tutStep === 0 && typeof JIANGHU66.advanceTutorial === 'function') {
+ JIANGHU66.advanceTutorial('parry');
+ }
  var p = activeNgPas86(g);
  if (!p) return r;
  if (p.sc === 'cloud' && p.t === 2) {
@@ -23372,7 +23562,7 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
 
  function isUiControlTarget86(target) {
  if (!target || typeof target.closest !== 'function') return false;
- return !!target.closest('button, a, input, select, textarea, #mm, #zn, #zmRow, #qt6, #qt6Tog, #tools, #uied, #npc86Dlg, #mm611, .scr');
+ return !!target.closest('button, a, input, select, textarea, #mm, #zn, #zmRow, #qt6, #qt6Tog, #tools, #uied, #npc86Dlg, #mm611, #me, #board, #right, #war84Bar, #lfBar, #buffs, #hudTopCenter, #jh67Hud, #pad, #stick, #sz, .scr');
  }
 
  function updateMouseWorld86(e) {
@@ -24086,6 +24276,10 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  var bar0 = (g && !g.dummy) ? (g.bar || 0) : 0;
  var hp0_86 = (g && !g.dummy) ? g.hp : 0;
  var rage0_86 = (g && !g.dummy) ? (g.rage || 0) : 0;
+ var gQi0_86 = (g && !g.dummy) ? (g.qi || 0) : 0;
+ var gDash0_86 = (g && !g.dummy && g.cd) ? (g.cd.dash || 0) : 0;
+ var gAhF0_86 = (g && !g.dummy) ? (g.antiHealF || 0) : 0;
+ var gAhT0_86 = (g && !g.dummy) ? (g.antiHealT || 0) : 0;
  var aRage0_86 = (a && !a.dummy) ? (a.rage || 0) : 0;
  var ta86 = (a && typeof tier === 'function') ? tier(a.L || 1) : 0;
  var tg86 = (g && typeof tier === 'function') ? tier(g.L || 1) : 0;
@@ -24111,9 +24305,15 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  if (Ka === 'moon1' && typeof angDiff === 'function' && Math.abs(angDiff(g.fa || 0, Math.atan2(g.y - a.y, g.x - a.x))) < 1.0) {
  amt *= pa86.l15 ? (1.24 / 1.15) : 1.14;
  if (pa86.l15) { g.slowF = Math.max(g.slowT > 0 ? g.slowF : 0, 0.20); g.slowT = Math.max(g.slowT || 0, 1.5); }
- } else if (Ka === 'moon2' && pa86.l15 && (a.stealthT > 0 || a._c86blT > 0)) {
+ } else if (Ka === 'moon2' && (a.stealthT > 0 || a._c86blT > 0 || a.amb > 0)) {
+ /* [B47] 04 unstealth() clears stealthT->0 and sets a.amb=1 before hurt() runs; handle both cases cleanly */
+ var s06Trig = (a.stealthT > 0 || a._c86blT > 0);
+ if (pa86.l15) {
  a.critT = Math.max(a.critT || 0, 0.2);
- amt *= (1.45 / 1.35);
+ amt *= s06Trig ? (1.45 / 1.35) : 1.45;
+ } else if (!s06Trig) {
+ amt *= 1.35;
+ }
  } else if (Ka === 'moon3' && g.mhp > 0 && g.hp < g.mhp * 0.40) {
  amt *= 1.15;
  } else if (Ka === 'jade2' && (g.slowT > 0 || g.frzT > 0)) {
@@ -24135,9 +24335,12 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  } else if (Ka === 'wind2' && kb > 0) {
  kb *= pa86.l15 ? (1.35 / 1.20) : (1.25 / 1.20);
  } else if (Ka === 'venom1' && g.dotT > 0) {
- amt *= pa86.l15 ? (1.22 / 1.14) : 1.14;
- } else if (Ka === 'venom2' && g.dotT > 0) {
- amt *= (1.12 / 1.10);
+ /* [B48] 06s venom1 Lv.15 only applies 1.14 when poisStack > 0 */
+ var v1Has06 = pa86.l15 && (g.poisStack | 0) > 0;
+ amt *= pa86.l15 ? (v1Has06 ? (1.22 / 1.14) : 1.22) : 1.14;
+ } else if (Ka === 'venom2') {
+ /* [B48] 06s venom2 applies 1.10 unconditionally; cancel on unpoisoned foes so bonus only hits poisoned targets (+12%) */
+ amt *= (g.dotT > 0) ? (1.12 / 1.10) : (1 / 1.10);
  }
  }
  }
@@ -24287,6 +24490,18 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  jf.slowT = Math.max(jf.slowT || 0, 2);
  }
  }
+ }
+ } else if (Kg2 === 'wind1' && pg86.l15 && (stun || 0) > 0) {
+ /* [B48] Revert 06s unintended defender-stun Wind T1 proc (Wind T1 triggers when INFLICTING stun, not receiving it) */
+ g.qi = Math.min(g.qi, gQi0_86);
+ if (g.cd && gDash0_86 > 0 && g.cd.dash < gDash0_86) g.cd.dash = gDash0_86;
+ } else if (Kg2 === 'venom3' && g.antiHealT > 0) {
+ /* [B48] Prevent 06s `g.antiHealF *= 0.5` from compounding on every subsequent hit */
+ var incomingAh = (o.cc && o.cc.ah && o.cc.ah[0]) ? o.cc.ah[0] : 0;
+ if (gAhT0_86 > 0 && incomingAh <= 0 && gAhF0_86 > 0 && g.antiHealF < gAhF0_86) {
+ g.antiHealF = gAhF0_86;
+ } else if (incomingAh > 0) {
+ g.antiHealF = Math.max(gAhF0_86, incomingAh * 0.5);
  }
  } /* [B32] Phoenix T2 melee reflect handled solely by 06s afterHit (18% / 55% Lv.15, 40% dmg + knockback + Lv.15 slow 30% 2s) — zero double-roll */
  }
@@ -24441,12 +24656,71 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  }
 
  /* [B9, B15, B24] Per-Frame Guards: Cancel Guild War if Leaving Luoyang + Stop LF Ally Slow + Clamp HP Overflow */
+ /* [B44] Exact perspective-ellipse hit check matching 06q's drawn red Boss AoE telegraph (`ry = r * 0.65`) */
+ function tickBossTelegraphsEllipse86(dt) {
+ if (!isOn() || typeof FORGE84 !== 'object' || !FORGE84 || !Array.isArray(FORGE84.bossTelegraphs) || !FORGE84.bossTelegraphs.length) return;
+ if (typeof state !== 'string' || state !== 'play' || !(dt > 0)) return;
+ var arr = FORGE84.bossTelegraphs;
+ for (var i = arr.length - 1; i >= 0; i--) {
+ var tg = arr[i];
+ if (!tg || tg.t - dt > 0) continue;
+ arr.splice(i, 1);
+ if (!tg.boss || tg.boss.dead) continue;
+ var rx = Math.max(1, tg.r || 100);
+ var ry = rx * 0.65;
+ if (typeof fighters !== 'undefined' && typeof hurt === 'function') {
+ for (var j = 0; j < fighters.length; j++) {
+ var g = fighters[j];
+ if (!g || g.dead || g === tg.boss || g.dummy) continue;
+ if (typeof isAlly === 'function' && isAlly(tg.boss, g)) continue;
+ var dx = g.x - tg.x, dy = g.y - tg.y;
+ if ((dx * dx) / (rx * rx) + (dy * dy) / (ry * ry) <= 1.0) {
+ hurt(tg.boss, g, tg.dmg, 240, Math.atan2(dy, dx), 0.45, { ult: tg.ph === 3, cc: tg.ph === 3 ? { kd: 0.9 } : null });
+ }
+ }
+ }
+ if (typeof fxs !== 'undefined') fxs.push({ k: 'ring', x: tg.x, y: tg.y, life: 0.5, max: 0.5, c: '#ff4a5a', r: rx });
+ if (typeof sfxAt === 'function') sfxAt(tg.boss, 'slam', 0.9);
+ }
+ }
+
+ var warDeadSet86 = new Set();
  if (typeof update === 'function') {
  var _up86 = update;
  update = function (dt) {
+ try {
+ if (isOn()) {
+ if (typeof P === 'object' && P && !P.dead) {
+ P._wasFlyW86 = !!(isWaterFlying86(P) && typeof onWaterAt === 'function' && onWaterAt(P.x, P.y));
+ }
+ tickBossTelegraphsEllipse86(dt);
+ if (isWarNow() && WAR84.match && Array.isArray(WAR84.match.bots)) {
+ warDeadSet86.clear();
+ for (var wi = 0; wi < WAR84.match.bots.length; wi++) {
+ var wb = WAR84.match.bots[wi];
+ if (wb && wb.dead) warDeadSet86.add(wb);
+ }
+ }
+ if (isWarNow() && typeof warpQ === 'object' && warpQ && warpQ.mode === 'gate') {
+ warpQ = null;
+ if (typeof P === 'object' && P && typeof gt === 'number' && gt - (P._warGateMsg86 || -9) > 3) {
+ P._warGateMsg86 = gt;
+ if (typeof txt === 'function') txt(P.x, P.y - 84, 'กำลังอยู่ในศึกกิลด์ · กดปุ่ม "ออก" ด้านบนเพื่อออกศึก', '#ffd98a', 13);
+ }
+ }
+ }
+ } catch (e) {}
  var r = _up86.apply(this, arguments);
  try {
  if (!isOn()) return r;
+ if (isWarNow() && warDeadSet86.size > 0) {
+ warDeadSet86.forEach(function (wb) {
+ if (wb && !wb.dead) {
+ wb.kx = 0; wb.ky = 0; wb.stun = 0; wb.shield = Math.max(wb.shield || 0, 1.5);
+ }
+ });
+ warDeadSet86.clear();
+ }
  if (isWarNow() && typeof ZID === 'string' && ZID !== 'city_center') {
  WAR84.endMatch('cancel');
  }
@@ -25989,7 +26263,7 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
 
  btns.innerHTML = '';
  btns.style.display = 'block';
- var verTag = el('div', 'm86-ver', 'แพตช์ระบบ v8.6.9 · แก้หน้าเคล็ดวิชาเละ + บาลานซ์เดิน/อาวุธ/สกิล + แก้ 41 บั๊ก');
+ var verTag = el('div', 'm86-ver', 'แพตช์ระบบ v8.6.11 · ตรวจแก้ครบ 54 บั๊ก (บินข้ามน้ำ/วงบอส/ยันต์กันแตก/PK/ปราณ/กิลด์วอร์)');
  verTag.style.cssText = 'text-align:center;font-size:11px;color:#8ee8d4;opacity:.85;margin-top:8px';
  frag.appendChild(verTag);
  btns.appendChild(frag);
@@ -26037,6 +26311,15 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  closeNpcDialog();
  hideAllTooltips86();
  try {
+ if (typeof P === 'object' && P) {
+ P._c86dParryE = 0; P._c86dCrit = 0; P._c86dCritD = 0; P._c86dQiMul = 1;
+ P._ng86dParryE = 0; P._ng86dCrit = 0; P._ng86dCritD = 0; P._ng86dQiMul = 1; P._ng86dSkMul = 1;
+ P._ng86Cd1 = 0; P._ng86WindNextT = 0; P._ng86CloudQrT = 0; P._gcDrop86 = false; P._wasFlyW86 = false;
+ P.potCd = 0;
+ }
+ if (typeof resetFlag !== 'undefined') resetFlag = false;
+ } catch (e) {}
+ try {
  if (typeof JIANGHU66 === 'object' && JIANGHU66 && JIANGHU66.state) {
  var st = JIANGHU66.state;
  if (st.caravan && typeof JIANGHU66.endCaravan === 'function') {
@@ -26065,7 +26348,7 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  try {
  var elD = byId('devBody');
  if (!elD || typeof dvSec !== 'function' || typeof dvBt !== 'function') return r;
- var g = dvSec(elD, 'แก้บั๊ก 41 จุด + แก้หน้าเคล็ดวิชา + บาลานซ์เดิน/อาวุธ/สกิล + ปราณ 24 สาย (v8.6.9)', 'กดปัดป้องค้างแล้วกดโจมตี/สกิลได้ (ปล่อยกาดมาตีแล้วกาดต่ออัตโนมัติ) + อาจารย์ปราณ/วิชาครบ 8 สำนัก + แก้ UI ซ้อน + แตะมินิแมพขยาย');
+ var g = dvSec(elD, 'แก้บั๊ก 54 จุด (บินข้ามน้ำ/วงบอส/ยันต์/PK/ปราณ/วอร์/เข็มลับ) (v8.6.11)', 'กดปัดป้องค้างแล้วกดโจมตี/สกิลได้ (ปล่อยกาดมาตีแล้วกาดต่ออัตโนมัติ) + อาจารย์ปราณ/วิชาครบ 8 สำนัก + แก้ UI ซ้อน + แตะมินิแมพขยาย');
  dvBt(g, 'เปิดใช้ UI86: ' + (ON86 ? 'เปิด' : 'ปิด'), ON86, function () { ON86 = !ON86; });
  [['inn', 'โรงเตี๊ยม'], ['smith', 'ช่างตีเหล็ก'], ['bm', 'ตลาดมืด'], ['registrar', 'เจ้ากรมอาลักษณ์'], ['warden', 'เจ้ากรมปราบปราม'], ['censor', 'ขุนนางตรวจการ'], ['teller', 'ผู้เฒ่าเล่านิทาน'], ['sectNg', 'อาจารย์ถ่ายทอดปราณ'], ['sectSk', 'อาจารย์ถ่ายทอดวิชา'], ['wayInn', 'โรงเตี๊ยมกลางทาง']].forEach(function (pair) {
  dvBt(g, 'คุย: ' + pair[1], false, function () {
@@ -26081,8 +26364,8 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  try { if (isOn()) organizePauseMenu(); } catch (e) {}
 
  var api = {
- version: '8.6.9',
- auditFixes: 41,
+ version: '8.6.11',
+ auditFixes: 54,
  isOn: isOn,
  setOn: function (v) { ON86 = !!v; refreshAllFighterSpeeds86(); },
  openNpc: openNpcDialog,
@@ -26105,7 +26388,10 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  sectNeigongData: SECT_NG_DATA86,
  polishSkills: polishSkillsScreen86,
  balance: BALANCE86,
- refreshSpeeds: refreshAllFighterSpeeds86
+ refreshSpeeds: refreshAllFighterSpeeds86,
+ isWaterFlying: isWaterFlying86,
+ tickBossEllipse: tickBossTelegraphsEllipse86,
+ sanitizePink: sanitizePinkTimer86
  };
  if (typeof window !== 'undefined') window.UI86 = api;
  if (G) G.UI86 = api;
