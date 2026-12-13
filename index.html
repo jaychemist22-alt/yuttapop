@@ -22289,8 +22289,8 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
 })();
 
 /* [v8.6.2-auto-deploy] */
-/* ยุทธภพพเนจร v8.6.5 (v3-modular) · 08f-ui-clean-dialogs-hub.js (Gemini · 2026-12-14)
- * FULL v8.6 INTEGRATION + 37-FILE CODEBASE AUDIT (31 VERIFIED BUGS FIXED: B1-B31) + GUARD-CANCEL ATTACK & AUTO-RESUME PARRY + SECT NEIGONG & SKILL MASTER NPCS (ALL 8 SECTS) + CLEAN NPC DIALOGS + 5-TAB HUB + MOBILE POLISH
+/* ยุทธภพพเนจร v8.6.8 (v3-modular) · 08f-ui-clean-dialogs-hub.js (Gemini · 2026-12-14)
+ * FULL v8.6 INTEGRATION + 37-FILE CODEBASE AUDIT (35 VERIFIED BUGS FIXED: B1-B35) + GUARD-CANCEL ATTACK & AUTO-RESUME PARRY + SECT NEIGONG & SKILL MASTER NPCS (ALL 8 SECTS) + CLEAN NPC DIALOGS + 5-TAB HUB + MOBILE POLISH
  * Loads LAST (after 06s-cultivation-9yin.js). Strictly disabled under ST_LEGACY.
  *
  * ALL 31 VERIFIED BUGS FIXED AUTOMATICALLY (B1-B28 + 3 NEW UI/MINIMAP FIXES B29-B31):
@@ -22341,10 +22341,26 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  * - Skill NPC: Unlocks Skill Set 2 (requires Neigong Tier 2) & Skill Set 3 (requires Neigong Tier 3) + grants missing training weapon,
  * and exchanges/sells Advanced Skill manuals Lv.4-6 (requires skill >= Lv.3) via Silver, Honor, or Script Fragments.
  * [F2] Guard-Cancel Attack/Skill & Auto-Resume Parry While Held (04+08+09a):
- *      - Fixes PC chorded mouse buttons (holding Right-Click + clicking Left-Click via `mousedown`/`mouseup` + `e.buttons` sync + fast-tap buffer).
- *      - Allows attacking (`I.atk`) or casting ready skills (`I.cast`) while holding Guard (Right-Click / Space / Touch `#bP`):
- *        Guard drops cleanly for the attack/skill duration, and automatically resumes once finished if Guard is still held.
- *      - Prevents infinite free Perfect Parry (`ปัดสมบูรณ์`) exploit on auto-resumed guard while keeping normal 75% guard & parryProc intact.
+ * - Fixes PC chorded mouse buttons (holding Right-Click + clicking Left-Click via `mousedown`/`mouseup` + `e.buttons` sync + fast-tap buffer).
+ * - Allows attacking (`I.atk`) or casting ready skills (`I.cast`) while holding Guard (Right-Click / Space / Touch `#bP`):
+ * Guard drops cleanly for the attack/skill duration, and automatically resumes once finished if Guard is still held.
+ * - Prevents infinite free Perfect Parry (`ปัดสมบูรณ์`) exploit on auto-resumed guard while keeping normal 75% guard & parryProc intact.
+ * [F3] Unified 9Yin Sect Neigong 1–3 Overhaul (All 8 Sects × 3 Tiers = 24 Unique Passives; Removes Legacy "ลมปราณประจำสำนัก"):
+ * - Completely removes the redundant legacy "ลมปราณประจำสำนัก" box & 6-tier table from #skpPane2 and updates #school cards.
+ * - Neutralizes 04-combat-engine.js always-on legacy passives for player when CULT86 is active so ONLY the worn tier (1/2/3) runs.
+ * - Redistributes all legacy sect effects into Tier 1–3 with distinct sect identity, role tags, combat mechanics, and Lv.15 awakenings.
+ * [B32-B35] Deep 04+06s+08f Audit Fixes:
+ *      - [B32] Eliminates double-proc overlaps with 06s afterHit on Cloud T1 Lv.15 (+Qi/-CD), Iron T1 Lv.15 (drF+guardT),
+ *        Fire T1 Lv.15 (1.45x * 1.4x burn), and Phoenix T2 (double melee reflect roll).
+ *      - [B33] Auto-refreshes applyStats() for player & all active NPCs on load/toggle so new movement speeds sync immediately.
+ *      - [B34] Preserves dual-getter compatibility with 09b dual69 & clean ST_LEGACY restoration on all balance tables.
+ *      - [B35] Displays Lock-On vs Free-Aim badges + projectile speed / ground-delay info directly on #skpPane1 skill cards.
+ * [F4] Combat Pacing, Movement, Weapon Attack Speed & Skill Balance Overhaul (All 8 Sects · 24 Sets · 72 Skills):
+ *      - Walk speed lowered ~28% (124–150 px/s) so walking feels grounded; Mounts boosted (+48%..+68%) & Qinggong 1.36x.
+ *      - Distinct weapon swing speeds across 4 weight tiers: Dagger 0.30s -> Claw 0.33s -> Fist 0.36s -> Sword 0.44s ->
+ *        Needle 0.46s -> Fan 0.49s -> Spear 0.55s -> Staff 0.62s -> Sabre 0.72s (with balanced per-hit damage).
+ *      - Skill cooldowns, projectile speeds (fast 660–860 / mid 460–580 / heavy-slow 340–440 px/s), ranges (close/mid/long),
+ *        and Lock-On vs Free-Aim targeting balanced across all 8 schools, plus smoother Dash (520 px/s), Leap (0.56s) & Spin (0.76s).
  */
 (function () {
  'use strict';
@@ -22435,6 +22451,7 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  if (f._c86dCrit) { f.gCrit = Math.max(0, (f.gCrit || 0) - f._c86dCrit); f._c86dCrit = 0; }
  if (f._c86dCritD) { f.gCritD = Math.max(0, (f.gCritD || 0) - f._c86dCritD); f._c86dCritD = 0; }
  if (f._c86dQiMul && f._c86dQiMul !== 1) { f.qiRM = (f.qiRM || 1) / f._c86dQiMul; f._c86dQiMul = 1; }
+ undoF3DirectStats(f);
 
  var r = _as86fix.apply(this, arguments);
  try {
@@ -22445,6 +22462,7 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  f._c86dQiMul = d.qiMul;
  f._c86dParryE = d.parryE;
  }
+ applyF3DirectStats(f);
  if (f.parryE > f.mParryE) f.parryE = f.mParryE;
  } catch (e) {}
  return r;
@@ -22459,15 +22477,554 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  }
  } catch (e) {}
 
- /* [B27] Polish 06s Cultivation Skills Screen (#skp) Header Text & Ensure Ink-Jade Mobile CSS Always Injected */
- if (typeof renderSkills === 'function') {
- var _rs86 = renderSkills;
- renderSkills = function () {
- var r = _rs86.apply(this, arguments);
+ /* ============================================================================
+ * [F3] UNIFIED 9YIN SECT NEIGONG 1–3 CATALOG & COMBAT ENGINE (ALL 8 SECTS)
+ * Removes redundant legacy "ลมปราณประจำสำนัก"; redistributes all effects into
+ * Tier 1 / Tier 2 / Tier 3 with distinct sect identity & playstyle per tier.
+ * ============================================================================ */
+ var SECT_NG_DATA86 = {
+ cloud: [
+ { n: 'เมฆาแรกก่อ', role: 'ฟันต่อเนื่อง · คืนปราณ',
+ base: 'ฟันปกติจังหวะที่ 3 โดนเป้า คืนลมปราณ +10 และลดคูลดาวน์ท่า 1–3 ลง 0.8 วิ',
+ l15: 'คืนลมปราณเพิ่มเป็น +16 · ลดคูลดาวน์ 1.2 วิ · รับโล่เมฆา 8% HP นาน 4 วิ (รอ 12 วิ)' },
+ { n: 'เมฆาหมุนเวียน', role: 'ตั้งรับ · สวนกลับ',
+ base: 'ปัดป้องสำเร็จคืนลมปราณ +12 · ลดคูลดาวน์ทุกท่า 0.5 วิ · ท่าถัดไปแรงขึ้น +14%',
+ l15: 'ปัดสมบูรณ์ปล่อยคลื่นกระบี่เมฆาสวนกลับรอบตัว 130 px · ท่าถัดไปแรงขึ้น +22%' },
+ { n: 'เมฆาสวรรค์ไร้รูป', role: 'สลับชุดวิชา · บุกรวดเร็ว',
+ base: 'สลับชุดวิชาแล้ววิ่งเร็ว +20% และฟื้นปราณ +5/วิ นาน 3 วิ · พลังวิชา +8%',
+ l15: 'สลับชุดวิชาลดคูลดาวน์ท่า 1 ลง 2 วิ · คริ +12% นาน 3.5 วิ · พลังวิชา +14%' }
+ ],
+ iron: [
+ { n: 'กายศิลาแรกแข็ง', role: 'เกราะแกร่ง · เอาตัวรอด',
+ base: 'ลดความเสียหายที่ได้รับ -14% · เมื่อ HP ต่ำกว่า 35% เกราะหินขึ้นเอง 2.5 วิ (ลดดาเมจเพิ่ม 50% กันมึน/ล้ม · รอ 22 วิ)',
+ l15: 'ลดความเสียหายเพิ่มเป็น -20% · เกราะหินทำงานตั้งแต่ HP ต่ำกว่า 42% นาน 3.5 วิ (รอ 15 วิ)' },
+ { n: 'ปราณภูผาตระหง่าน', role: 'โทสะ · สะท้อนประชิด',
+ base: 'โดนตีได้โทสะเพิ่ม +30% และสะท้อนความเสียหายระยะประชิด 12% กลับใส่ผู้โจมตี',
+ l15: 'สะท้อนประชิดเพิ่มเป็น 20% · ทุกครั้งที่สะท้อนช่วยฟื้น HP 3% ของดาเมจที่รับ (รอ 1 วิ)' },
+ { n: 'ภูผาอมตะค้ำฟ้า', role: 'ชนแนวหน้า · ต้านควบคุม',
+ base: 'HP สูงสุด +16% · ต้านทานสถานะล้ม/ลอยอัตโนมัติ 1 ครั้งทุก 14 วิ',
+ l15: 'HP สูงสุด +22% · ต้านทานควบคุมทุกชนิดทุก 10 วิ · ท่าไม้ตายลดเกราะศัตรูในวง 150 px (โดนแรงขึ้น +18% 5 วิ)' }
+ ],
+ moon: [
+ { n: 'เงาจันทร์สลัว', role: 'คริถี่ · แทงหลัง',
+ base: 'โอกาสคริติคอล +16% · โจมตีด้านหลังเป้าหมายแรงขึ้น +14%',
+ l15: 'โอกาสคริติคอล +24% · โจมตีด้านหลังแรงขึ้น +24% และทำให้ศัตรูช้าลง 20% นาน 1.5 วิ' },
+ { n: 'จันทร์เสี้ยวซ่อนคม', role: 'เร้นกาย · ลอบสังหาร',
+ base: 'ตีแรกหลังออกจากเร้นกายหรือหลังพุ่งแรงขึ้น +35% · สังหารศัตรูได้หายเข้าเงา 2 วิ และคืนลมปราณ +25',
+ l15: 'ตีแรกจากเร้นกาย/พุ่งการันตีคริติคอล 100% แรงขึ้น +45% · สังหารรีเซ็ตคูลดาวน์ท่าพุ่งทันทีและเร้นกาย 2.5 วิ' },
+ { n: 'เงาไร้ร่องรอย', role: 'ปิดชีพ · คริรุนแรง',
+ base: 'ความเร็ว +12% · ความแรงคริติคอล +35% · เป้าที่ HP ต่ำกว่า 40% โดนแรงขึ้น +15%',
+ l15: 'ความเร็ว +16% · ความแรงคริติคอล +55% · ติดคริติคอลคืนลมปราณ +8 และเร่งฝีเท้า +12% 1.5 วิ' }
+ ],
+ jade: [
+ { n: 'สายธารแรกไหล', role: 'ลมปราณล้น · ฟื้นเลือด',
+ base: 'ฟื้นลมปราณเร็วขึ้น +50% · ถูกโจมตีมีโอกาส 18% ฟื้น HP 6% (รอ 5 วิ)',
+ l15: 'ฟื้นลมปราณเร็วขึ้น +75% · ทุกครั้งที่ใช้สกิล 1–3 ฟื้น HP 4% ทันที' },
+ { n: 'ทะเลสาบหยกใส', role: 'คุมเชิง · แช่แข็ง',
+ base: 'โจมตีโดนมีโอกาส 25% ทำให้ศัตรูช้าลง 28% นาน 2 วิ · ตีเป้าที่ช้าหรือแข็งแรงขึ้น +12%',
+ l15: 'โอกาสแช่ช้าเพิ่มเป็น 35% · ตีเป้าที่ช้าหรือแข็งแรงขึ้น +22% และตัดลมปราณเป้าหมาย -6' },
+ { n: 'มหาสมุทรสงบ', role: 'ตั้งรับ · โล่ล้างสถานะ',
+ base: 'โดนตีมีโอกาส 22% สร้างโล่วารี 14% HP นาน 4 วิ (รอ 9 วิ) · ต้านทานแรงผลักกระเด็น 25%',
+ l15: 'โล่วารีดูดซับ 18% HP + ล้างพิษและไฟไหม้ทันที + ปล่อยไอเย็น 130 px ทำให้ศัตรูช้าลง 30% 2 วิ' }
+ ],
+ fire: [
+ { n: 'ประกายเพลิงพยัคฆ์', role: 'จุดไฟ · ตัดฮีล',
+ base: 'โจมตีประชิดมีโอกาส 28% จุดไฟเผา 3 วิ · ศัตรูที่ติดไฟโดนตัดการฟื้นฟู -25%',
+ l15: 'โอกาสจุดไฟเพิ่มเป็น 42% · ไฟเผาแรงขึ้น +45% และตัดการฟื้นฟู -35%' },
+ { n: 'เพลิงโหมโทสะ', role: 'เลือดน้อยยิ่งแรง · แลกเลือด',
+ base: 'HP หายทุก 10% ทำดาเมจแรงขึ้น +4% (สูงสุด +36%) · โจมตีโดนได้โทสะเพิ่ม +20%',
+ l15: 'HP หายทุก 10% แรงขึ้น +5.5% (สูงสุด +50%) · เมื่อ HP ต่ำกว่า 45% ดูดเลือด 14% จากทุกการโจมตี' },
+ { n: 'เพลิงพยัคฆ์ไร้ดับ', role: 'สกิลต่อเนื่อง · วงไฟระเบิด',
+ base: 'ใช้สกิลสะสมชั้นเพลิง +5% ดาเมจ/ชั้น (ซ้อนสูงสุด 5 ชั้น = +25% · คงอยู่ 6 วิ)',
+ l15: 'ครบ 5 ชั้นปล่อยวงเพลิงพยัคฆ์ 130 px เผาศัตรูรอบตัวทุก 5 วิ · ความเร็วเคลื่อนที่ +12%' }
+ ],
+ phoenix: [
+ { n: 'ปีกหงส์ร่อนลม', role: 'พลิ้วหลบ · สวนกลับ',
+ base: 'ความเร็วเคลื่อนที่ +8% · หลบพริบตาสำเร็จคืนลมปราณ +18 และท่าถัดไปแรงขึ้น +15%',
+ l15: 'ความเร็ว +12% · หลบพริบตาคืนลมปราณ +28 · ลดคูลดาวน์ท่าพุ่ง 1.5 วิ · ท่าถัดไปแรงขึ้น +25%' },
+ { n: 'หงส์ชาดสะท้อน', role: 'กันประชิด · สะท้อนผลัก',
+ base: 'โดนตีประชิดมีโอกาส 18% สะท้อนดาเมจ 40% กลับและผลักกระเด็น',
+ l15: 'โอกาสสะท้อนเพิ่มเป็น 55% พร้อมทำให้ผู้โจมตีช้าลง 30% นาน 2 วิ' },
+ { n: 'หงส์อมตะทะยานฟ้า', role: 'ตีไกล · คืนชีพ',
+ base: 'โจมตีเป้าหมายที่อยู่ไกลกว่า 110 px แรงขึ้น +16% · ฟื้นลมปราณเร็วขึ้น +20%',
+ l15: 'ตีไกลกว่า 110 px แรงขึ้น +25% · หงส์คืนชีพด้วย 30% HP + ผลักศัตรูรอบตัว (รอ 80 วิ)' }
+ ],
+ wind: [
+ { n: 'ลมเอื่อยพัดผ่าน', role: 'สตันเร่งลม · คืนปราณ',
+ base: 'ทำให้ศัตรูมึนหรือล้ม ได้ความเร็ว +25% นาน 2.5 วิ และคืนลมปราณ +8 (รอ 2.5 วิ)',
+ l15: 'คืนลมปราณเพิ่มเป็น +14 · ลดคูลดาวน์ท่าพุ่ง 1.2 วิ · ท่าถัดไปแรงขึ้น +12%' },
+ { n: 'วายุหมุนทลายแนว', role: 'ผลักกระแทก · ชนกำแพงมึน',
+ base: 'แรงผลักและดึงเพิ่มขึ้น +25% · ศัตรูที่โดนผลักติดช้าลง 20% นาน 1.5 วิ',
+ l15: 'แรงผลัก/ดึง +35% · ผลักศัตรูชนกำแพงหรือสิ่งกีดขวางจะมึน 0.8 วิ และโดนดาเมจกระแทกเสริม' },
+ { n: 'วายุไร้พรมแดน', role: 'ตัวเบา · กาดไร้พ่าย',
+ base: 'ฟื้นแถบตัวเบาเร็วขึ้น +45% · เกจปัดป้องสูงสุด +25 · ปัดป้องสำเร็จคืนตัวเบา +10',
+ l15: 'พุ่งตัวแล้วใช้ตัวเบาฟรี 2.5 วิ + ปล่อยคลื่นวายุรอบตัว 100 px ผลักศัตรูและทำดาเมจ' }
+ ],
+ venom: [
+ { n: 'หยดพิษซึมผิว', role: 'ฝังพิษไว · ตีเป้าติดพิษแรง',
+ base: 'ทุกการโจมตีมีโอกาส 28% ฝังพิษ 3 วิ · โจมตีเป้าหมายที่ติดพิษแรงขึ้น +14%',
+ l15: 'โอกาสฝังพิษเพิ่มเป็น 42% · ตีเป้าหมายที่ติดพิษแรงขึ้น +22% และพิษอยู่นานขึ้น +1 วิ' },
+ { n: 'พิษกัดกระดูก', role: 'พิษซ้อน 4 ชั้น · ลดเกราะ',
+ base: 'พิษซ้อนเพิ่มสูงสุด 4 ชั้น · ศัตรูที่ติดพิษโดนลดพลังป้องกัน -12%',
+ l15: 'ศัตรูที่ติดพิษตั้งแต่ 2 ชั้นขึ้นไปเดินช้าลง 28% และโดนลดการฟื้นฟู -25%' },
+ { n: 'ร้อยพิษไม่ระคาย', role: 'ดูดเลือดพิษ · ระเบิดศพ',
+ base: 'ดูดเลือด 28% จากดาเมจพิษทุกครั้ง · ต้านทานดาเมจพิษและลดฮีล -50%',
+ l15: 'ดูดเลือดจากพิษเพิ่มเป็น 40% · สังหารศัตรูที่ติดพิษเกิดระเบิดพิษรัศมี 140 px แพร่พิษรอบข้าง' }
+ ]
+ };
+
+ function ngMeta86(scKey, tier) {
+ var arr = SECT_NG_DATA86[scKey] || SECT_NG_DATA86.cloud;
+ return arr[(tier | 0) - 1] || arr[0];
+ }
+ function activeNgPas86(f) {
+ if (!isOn() || !f || !f.isP || typeof CULT86 !== 'object' || !CULT86 || !CULT86.onFor || !CULT86.onFor(f)) return null;
+ return CULT86.pas ? CULT86.pas(f) : null;
+ }
+ function ngF3StatDeltas(f) {
+ var p = activeNgPas86(f);
+ if (!p) return { crit: 0, critD: 0, qiMul: 1, skMul: 1, parryE: 0 };
+ var K = p.sc + p.t;
+ return {
+ crit: (K === 'moon1') ? (p.l15 ? 0.17 : 0.16) : 0, // +0.07 from 06s at L15 -> total +0.16 / +0.24
+ critD: (K === 'moon3') ? (p.l15 ? 0.15 : 0.10) : 0, // +0.25/+0.40 from 06s -> total +0.35 / +0.55
+ qiMul: (K === 'phoenix3') ? 1.20 : 1,
+ skMul: (K === 'cloud3') ? (p.l15 ? 1.14 : 1.08) : 1,
+ parryE: (K === 'wind3') ? 5 : 0 // +20 from 06s -> total +25
+ };
+ }
+ function applyF3DirectStats(f) {
+ var p = activeNgPas86(f);
+ if (!p) return;
+ var K = p.sc + p.t;
+ if (K === 'iron3') f.mhp = Math.round(f.mhp * (p.l15 ? (1.22 / 1.14) : (1.16 / 1.14)));
+ if (K === 'moon3') f.speed *= (p.l15 ? (1.16 / 1.10) : (1.12 / 1.10));
+ if (K === 'phoenix1') f.speed *= (p.l15 ? 1.12 : 1.08);
+ if (K === 'fire3' && p.l15) f.speed *= 1.12;
+ var d = ngF3StatDeltas(f);
+ if (d.crit) f.gCrit = (f.gCrit || 0) + d.crit;
+ if (d.critD) f.gCritD = (f.gCritD || 0) + d.critD;
+ if (d.qiMul !== 1) f.qiRM = (f.qiRM || 1) * d.qiMul;
+ if (d.skMul !== 1) f.gSk = (f.gSk || 1) * d.skMul;
+ if (d.parryE) f.mParryE = (f.mParryE || 100) + d.parryE;
+ f._ng86dCrit = d.crit;
+ f._ng86dCritD = d.critD;
+ f._ng86dQiMul = d.qiMul;
+ f._ng86dSkMul = d.skMul;
+ f._ng86dParryE = d.parryE;
+ }
+ function undoF3DirectStats(f) {
+ if (!f) return;
+ if (f._ng86dParryE) { f.mParryE = Math.max(100, (f.mParryE || 100) - f._ng86dParryE); f._ng86dParryE = 0; }
+ if (f._ng86dCrit) { f.gCrit = Math.max(0, (f.gCrit || 0) - f._ng86dCrit); f._ng86dCrit = 0; }
+ if (f._ng86dCritD) { f.gCritD = Math.max(0, (f.gCritD || 0) - f._ng86dCritD); f._ng86dCritD = 0; }
+ if (f._ng86dQiMul && f._ng86dQiMul !== 1) { f.qiRM = (f.qiRM || 1) / f._ng86dQiMul; f._ng86dQiMul = 1; }
+ if (f._ng86dSkMul && f._ng86dSkMul !== 1) { f.gSk = (f.gSk || 1) / f._ng86dSkMul; f._ng86dSkMul = 1; }
+ }
+
+ /* Hook swingHit: Neutralize 04 legacy Cloud 3rd-hit on Tier 2/3 & apply exact Cloud Tier 1 */
+ if (typeof swingHit === 'function') {
+ var _sh86ng = swingHit;
+ swingHit = function (f) {
+ var p = activeNgPas86(f);
+ if (!p || p.sc !== 'cloud' || f.swing !== 2 || f.lg || f.lfSet) return _sh86ng.apply(this, arguments);
+ var qi0 = f.qi;
+ var cd0 = f.cd ? { s1: f.cd.s1, s2: f.cd.s2, s3: f.cd.s3 } : null;
+ var r = _sh86ng.apply(this, arguments);
  try {
- if (!isOn() || !hasDom()) return r;
+ var hitC = (f.qi > qi0 + 0.01) || (cd0 && f.cd && f.cd.s1 < cd0.s1 - 0.01);
+ if (hitC) {
+ f.qi = qi0;
+ if (cd0 && f.cd) { f.cd.s1 = cd0.s1; f.cd.s2 = cd0.s2; f.cd.s3 = cd0.s3; }
+ if (p.t === 1) {
+ /* [B32] 06s afterHit already grants +8 Qi and -0.4s s1/s2 CD at Lv.15; add only the exact delta */
+ var qAdd = p.l15 ? 8 : 10;
+ f.qi = Math.min(f.mqi, f.qi + qAdd);
+ if (f.cd) {
+ var r12 = p.l15 ? 0.8 : 0.8;
+ var r3 = p.l15 ? 1.2 : 0.8;
+ f.cd.s1 = Math.max(0, (f.cd.s1 || 0) - r12);
+ f.cd.s2 = Math.max(0, (f.cd.s2 || 0) - r12);
+ f.cd.s3 = Math.max(0, (f.cd.s3 || 0) - r3);
+ }
+ }
+ }
+ } catch (e) {}
+ return r;
+ };
+ }
+
+ /* Hook onPerfParry6: Cloud2 CD -0.5s + stronger next hit; Wind3 +10 Qinggong */
+ if (typeof onPerfParry6 === 'function') {
+ var _opp86ng = onPerfParry6;
+ onPerfParry6 = function (g, a) {
+ var r = _opp86ng.apply(this, arguments);
+ try {
+ var p = activeNgPas86(g);
+ if (!p) return r;
+ if (p.sc === 'cloud' && p.t === 2) {
+ g._c86nxF = p.l15 ? 0.22 : 0.14;
+ if (g.cd) { ['s1', 's2', 's3', 'dash', 'feint'].forEach(function (k) { if (g.cd[k] > 0) g.cd[k] = Math.max(0, g.cd[k] - 0.5); }); }
+ } else if (p.sc === 'wind' && p.t === 3) {
+ g.qg = Math.min(g.mQg || 100, (g.qg || 0) + 10);
+ }
+ } catch (e) {}
+ return r;
+ };
+ }
+
+ /* Hook perfectDodge6: Phoenix1 Tier 1 base + Lv.15 upgrade */
+ if (typeof perfectDodge6 === 'function') {
+ var _pd86ng = perfectDodge6;
+ perfectDodge6 = function (g) {
+ var r = _pd86ng.apply(this, arguments);
+ try {
+ var p = activeNgPas86(g);
+ if (p && p.sc === 'phoenix' && p.t === 1) {
+ if (!p.l15) {
+ g.qi = Math.min(g.mqi, g.qi + 18);
+ g._c86nxT = 4; g._c86nxF = 0.15;
+ } else {
+ g.qi = Math.min(g.mqi, g.qi + 8); // +20 from 06s -> total +28
+ g._c86nxT = 4; g._c86nxF = 0.25;
+ if (g.cd && g.cd.dash > 0) g.cd.dash = Math.max(0, g.cd.dash - 1.5);
+ }
+ }
+ } catch (e) {}
+ return r;
+ };
+ }
+
+ /* Hook switchSet: Cloud3 Lv.15 crit +12% for 3.5s */
+ if (typeof switchSet === 'function') {
+ var _sw86ng = switchSet;
+ switchSet = function (f, i, force) {
+ var s0 = f && f.set;
+ var r = _sw86ng.apply(this, arguments);
+ try {
+ var p = activeNgPas86(f);
+ if (p && p.sc === 'cloud' && p.t === 3 && f.set !== s0) {
+ f._ng86CloudQrT = 3; // +2/s on top of 06s +3/s -> +5/s
+ if (p.l15) { f.critBufF = Math.max(f.critBufF || 0, 0.12); f.critBufT = Math.max(f.critBufT || 0, 3.5); }
+ }
+ } catch (e) {}
+ return r;
+ };
+ }
+
+ /* Hook doCast: Jade1 Lv.15 +1% extra heal (total 4%) */
+ if (typeof doCast === 'function') {
+ var _dc86ng = doCast;
+ doCast = function (f, c, I) {
+ var k = c && c.k;
+ var cd0 = (f && f.cd && k) ? (f.cd[k] || 0) : 0;
+ var r = _dc86ng.apply(this, arguments);
+ try {
+ var p = activeNgPas86(f);
+ if (p && f.cd && f.cd[k] > cd0 + 0.05 && k !== 'dash' && k !== 'atk' && k !== 'feint') {
+ if (p.sc === 'jade' && p.t === 1 && p.l15 && typeof healTo === 'function') healTo(f, f.mhp * 0.01, false);
+ }
+ } catch (e) {}
+ return r;
+ };
+ }
+
+ try { if (isOn() && typeof P === 'object' && P && P.sc && typeof applyStats === 'function') applyStats(P); } catch (e) {}
+
+
+ /* ============================================================================
+ * [F4] COMBAT PACING, MOVEMENT, WEAPON ATTACK SPEED & SKILL BALANCE OVERHAUL
+ * - Uses configurable dual-getters (`defineDual86`) so ST_LEGACY / UI86.setOn(false)
+ *   automatically restores 100% of original pre-v8.6.8 numbers!
+ * ============================================================================ */
+ function defineDual86(obj, key, newVal) {
+ if (!obj || typeof obj !== 'object') return false;
+ var desc = Object.getOwnPropertyDescriptor(obj, key);
+ if (desc && desc.configurable === false) return false;
+ var hasGetter = !!(desc && typeof desc.get === 'function');
+ var oldVal = hasGetter ? undefined : (desc ? desc.value : obj[key]);
+ var oldGet = hasGetter ? desc.get : null;
+ var oldSet = (desc && typeof desc.set === 'function') ? desc.set : null;
+ Object.defineProperty(obj, key, {
+ configurable: true,
+ enumerable: true,
+ get: function () {
+ if (isOn()) return newVal;
+ return oldGet ? oldGet.call(this) : oldVal;
+ },
+ set: function (v) {
+ if (oldSet) oldSet.call(this, v);
+ else oldVal = v;
+ }
+ });
+ return true;
+ }
+
+ var BALANCE86 = {
+ /* 1) Deliberate walking speeds (~28% slower than 174-208 so walking feels grounded & mounts matter) */
+ walkSpeed: {
+ iron: 124, jade: 133, wind: 136, cloud: 138,
+ fire: 141, phoenix: 144, venom: 144, moon: 150
+ },
+ /* 2) Mount speed bonuses boosted so riding feels meaningfully fast (~185-230 px/s) */
+ mountSpd: {
+ brown: 0.48, black: 0.55, white: 0.60, sword: 0.68
+ },
+ /* 3) Qinggong sprint & combat tempo multipliers */
+ qgSpd: 1.36,
+ dashSp: 520,
+ leapAirD: 0.56,
+ spinDur: 0.76,
+
+ /* 4) Weapon basic-attack speed & damage differentiation (0.30s fastest -> 0.72s slowest = 2.4x spread!) */
+ weapons: {
+ dagger: { cd: 0.30, dmg: 0.82 },
+ claw:   { cd: 0.33, dmg: 0.86 },
+ fist:   { cd: 0.36, dmg: 0.90 },
+ palm:   { cd: 0.36, dmg: 0.90 },
+ sword:  { cd: 0.44, dmg: 1.08 },
+ needle: { cd: 0.46, dmg: 0.86, projSpd: 540 },
+ fan:    { cd: 0.49, dmg: 1.04 },
+ spear:  { cd: 0.55, dmg: 1.24 },
+ staff:  { cd: 0.62, dmg: 1.42 },
+ sabre:  { cd: 0.72, dmg: 1.68 }
+ },
+ /* Legend & Luo Feng forms tuned gently to match tempo */
+ legendWep: {
+ orthodox: { cd: 0.42, dmg: 1.12 },
+ evil:     { cd: 0.37, dmg: 1.04 },
+ supreme:  { cd: 0.39, dmg: 1.16 }
+ },
+
+ /* 5) School Dash & Feint balance */
+ dash: {
+ cloud:   { cd: 4.0, rng: 145 },
+ iron:    { cd: 5.2, rng: 135 },
+ moon:    { cd: 4.6, rng: 165 },
+ jade:    { cd: 4.4, rng: 145 },
+ fire:    { cd: 4.6, rng: 145 },
+ phoenix: { cd: 4.2, rng: 160 },
+ wind:    { cd: 4.2, rng: 145 },
+ venom:   { cd: 4.4, rng: 145 }
+ },
+ feint: {
+ cloud:   { cd: 4.8, rng: 145 },
+ iron:    { cd: 5.0, rng: 84 },
+ moon:    { cd: 5.2, rng: 260, spd: 680 },
+ jade:    { cd: 5.0, rng: 135 },
+ fire:    { cd: 4.8, rng: 88 },
+ phoenix: { cd: 5.2, rng: 250, spd: 580 },
+ wind:    { cd: 5.0, rng: 112 },
+ venom:   { cd: 4.8, rng: 155 }
+ },
+
+ /* 6) All 8 Schools × 3 Sets × 3 Skills: Cooldowns, Projectile Speeds (fast/mid/slow), Ranges (close/mid/long), Lock-On vs Free-Aim */
+ skills: {
+ /* เมฆาคราม (Cloud) */
+ 'cloud.0.s1': { aim: 'line', rng: 400, spd: 500, cd: 5.5, dmg: 23 },   // คลื่นกระบี่: ไกล เร็วปานกลาง ไม่ล็อคเป้า
+ 'cloud.0.s2': { aim: 'line', rng: 320, spd: 560, cd: 7.5, dmg: 14 },   // กระบี่สามสาย: กลาง พัด3สาย ไม่ล็อคเป้า
+ 'cloud.0.s3': { aim: 'area', rng: 310, delay: 0.68, cd: 16.0, dmg: 44 }, // กระบี่ร่วงนภา: ลงพื้น มีจังหวะหลบ
+ 'cloud.1.s1': { aim: 'self', r: 86, cd: 9.5, dmg: 9 },                 // พายุกระบี่: หมุนรอบตัว
+ 'cloud.1.s2': { aim: 'lock', rng: 210, cd: 8.0, dmg: 30 },             // กระบี่ทะลวงเมฆ: ล็อคเป้าเดี่ยวพุ่งฟัน
+ 'cloud.1.s3': { aim: 'self', cd: 17.0 },                               // เกราะเมฆา: โล่ 30%
+ 'cloud.2.s1': { aim: 'line', rng: 215, spd: 620, cd: 6.0, dmg: 18 },   // ฝ่ามือผลักลม: ใกล้ ออกไว ไม่ล็อคเป้า
+ 'cloud.2.s2': { aim: 'area', rng: 250, delay: 0.45, cd: 9.5, dmg: 15 }, // ฝ่ามือดูดเมฆ: ลงพื้นรวบดูด
+ 'cloud.2.s3': { aim: 'area', rng: 280, delay: 0.65, cd: 16.0, dmg: 42 }, // ฝ่ามือพสุธา: ลงพื้นงัดลอย
+
+ /* ภูผาเหล็ก (Iron) */
+ 'iron.0.s1':  { aim: 'line', rng: 270, spd: 470, cd: 6.2, dmg: 30 },   // ดาบผ่าแผ่นดิน: คลื่นดินช้าแต่แรง ไม่ล็อคเป้า
+ 'iron.0.s2':  { aim: 'self', r: 84, cd: 14.0, dmg: 11 },               // ดาบกวาดหิน: กวาดล้ม + ลดดาเมจ
+ 'iron.0.s3':  { aim: 'area', rng: 250, cd: 16.0, dmg: 46 },            // ภูผาถล่มฟ้า: กระโจนลงพื้นงัดลอย
+ 'iron.1.s1':  { aim: 'line', rng: 195, spd: 540, cd: 6.2, dmg: 22 },   // กระบองกวาดพสุธา: ใกล้ กว้าง ผลักล้ม
+ 'iron.1.s2':  { aim: 'self', cd: 24.0 },                               // ระฆังทองคุ้มกาย
+ 'iron.1.s3':  { aim: 'area', rng: 215, delay: 0.52, cd: 16.5, dmg: 34 }, // ปักกระบองสะเทือนเขา: สตันหมู่
+ 'iron.2.s1':  { aim: 'lock', rng: 175, spd: 760, cd: 6.0, dmg: 33 },   // หมัดทะลวงหิน: ล็อคเป้าใกล้ พุ่งเร็วมาก
+ 'iron.2.s2':  { aim: 'self', cd: 16.0 },                               // โทสะภูผา
+ 'iron.2.s3':  { aim: 'area', rng: 225, cd: 15.5, dmg: 52 },            // หมัดถล่มภูผา: วงเล็กแต่แรงจัด
+
+ /* เงาจันทรา (Moon) */
+ 'moon.0.s1':  { aim: 'line', rng: 350, spd: 700, cd: 5.8, dmg: 12 },   // เข็มเงาสามดอก: ไกล เร็วมาก ไม่ล็อคเป้า
+ 'moon.0.s2':  { aim: 'self', cd: 14.5 },                               // ม่านเงาจันทร์
+ 'moon.0.s3':  { aim: 'lock', rng: 265, cd: 15.5, dmg: 45 },            // จันทราประหาร: ล็อคเป้าเดี่ยวปิดชีพ
+ 'moon.1.s1':  { aim: 'lock', rng: 175, cd: 6.2, dmg: 25 },             // เล็บเงาตะปบ: ล็อคเป้าล้ม
+ 'moon.1.s2':  { aim: 'lock', rng: 220, spd: 640, cd: 8.5, dmg: 21 },   // เล็บดูดชีวา: ปรับเป็นล็อคเป้าเดี่ยวดูดเลือดชัวร์
+ 'moon.1.s3':  { aim: 'self', r: 80, cd: 13.5, dmg: 12 },               // จันทร์เสี้ยวพันเงา
+ 'moon.2.s1':  { aim: 'line', rng: 340, spd: 720, cd: 7.0, dmg: 9 },    // ฝนเข็มจันทร์: ไกล เร็ว 5 เล่ม ไม่ล็อคเป้า
+ 'moon.2.s2':  { aim: 'self', cd: 13.5 },                               // ก้าวเงาเร่ง
+ 'moon.2.s3':  { aim: 'area', rng: 310, delay: 0.55, cd: 16.0, dmg: 27 }, // ตาข่ายเงาจันทร์: ลงพื้นตรึงขา
+
+ /* ธาราหยก (Jade) */
+ 'jade.0.s1':  { aim: 'line', rng: 450, spd: 340, cd: 6.2, dmg: 23 },   // มังกรวารี: ไกลมาก ช้าแต่กว้างทะลุ ไม่ล็อคเป้า
+ 'jade.0.s2':  { aim: 'self', r: 96, cd: 14.5, dmg: 8 },                // ทวนหมุนกระแสน้ำ + ฮีลล้างพิษ
+ 'jade.0.s3':  { aim: 'area', rng: 290, delay: 0.85, cd: 17.5, dmg: 34 }, // ทะเลสาบเยือกแข็ง: ลงพื้นช้า แช่แข็งนาน
+ 'jade.1.s1':  { aim: 'line', rng: 285, spd: 400, cd: 6.2, dmg: 18 },   // พัดคลื่นซัด: คลื่นน้ำช้าแต่กว้างผลักล้ม
+ 'jade.1.s2':  { aim: 'self', cd: 17.0 },                               // วังวนชุ่มชีวา
+ 'jade.1.s3':  { aim: 'lock', rng: 340, spd: 460, cd: 13.5, dmg: 19 },  // สายน้ำพันธนาการ: ล็อคเป้าดึง+ตรึงขา
+ 'jade.2.s1':  { aim: 'line', rng: 310, spd: 450, cd: 6.0, dmg: 19 },   // ฝ่ามือเกล็ดน้ำแข็ง: กลาง ช้าหน่อยแต่แช่ช้าหนัก
+ 'jade.2.s2':  { aim: 'self', cd: 18.5 },                               // ม่านหมอกหยก
+ 'jade.2.s3':  { aim: 'area', rng: 255, delay: 1.05, cd: 18.0, dmg: 26 }, // ธารน้ำแข็งพันวง: วงใหญ่สุด หน่วงนาน
+
+ /* เพลิงพยัคฆ์ (Fire) */
+ 'fire.0.s1':  { aim: 'line', rng: 285, spd: 550, cd: 6.0, dmg: 23 },   // หมัดเพลิงพุ่ง: กลาง เร็วปานกลาง เผา+ลดฮีล
+ 'fire.0.s2':  { aim: 'self', cd: 16.0 },                               // โทสะพยัคฆ์
+ 'fire.0.s3':  { aim: 'area', rng: 265, cd: 15.0, dmg: 45 },            // พยัคฆ์ตะครุบ: กระโจนงัดลอย
+ 'fire.1.s1':  { aim: 'line', rng: 350, spd: 510, cd: 6.2, dmg: 24 },   // ดาบไฟจันทร์เสี้ยว: ไกล ปานกลาง ทะลุ ไม่ล็อคเป้า
+ 'fire.1.s2':  { aim: 'self', r: 88, cd: 10.5, dmg: 10 },               // วงเพลิงหมุน
+ 'fire.1.s3':  { aim: 'area', rng: 290, delay: 0.70, cd: 16.5, dmg: 46 }, // อัสนีเพลิง: ลงพื้นล้ม+เผา
+ 'fire.2.s1':  { aim: 'lock', rng: 180, cd: 6.2, dmg: 28 },             // ตะปบเพลิง: ล็อคเป้างัดลอยประชิด
+ 'fire.2.s2':  { aim: 'line', rng: 215, spd: 640, cd: 8.2, dmg: 23 },   // เลือดพยัคฆ์: ใกล้ เร็ว ดูดเลือด
+ 'fire.2.s3':  { aim: 'self', r: 78, cd: 13.5, dmg: 13 },               // พยัคฆ์ร้อยกรงเล็บ
+
+ /* หงส์ชาด (Phoenix) */
+ 'phoenix.0.s1': { aim: 'line', rng: 380, spd: 540, cd: 5.5, dmg: 21 }, // พัดบินคมลม: ไกล ปานกลาง ทะลุ
+ 'phoenix.0.s2': { aim: 'line', rng: 255, spd: 420, cd: 8.2, dmg: 15 }, // พายุพัดหงส์: 3 ทางช้าแต่กว้างผลักล้ม
+ 'phoenix.0.s3': { aim: 'self', r: 100, cd: 13.0, dmg: 9 },             // หงส์ร่ายระบำ
+ 'phoenix.1.s1': { aim: 'line', rng: 340, spd: 650, cd: 6.5, dmg: 10 }, // ขนหงส์โปรยฝน: ไกล เร็ว 5 เส้น
+ 'phoenix.1.s2': { aim: 'self', cd: 16.5 },                             // ปีกหงส์บังภัย
+ 'phoenix.1.s3': { aim: 'lock', rng: 285, cd: 14.5, dmg: 41 },          // หงส์ชาดโฉบ: ล็อคเป้าเดี่ยวปิดงาน
+ 'phoenix.2.s1': { aim: 'lock', rng: 305, spd: 480, cd: 9.2, dmg: 11 }, // พัดสะกดจิต: ล็อคเป้าเดี่ยวสตัน 1.1 วิ
+ 'phoenix.2.s2': { aim: 'self', cd: 15.5 },                             // ก้าวหงส์เริงลม
+ 'phoenix.2.s3': { aim: 'area', rng: 310, delay: 0.72, cd: 16.5, dmg: 25 }, // วงหงส์ล้อมฟ้า: ลงพื้นใบ้สกิล
+
+ /* วายุพเนจร (Wind) */
+ 'wind.0.s1':  { aim: 'line', rng: 215, spd: 560, cd: 6.0, dmg: 20 },   // กระบองกวาดลม: ใกล้ กว้าง ผลักล้ม
+ 'wind.0.s2':  { aim: 'self', r: 95, cd: 10.5, dmg: 9 },                // กระบองหมุนพายุ
+ 'wind.0.s3':  { aim: 'area', rng: 260, cd: 15.5, dmg: 42 },            // วายุถล่มเขา: กระโจนฟาดงัดลอย
+ 'wind.1.s1':  { aim: 'lock', rng: 175, cd: 6.2, dmg: 26 },             // หมัดลมซ้อน: ล็อคเป้าสตันเดี่ยว
+ 'wind.1.s2':  { aim: 'self', cd: 13.5 },                               // ซวนเซหลบลม
+ 'wind.1.s3':  { aim: 'area', rng: 290, delay: 0.55, cd: 15.0, dmg: 20 }, // ฝ่ามือวายุหมุน: ลงพื้นรวบดูด
+ 'wind.2.s1':  { aim: 'line', rng: 410, spd: 660, cd: 5.8, dmg: 23 },   // ทวนลมพุ่ง: ไกล เร็ว ทะลุ ไม่ล็อคเป้า
+ 'wind.2.s2':  { aim: 'self', cd: 18.0 },                               // เกราะลมหมู่
+ 'wind.2.s3':  { aim: 'area', rng: 290, delay: 0.65, cd: 16.5, dmg: 36 }, // วายุพันทวน: ลงพื้นรวบ+งัดลอย
+
+ /* พิษมรกต (Venom) */
+ 'venom.0.s1': { aim: 'line', rng: 345, spd: 700, cd: 6.4, dmg: 8 },    // เข็มพิษห้าดอก: ไกล เร็ว พิษซ้อน
+ 'venom.0.s2': { aim: 'area', rng: 275, delay: 0.42, cd: 10.5, dmg: 9 }, // หมอกพิษม่านเขียว: ลงพื้น
+ 'venom.0.s3': { aim: 'line', rng: 480, spd: 860, cd: 13.5, dmg: 32 },  // เข็มสลายปราณ: ไกลสุด+เร็วสุด สไนป์ไม่ล็อคเป้า
+ 'venom.1.s1': { aim: 'lock', rng: 175, cd: 6.0, dmg: 25 },             // งูเขียวฉก: ล็อคเป้าเดี่ยวฝังพิษ
+ 'venom.1.s2': { aim: 'self', cd: 14.5 },                               // คราบงูลอก
+ 'venom.1.s3': { aim: 'lock', rng: 330, spd: 480, cd: 13.5, dmg: 18 },  // งูพันรัด: ล็อคเป้าเดี่ยวดึง+ตรึงขา
+ 'venom.2.s1': { aim: 'line', rng: 235, spd: 560, cd: 6.0, dmg: 19 },   // ฝ่ามือพิษ: ใกล้-กลาง ปานกลาง ดูดเลือด
+ 'venom.2.s2': { aim: 'self', cd: 15.0 },                               // กลืนพิษเป็นยา
+ 'venom.2.s3': { aim: 'area', rng: 280, delay: 0.65, cd: 16.0, dmg: 36 }  // ฝ่ามือมรกต: ลงพื้นระเบิดพิษ
+ }
+ };
+
+ function installCombatBalance86() {
+ try {
+ if (typeof SCH === 'object' && SCH) {
+ for (var scK in BALANCE86.walkSpeed) {
+ if (SCH[scK]) defineDual86(SCH[scK], 'speed', BALANCE86.walkSpeed[scK]);
+ }
+ for (var dk in BALANCE86.dash) {
+ if (SCH[dk] && SCH[dk].dash) {
+ defineDual86(SCH[dk].dash, 'cd', BALANCE86.dash[dk].cd);
+ defineDual86(SCH[dk].dash, 'rng', BALANCE86.dash[dk].rng);
+ }
+ }
+ for (var fk in BALANCE86.feint) {
+ if (SCH[fk] && SCH[fk].feint) {
+ defineDual86(SCH[fk].feint, 'cd', BALANCE86.feint[fk].cd);
+ defineDual86(SCH[fk].feint, 'rng', BALANCE86.feint[fk].rng);
+ if (BALANCE86.feint[fk].spd) defineDual86(SCH[fk].feint, 'spd', BALANCE86.feint[fk].spd);
+ }
+ }
+ for (var skKey in BALANCE86.skills) {
+ var parts = skKey.split('.');
+ var scObj = SCH[parts[0]];
+ var stObj = scObj && scObj.sets && scObj.sets[+parts[1]];
+ var skObj = stObj && stObj.sk && stObj.sk[parts[2]];
+ if (!skObj) continue;
+ var patch = BALANCE86.skills[skKey];
+ for (var prop in patch) defineDual86(skObj, prop, patch[prop]);
+ }
+ }
+ if (typeof MNT6 === 'object' && MNT6) {
+ for (var mk in BALANCE86.mountSpd) {
+ if (MNT6[mk]) defineDual86(MNT6[mk], 'spd', BALANCE86.mountSpd[mk]);
+ }
+ }
+ if (typeof QG === 'object' && QG) {
+ defineDual86(QG, 'spd', BALANCE86.qgSpd);
+ }
+ if (typeof REACH6 === 'object' && REACH6) {
+ for (var wk in BALANCE86.weapons) {
+ var wb = BALANCE86.weapons[wk];
+ if (REACH6[wk]) {
+ defineDual86(REACH6[wk], 'cd', wb.cd);
+ defineDual86(REACH6[wk], 'dmg', wb.dmg);
+ if (wb.projSpd && REACH6[wk].proj) defineDual86(REACH6[wk].proj, 'spd', wb.projSpd);
+ }
+ if (typeof WEP === 'object' && WEP && WEP[wk]) {
+ defineDual86(WEP[wk], 'spd', +(0.3 / wb.cd).toFixed(3));
+ }
+ }
+ }
+ if (typeof REACHL6 === 'object' && REACHL6) {
+ for (var lk in BALANCE86.legendWep) {
+ if (REACHL6[lk]) {
+ defineDual86(REACHL6[lk], 'cd', BALANCE86.legendWep[lk].cd);
+ defineDual86(REACHL6[lk], 'dmg', BALANCE86.legendWep[lk].dmg);
+ }
+ }
+ }
+ } catch (e) {}
+ }
+
+ function refreshAllFighterSpeeds86() {
+ try {
+ if (typeof applyStats !== 'function') return;
+ if (typeof P === 'object' && P && P.sc) applyStats(P);
+ if (typeof fighters !== 'undefined' && Array.isArray(fighters)) {
+ for (var i = 0; i < fighters.length; i++) {
+ var f = fighters[i];
+ if (!f || f === P || !f.sc) continue;
+ var rHp = f.mhp ? f.hp / f.mhp : 1;
+ applyStats(f);
+ if (f.mhp > 0 && !f.dead) f.hp = Math.min(f.mhp, Math.max(1, Math.round(f.mhp * rHp)));
+ }
+ }
+ } catch (e) {}
+ }
+
+ installCombatBalance86();
+ refreshAllFighterSpeeds86();
+
+ /* Smooth Dash/Leap/Spin combat tempo hook inside doCast */
+ if (typeof doCast === 'function') {
+ var _dc86pace = doCast;
+ doCast = function (f, c, I) {
+ var d0 = f ? (f.dashT || 0) : 0;
+ var a0 = f ? (f.airT || 0) : 0;
+ var s0 = f ? (f.spinT || 0) : 0;
+ var r = _dc86pace.apply(this, arguments);
+ try {
+ if (!isOn() || !f || !c || !c.k) return r;
+ if (d0 <= 0 && f.dashT > 0 && f.dashSp === 650) {
+ var distD = f.dashT * 650;
+ f.dashSp = BALANCE86.dashSp;
+ f.dashT = distD / BALANCE86.dashSp;
+ }
+ if (a0 <= 0 && f.airT > 0 && Math.abs((f.airD || 0) - 0.46) < 0.01) {
+ f.airT = f.airD = BALANCE86.leapAirD;
+ }
+ if (s0 <= 0 && f.spinT > 0 && Math.abs(f.spinT - 0.62) < 0.02) {
+ f.spinT = BALANCE86.spinDur;
+ }
+ } catch (e) {}
+ return r;
+ };
+ }
+
+ /* [B27 & F3] Polish Skills Screen (#skp):
+ * - Completely removes legacy "ลมปราณประจำสำนัก" box & 6-tier table (ปราณ 1-3 IS the sect neigong!).
+ * - Upgrades all 3 Neigong cards with sect-specific names, role tags, full passive descriptions (no "(ระบบเดิม)") & Lv.15 awakenings.
+ * - Removes inline Lv.11-15 & Lv.4-6 buy buttons (directing players to Sect Neigong/Skill Masters).
+ */
+ function polishSkillsScreen86() {
+ try {
+ if (!isOn() || !hasDom() || typeof CULT86 !== 'object' || !CULT86 || typeof P !== 'object' || !P || !CULT86.onFor || !CULT86.onFor(P)) return;
  injectStyles();
- if (typeof CULT86 === 'object' && CULT86 && typeof P === 'object' && P && CULT86.onFor && CULT86.onFor(P)) {
  var pts = byId('skPts');
  if (pts && pts.parentNode) {
  var pSub = pts.parentNode;
@@ -22479,18 +23036,69 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  }
  }
  var skp = byId('skp');
- var note = skp && skp.querySelector ? skp.querySelector('p.note') : null;
+ if (!skp) return;
+ var note = skp.querySelector ? skp.querySelector('p.note') : null;
  if (note && note.textContent && note.textContent.indexOf('ทุกระดับได้แต้มวิชา 1 แต้ม') >= 0) {
  note.textContent = 'สะสมพลังฝึกจากการต่อสู้และนั่งสมาธิ · รับปราณขั้นใหม่/คัมภีร์ Lv.11–15 ที่ "อาจารย์ถ่ายทอดปราณ" และปลดชุดวิชา/ขั้นสูง Lv.4–6 ที่ "อาจารย์ถ่ายทอดวิชา" ในลานสำนัก';
  }
+
+ /* [F3] Completely remove legacy "ลมปราณประจำสำนัก" group & 6-tier table from #skpPane2 */
+ var p2 = byId('skpPane2') || byId('skl');
+ if (p2) {
+ var oldRealm = p2.querySelector('[data-sk72="realm"]');
+ if (oldRealm) {
+ var grp = oldRealm.closest ? oldRealm.closest('.skp72grp') : oldRealm.parentNode;
+ if (grp && grp.parentNode) grp.parentNode.removeChild(grp);
+ else if (oldRealm.parentNode) oldRealm.parentNode.removeChild(oldRealm);
+ }
+ var grps = p2.querySelectorAll('.skp72grp');
+ for (var gi = 0; gi < grps.length; gi++) {
+ var h = grps[gi].querySelector('b.sk72h');
+ if (h && h.textContent && h.textContent.trim() === 'ลมปราณประจำสำนัก') {
+ if (grps[gi].parentNode) grps[gi].parentNode.removeChild(grps[gi]);
+ }
+ }
+ }
+
  var r86 = getCultRec86(P);
- if (r86 && skp) {
- /* Replace inline Neigong Lv.11-15 buttons with NPC guidance */
- var ngCardsEl = skp.querySelectorAll('.c86ng .c86card');
+ if (!r86) return;
+
+ /* [F3] Upgrade .c86ng section header & all 3 Neigong cards with rich sect-specific identity */
+ var ngHost = skp.querySelector('.c86ng');
+ if (ngHost) {
+ var oldHdr = ngHost.querySelector('.c86sectHdr');
+ if (oldHdr && oldHdr.parentNode) oldHdr.parentNode.removeChild(oldHdr);
+ var hdr = el('div', 'c86sectHdr');
+ hdr.appendChild(el('b', null, '☯ ปราณประจำ' + sectFullName86(P.sc) + ' (3 ขั้น)'));
+ hdr.appendChild(el('small', null, 'ปราณ 1–3 คือลมปราณประจำสำนัก เลือกสวมได้ทีละ 1 ขั้นตามสไตล์การเล่น · ผลติดตัวทำงานเฉพาะขั้นที่สวมอยู่เท่านั้น'));
+ ngHost.insertBefore(hdr, ngHost.firstChild);
+
+ var ngCardsEl = ngHost.querySelectorAll('.c86card');
+ var tierShort = ['', 'ปราณ 1 (ขั้นต้น)', 'ปราณ 2 (ขั้นกลาง)', 'ปราณ 3 (ขั้นสูง)'];
  for (var ci = 0; ci < ngCardsEl.length; ci++) {
  var tIdx = ci + 1;
  var nObj = r86.ng[tIdx];
  var cardEl = ngCardsEl[ci];
+ var meta = ngMeta86(P.sc, tIdx);
+
+ /* Update title with sect-specific role tag */
+ var titleEl = cardEl.querySelector('b');
+ if (titleEl) {
+ titleEl.textContent = '';
+ titleEl.appendChild(document.createTextNode(tierShort[tIdx] + ' · ' + meta.n + (nObj && nObj.unl ? (' Lv.' + nObj.lv + '/' + nObj.cap) : ' (ยังไม่ปลด)') + ' '));
+ titleEl.appendChild(el('span', 'c86roleTag', meta.role));
+ }
+
+ /* Replace old 06s "(ระบบเดิม)" descriptions with crisp redistributed descriptions */
+ var dEls = cardEl.querySelectorAll('.c86d:not(.c86npcHint)');
+ if (dEls.length >= 3) {
+ dEls[1].textContent = 'ติดตัว: ' + meta.base;
+ dEls[1].className = 'c86d c86pasLine';
+ dEls[2].textContent = 'ปลุกพลัง Lv.15: ' + meta.l15;
+ dEls[2].className = 'c86d c86l15Line';
+ }
+
+ /* Remove inline Lv.11-15 buy buttons (players visit Sect Neigong Master) */
  var btnsC = cardEl.querySelectorAll('button');
  for (var bi = 0; bi < btnsC.length; bi++) {
  var btTxt = btnsC[bi].textContent || '';
@@ -22498,6 +23106,7 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  if (btnsC[bi].parentNode) btnsC[bi].parentNode.removeChild(btnsC[bi]);
  }
  }
+
  var oldHint = cardEl.querySelector('.c86npcHint');
  if (oldHint && oldHint.parentNode) oldHint.parentNode.removeChild(oldHint);
  var hMsg = '';
@@ -22513,6 +23122,8 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  }
  if (hMsg) cardEl.appendChild(el('div', 'c86d c86npcHint', hMsg));
  }
+ }
+
  /* Replace inline Skill Lv.4-6 buttons with NPC guidance */
  var skBoxes = skp.querySelectorAll('.c86sk');
  for (var si = 0; si < skBoxes.length; si++) {
@@ -22527,9 +23138,43 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  }
  }
  if (removedAny) {
- sb.appendChild(el('span', 'c86npcHint', '📜 แลก/ซื้อคัมภีร์ขั้นสูง Lv.4–6 ที่ "อาจารย์ถ่ายทอดวิชา" ประจำสำนัก'));
+ var oldSH = sb.querySelector('.c86npcHint');
+ if (!oldSH) sb.appendChild(el('span', 'c86npcHint', '📜 แลก/ซื้อคัมภีร์ขั้นสูง Lv.4–6 ที่ "อาจารย์ถ่ายทอดวิชา" ประจำสำนัก'));
  }
  }
+
+ /* [B35] Annotate every skill row on #skpPane1 with exact Lock-On vs Free-Aim & Projectile Speed / Cast Delay */
+ var p1Meta = byId('skpPane1') || byId('skl');
+ if (p1Meta && typeof skOf === 'function') {
+ ['s1', 's2', 's3', 'feint'].forEach(function (skK) {
+ var rowEl = p1Meta.querySelector('[data-sk72="slot-' + skK + '"]') || (skK === 'feint' ? p1Meta.querySelector('[data-sk72="feint"]') : null);
+ if (!rowEl) return;
+ var S = null; try { S = skOf(P, skK); } catch (e) {}
+ if (!S) return;
+ var oldB86 = rowEl.querySelectorAll('.sk86aimTag, .sk86spdNote');
+ for (var oi = 0; oi < oldB86.length; oi++) if (oldB86[oi].parentNode) oldB86[oi].parentNode.removeChild(oldB86[oi]);
+ var tagsEl = rowEl.querySelector('.sk72tags');
+ if (tagsEl && skK !== 'feint') {
+ var aimLbl = S.aim === 'lock' ? '[ล็อคเป้าเดี่ยว]' : S.aim === 'line' ? '[ไม่ล็อคเป้า·เล็งทิศ]' : S.aim === 'area' ? '[ไม่ล็อคเป้า·ลงพื้น]' : '[ใส่ตัวเอง/รอบตัว]';
+ var aimCls = S.aim === 'lock' ? 'sk72t sp sk86aimTag' : 'sk72t sh sk86aimTag';
+ tagsEl.appendChild(el('span', aimCls, aimLbl));
+ }
+ var nEl = rowEl.querySelector('.sk72n');
+ if (nEl) {
+ var extraS = '';
+ if (S.t === 'proj' && S.spd) {
+ var spdTag = S.spd >= 660 ? 'เร็วมาก' : S.spd >= 480 ? 'ปานกลาง' : 'ช้า/หนัก';
+ extraS = ' · ความเร็วสกิล ' + Math.round(S.spd) + ' px/วิ (' + spdTag + ')';
+ } else if (S.t === 'slam' && S.delay) {
+ extraS = ' · หน่วงลงพื้น ' + S.delay.toFixed(2) + ' วิ';
+ } else if (S.t === 'leap') {
+ extraS = ' · ลอยตัว ' + BALANCE86.leapAirD.toFixed(2) + ' วิ';
+ }
+ if (extraS) nEl.appendChild(el('span', 'sk86spdNote', extraS));
+ }
+ });
+ }
+
  /* Show banner if Skill Set 2 or 3 is ready to claim at Sect Skill Master */
  var p1 = byId('skpPane1') || byId('skl');
  if (p1) {
@@ -22540,13 +23185,46 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  else if (r86.ng[3].unl && !r86.sets[2].unl) bMsg = '✨ ท่านได้รับปราณขั้นสูงแล้ว! ไปพบ "อาจารย์ถ่ายทอดวิชา" ที่ลานสำนักเพื่อปลดชุดวิชาที่ 3';
  if (bMsg) p1.insertBefore(el('div', 'c86pool c86setBanner', bMsg), p1.firstChild);
  }
+ } catch (e) {}
+ }
+
+ if (typeof renderSkills === 'function') {
+ var _rs86 = renderSkills;
+ renderSkills = function () {
+ var r = _rs86.apply(this, arguments);
+ polishSkillsScreen86();
+ try { if (typeof setTimeout === 'function') setTimeout(polishSkillsScreen86, 0); } catch (e) {}
+ return r;
+ };
+ }
+
+ /* [F3] Also update School Selection Screen (#school) so it displays the 3 Sect Neigongs instead of legacy 6-tier pr */
+ if (typeof openSchool === 'function') {
+ var _os86ng = openSchool;
+ openSchool = function () {
+ var r = _os86ng.apply(this, arguments);
+ try {
+ if (!isOn() || !hasDom() || typeof CULT86 !== 'object' || !CULT86 || !CULT86.isOn()) return r;
+ var cards = document.querySelectorAll('#scl .sc');
+ for (var i = 0; i < cards.length; i++) {
+ var av = cards[i].querySelector('canvas.av');
+ var scK = av && av.dataset ? av.dataset.k : null;
+ if (!scK || !SECT_NG_DATA86[scK]) continue;
+ var ps = cards[i].querySelectorAll('p');
+ for (var j = 0; j < ps.length; j++) {
+ var tx = ps[j].textContent || '';
+ if (tx.indexOf('ปราณ:') === 0) {
+ var arr = SECT_NG_DATA86[scK];
+ ps[j].textContent = 'ปราณสำนัก 3 ขั้น: 1) ' + arr[0].n + ' (' + arr[0].role + ') · 2) ' + arr[1].n + ' (' + arr[1].role + ') · 3) ' + arr[2].n + ' (' + arr[2].role + ')';
+ } else if (tx.indexOf('ทะลวงปราณ:') === 0) {
+ ps[j].textContent = 'จุดเด่นปราณ 1: ' + SECT_NG_DATA86[scK][0].base;
+ }
  }
  }
  } catch (e) {}
  return r;
  };
  }
-
 
  /* ============================================================================
  * [F1] 9YIN SECT NEIGONG MASTER & SECT SKILL MASTER NPCS (ALL 8 SECTS)
@@ -22645,15 +23323,71 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
 
  /* ============================================================================
  * [F2] GUARD-CANCEL ATTACK / SKILL & AUTO-RESUME PARRY WHILE HELD (PC + MOBILE)
+ * - Captures W3C chorded mouse buttons (holding Right-Click + clicking Left-Click)
+ * across BOTH `pointermove`/`mousemove` (`e.buttons` bitmask 2 -> 3) AND capture-phase
+ * `mousedown`/`pointerdown` on `window`, so Chrome/Edge/Firefox/Opera/touchpads
+ * ALL trigger 100% reliably regardless of school/weapon (including 360° Staff/Sabre).
  * ============================================================================ */
  var gcMouseAtk86 = false;
  var gcMouseParry86 = false;
+ var gcPrevBtns86 = 0;
  var gcAtkTap86 = false;
  var gcAtkTapTs86 = 0;
 
  function triggerAtkTap86() {
  gcAtkTap86 = true;
  gcAtkTapTs86 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+ }
+
+ function isUiControlTarget86(target) {
+ if (!target || typeof target.closest !== 'function') return false;
+ return !!target.closest('button, a, input, select, textarea, #mm, #zn, #zmRow, #qt6, #qt6Tog, #tools, #uied, #npc86Dlg, #mm611, .scr');
+ }
+
+ function updateMouseWorld86(e) {
+ try {
+ if (typeof camX === 'number' && typeof camY === 'number' && typeof scale === 'number' && scale > 0 && typeof e.clientX === 'number') {
+ mouseW = {
+ x: camX + (e.clientX - window.innerWidth / 2) / scale,
+ y: camY + (e.clientY - window.innerHeight / 2) / scale
+ };
+ }
+ } catch (_) {}
+ }
+
+ function syncButtons86(e, allowPress) {
+ if (!isOn() || typeof e.buttons !== 'number') return;
+ var btns = e.buttons | 0;
+ var prev = gcPrevBtns86;
+ gcPrevBtns86 = btns;
+
+ var leftNow = (btns & 1) !== 0;
+ var rightNow = (btns & 2) !== 0;
+ var leftPrev = (prev & 1) !== 0;
+ var inPlay = (typeof state === 'string' && state === 'play');
+ var uiHit = isUiControlTarget86(e.target);
+
+ if (!rightNow) {
+ if (gcMouseParry86) {
+ gcMouseParry86 = false;
+ try { if (typeof mouseParry !== 'undefined') mouseParry = false; } catch (_) {}
+ }
+ } else if (allowPress && inPlay && !uiHit) {
+ gcMouseParry86 = true;
+ try { if (typeof mouseParry !== 'undefined') mouseParry = true; } catch (_) {}
+ }
+
+ if (!leftNow) {
+ if (gcMouseAtk86) {
+ gcMouseAtk86 = false;
+ try { if (typeof mouseAtk !== 'undefined') mouseAtk = false; } catch (_) {}
+ }
+ } else if (allowPress && inPlay && !uiHit) {
+ if (!leftPrev || !gcMouseAtk86) triggerAtkTap86();
+ gcMouseAtk86 = true;
+ try { if (typeof mouseAtk !== 'undefined') mouseAtk = true; } catch (_) {}
+ updateMouseWorld86(e);
+ }
  }
 
  function canCastOutOfGuard86(f, c) {
@@ -22680,28 +23414,24 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  return true;
  }
 
- /* Fix PC chorded mouse buttons (holding Right-Click + clicking Left-Click) + fast-tap capture */
- if (hasDom()) {
- var cv86 = (typeof cv === 'object' && cv) ? cv : byId('cv');
- if (cv86 && cv86.addEventListener) {
- cv86.addEventListener('mousedown', function (e) {
+ if (hasDom() && typeof addEventListener === 'function') {
+ /* Capture-phase window listeners: catches BOTH standard clicks AND W3C chorded buttons (Right held + Left click) */
+ addEventListener('mousedown', function (e) {
  if (!isOn() || typeof state !== 'string' || state !== 'play') return;
+ if (isUiControlTarget86(e.target)) return;
  if (e.button === 0) {
  gcMouseAtk86 = true;
  triggerAtkTap86();
  try { if (typeof mouseAtk !== 'undefined') mouseAtk = true; } catch (_) {}
- try {
- if (typeof camX === 'number' && typeof camY === 'number' && typeof scale === 'number' && scale > 0) {
- mouseW = { x: camX + (e.clientX - window.innerWidth / 2) / scale, y: camY + (e.clientY - window.innerHeight / 2) / scale };
- }
- } catch (_) {}
+ updateMouseWorld86(e);
  } else if (e.button === 2) {
  gcMouseParry86 = true;
  try { if (typeof mouseParry !== 'undefined') mouseParry = true; } catch (_) {}
+ updateMouseWorld86(e);
  }
- });
- }
- if (typeof addEventListener === 'function') {
+ if (typeof e.buttons === 'number') syncButtons86(e, true);
+ }, true);
+
  addEventListener('mouseup', function (e) {
  if (e.button === 0) {
  gcMouseAtk86 = false;
@@ -22710,25 +23440,55 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  gcMouseParry86 = false;
  try { if (typeof mouseParry !== 'undefined') mouseParry = false; } catch (_) {}
  }
- });
+ if (typeof e.buttons === 'number') syncButtons86(e, false);
+ }, true);
+
+ addEventListener('pointerdown', function (e) {
+ if (!isOn() || e.pointerType !== 'mouse' || typeof state !== 'string' || state !== 'play') return;
+ if (isUiControlTarget86(e.target)) return;
+ if (e.button === 0) {
+ gcMouseAtk86 = true;
+ triggerAtkTap86();
+ try { if (typeof mouseAtk !== 'undefined') mouseAtk = true; } catch (_) {}
+ updateMouseWorld86(e);
+ } else if (e.button === 2) {
+ gcMouseParry86 = true;
+ try { if (typeof mouseParry !== 'undefined') mouseParry = true; } catch (_) {}
+ updateMouseWorld86(e);
+ }
+ if (typeof e.buttons === 'number') syncButtons86(e, true);
+ }, true);
+
+ /* CRITICAL W3C Pointer Events Chorded Button Fix:
+ * When Right-Click is already held (`buttons = 2`), pressing Left-Click does NOT fire `pointerdown`;
+ * browsers fire `pointermove` with `button = 0, buttons = 3`! Syncing `e.buttons` here catches it 100%. */
  addEventListener('pointermove', function (e) {
- if (e.pointerType !== 'mouse' || typeof e.buttons !== 'number') return;
- if ((e.buttons & 1) === 0 && gcMouseAtk86) {
- gcMouseAtk86 = false;
- try { if (typeof mouseAtk !== 'undefined') mouseAtk = false; } catch (_) {}
+ if (!isOn() || e.pointerType !== 'mouse') return;
+ if (typeof e.buttons === 'number') syncButtons86(e, true);
+ }, true);
+
+ addEventListener('mousemove', function (e) {
+ if (!isOn()) return;
+ if (typeof e.buttons === 'number') syncButtons86(e, true);
+ }, true);
+
+ addEventListener('pointerup', function (e) {
+ if (e.pointerType !== 'mouse') return;
+ if (typeof e.buttons === 'number') {
+ syncButtons86(e, false);
+ } else {
+ if (e.button === 0) gcMouseAtk86 = false;
+ else if (e.button === 2) gcMouseParry86 = false;
  }
- if ((e.buttons & 2) === 0 && gcMouseParry86) {
- gcMouseParry86 = false;
- try { if (typeof mouseParry !== 'undefined') mouseParry = false; } catch (_) {}
- }
- });
+ }, true);
+
  addEventListener('keydown', function (e) {
  if (!isOn() || e.repeat || typeof state !== 'string' || state !== 'play') return;
  var k = (e.key || '').toLowerCase();
  var act = (typeof KBC === 'object' && KBC && e.code) ? KBC[e.code] : '';
  if (k === 'j' || act === 'atk') triggerAtkTap86();
- });
- }
+ }, true);
+
  var bA86 = byId('bA');
  if (bA86 && bA86.addEventListener) {
  bA86.addEventListener('pointerdown', function () {
@@ -22745,7 +23505,7 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  if (!isOn() || !inp) return inp;
  if (gcAtkTap86) {
  var nowMs = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
- if (nowMs - gcAtkTapTs86 > 180) gcAtkTap86 = false;
+ if (nowMs - gcAtkTapTs86 > 240) gcAtkTap86 = false;
  }
  if (gcMouseParry86) {
  inp.parry = true;
@@ -22763,6 +23523,7 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  stepF = function (f, dt, I) {
  if (isOn() && f && f.isP && I) {
  var self = this;
+ var prevAtkT = f.atkT || 0;
  var wantParry = !!I.parry;
  var canActNow = !f.dead && (f.stun || 0) <= 0 && (f.kdT || 0) <= 0 && (f.airCcT || 0) <= 0 &&
  (f.vaultT || 0) <= 0 && (f.airT || 0) <= 0 && (f.dashT || 0) <= 0 &&
@@ -22789,7 +23550,8 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  I.qg = origQg;
  }
 
- if (gcAtkTap86 && (f.atkT > 0 || f.castT > 0 || f.spinT > 0 || f.dashT > 0 || f.airT > 0 || f.dead)) {
+ /* Only consume the fast-tap buffer once a NEW swing/cast actually started (preserves buffering mid-swing!) */
+ if (gcAtkTap86 && ((f.atkT > 0 && prevAtkT <= 0) || wantAtkOut || wantCastOut || f.dead)) {
  gcAtkTap86 = false;
  }
  /* Auto-resumed guard after guard-cancel attack: keep normal 75% guard & parryProc without free Perfect Parry spam */
@@ -22797,6 +23559,33 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  if (typeof gt === 'number') f.parryStartT = Math.min(f.parryStartT || gt, gt - 0.25);
  f._gcDrop86 = false;
  }
+
+ /* [F3] Neutralize 04 legacy cooldown passives & apply exact worn-tier tick effects */
+ try {
+ var pNg = activeNgPas86(f);
+ if (pNg && !f.dead && dt > 0) {
+ var nowG = (typeof gt === 'number') ? gt : 0;
+ if ((f.prCd || 0) < nowG + 30) f.prCd = nowG + 60;
+ if ((f.prCd2 || 0) < nowG + 30) f.prCd2 = nowG + 60;
+ if (f._ng86WindNextT > 0) f._ng86WindNextT -= dt;
+ if (f._ng86CloudQrT > 0) {
+ f._ng86CloudQrT -= dt;
+ f.qi = Math.min(f.mqi, f.qi + 2 * dt);
+ }
+ if (pNg.sc === 'jade') {
+ var safeNow = (typeof inSafe === 'function' && inSafe(f.x, f.y));
+ var baseR = (f.qiRM || 1) * (f.med ? 16 : safeNow ? 12 : 5) * ((typeof ngOf === 'function' && ngOf(f) === 'taiji') ? 1.25 : 1);
+ var t04 = (typeof tier === 'function') ? tier(f.L || 1) : 0;
+ var mult04 = 1.4 + t04 * 0.1;
+ var wantMult = (pNg.t === 1) ? (pNg.l15 ? (1.75 / 1.15) : 1.50) : 1.0;
+ var diffQi = baseR * (wantMult - mult04) * dt;
+ if (Math.abs(diffQi) > 1e-5) f.qi = Math.max(0, Math.min(f.mqi, f.qi + diffQi));
+ }
+ if (pNg.sc === 'wind' && pNg.t === 3 && !f.qgRun && f.qg < (f.mQg || 100) && typeof QG === 'object' && QG) {
+ f.qg = Math.min(f.mQg || 100, f.qg + QG.regen * 0.05 * dt); // +0.40 from 06s -> total +45%
+ }
+ }
+ } catch (e) {}
  return res;
  }
  return _sf86m.apply(this, arguments);
@@ -23241,6 +24030,81 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  }
  }
 
+ /* [F3] Unified 24-Neigong Combat Rules (Neutralize 04 legacy + apply exact worn-tier effects) */
+ var pa86 = activeNgPas86(a);
+ var pg86 = activeNgPas86(g);
+ var moonCritOff = 0;
+ var dotT0 = (g && !g.dummy) ? (g.dotT || 0) : 0;
+ var dotC0 = (g && !g.dummy) ? g.dotC : null;
+ var bar0 = (g && !g.dummy) ? (g.bar || 0) : 0;
+ var hp0_86 = (g && !g.dummy) ? g.hp : 0;
+ var rage0_86 = (g && !g.dummy) ? (g.rage || 0) : 0;
+ var aRage0_86 = (a && !a.dummy) ? (a.rage || 0) : 0;
+ var ta86 = (a && typeof tier === 'function') ? tier(a.L || 1) : 0;
+ var tg86 = (g && typeof tier === 'function') ? tier(g.L || 1) : 0;
+
+ if (pa86 && g && g !== a && !g.dummy && !o.c86) {
+ /* Cancel 04 legacy multipliers on player */
+ if (pa86.sc === 'fire' && !o.dot) {
+ var missA = Math.floor((1 - a.hp / Math.max(1, a.mhp)) * 10);
+ var f04 = 1 + missA * (0.03 + ta86 * 0.005);
+ if (f04 > 0) amt /= f04;
+ }
+ if (pa86.sc === 'venom' && g.dotT > 0 && !o.dot) {
+ amt /= (1.1 + ta86 * 0.02);
+ }
+ if (pa86.sc === 'moon' && !o.dot) {
+ moonCritOff = 0.10 + ta86 * 0.03;
+ a.gCrit = (a.gCrit || 0) - moonCritOff;
+ }
+
+ /* Apply worn-tier attacker bonuses (calibrated cleanly with 06s) */
+ if (!o.dot) {
+ var Ka = pa86.sc + pa86.t;
+ if (Ka === 'moon1' && typeof angDiff === 'function' && Math.abs(angDiff(g.fa || 0, Math.atan2(g.y - a.y, g.x - a.x))) < 1.0) {
+ amt *= pa86.l15 ? (1.24 / 1.15) : 1.14;
+ if (pa86.l15) { g.slowF = Math.max(g.slowT > 0 ? g.slowF : 0, 0.20); g.slowT = Math.max(g.slowT || 0, 1.5); }
+ } else if (Ka === 'moon2' && pa86.l15 && (a.stealthT > 0 || a._c86blT > 0)) {
+ a.critT = Math.max(a.critT || 0, 0.2);
+ amt *= (1.45 / 1.35);
+ } else if (Ka === 'moon3' && g.mhp > 0 && g.hp < g.mhp * 0.40) {
+ amt *= 1.15;
+ } else if (Ka === 'jade2' && (g.slowT > 0 || g.frzT > 0)) {
+ amt *= pa86.l15 ? (1.22 / 1.18) : 1.12;
+ } else if (Ka === 'fire2') {
+ var m10 = Math.floor((1 - a.hp / Math.max(1, a.mhp)) * 10);
+ var curM = 1 + m10 * (pa86.l15 ? 0.05 : 0.035);
+ var wantM = 1 + m10 * (pa86.l15 ? 0.055 : 0.04);
+ if (curM > 0) amt *= (wantM / curM);
+ } else if (Ka === 'fire3' && (a._c86st || 0) > 0) {
+ var stF = a._c86st || 0;
+ amt *= (1 + 0.05 * stF) / (1 + 0.04 * stF);
+ } else if (Ka === 'phoenix3') {
+ var distP = Math.hypot(g.x - a.x, g.y - a.y);
+ if (distP > 110 && distP <= 120) amt *= pa86.l15 ? 1.25 : 1.16;
+ else if (distP > 120) amt *= pa86.l15 ? (1.25 / 1.22) : (1.16 / 1.14);
+ } else if (Ka === 'wind1' && pa86.l15 && a._ng86WindNextT > 0) {
+ amt *= 1.12; a._ng86WindNextT = 0;
+ } else if (Ka === 'wind2' && kb > 0) {
+ kb *= pa86.l15 ? (1.35 / 1.20) : (1.25 / 1.20);
+ } else if (Ka === 'venom1' && g.dotT > 0) {
+ amt *= pa86.l15 ? (1.22 / 1.14) : 1.14;
+ } else if (Ka === 'venom2' && g.dotT > 0) {
+ amt *= (1.12 / 1.10);
+ }
+ }
+ }
+
+ if (pg86 && a && a !== g && !g.dummy) {
+ /* Cancel 04 legacy Iron DR on all Iron tiers, then apply exact Iron Tier 1 DR */
+ if (pg86.sc === 'iron') {
+ var iron04 = Math.max(0.25, 1 - (0.10 + tg86 * 0.03));
+ amt /= iron04;
+ if (pg86.t === 1) amt *= pg86.l15 ? (0.80 / 0.96) : 0.86;
+ }
+ if (pg86.sc === 'jade' && pg86.t === 3 && kb > 0) kb *= 0.75;
+ }
+
  var self = this;
  var runHurt = function () {
  if (a && a.isP && isCaravanFoe(g) && !g.raider) {
@@ -23251,9 +24115,137 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  return _hu86.call(self, a, g, amt, kb, ang, stun, o);
  };
 
+ var hRes;
+ try {
  /* [B19] Bypass SECT_NOFF for Outlaws, Hostile Law Guards & Free PK same-sect combat! */
- if (shouldBypassSectNoFF(a, g)) return withSectNoFFOff(runHurt);
- return runHurt();
+ if (shouldBypassSectNoFF(a, g)) hRes = withSectNoFFOff(runHurt);
+ else hRes = runHurt();
+ } finally {
+ if (moonCritOff && a) a.gCrit = (a.gCrit || 0) + moonCritOff;
+ }
+
+ /* Post-hit [F3] worn-tier procs & legacy dot revert */
+ try {
+ if (g && !g.dummy && a && a !== g && !o.c86) {
+ var dealt86 = Math.max(0, hp0_86 - g.hp) + Math.max(0, bar0 - (g.bar || 0));
+ var nowG2 = (typeof gt === 'number') ? gt : 0;
+
+ if (pa86) {
+ /* Revert 04 random burn/poison when wearing Tier 2 or Tier 3 */
+ if (pa86.sc === 'fire' && pa86.t !== 1 && !o.dotSet && dotT0 <= 0 && g.dotT > 0 && g.dotC === '#ffb070' && g.dotBy === a) {
+ g.dotT = 0; g.dotD = 0; g.dotC = dotC0;
+ }
+ if (pa86.sc === 'venom' && pa86.t !== 1 && !o.dotSet && dotT0 <= 0 && g.dotT > 0 && !g.dotC && g.dotBy === a) {
+ g.dotT = 0; g.dotD = 0;
+ }
+
+ if (dealt86 > 0 && !g.dead) {
+ var Ka2 = pa86.sc + pa86.t;
+ if (Ka2 === 'fire1' && o.melee && !o.dot) {
+ if (Math.random() < (pa86.l15 ? 0.42 : 0.28)) {
+ g.dotT = Math.max(g.dotT || 0, 3);
+ g.dotD = Math.max(g.dotD || 0, (6 + ta86 * 1.5) * (pa86.l15 ? 1.45 : 1));
+ g.dotBy = a; g.dotC = '#ffb070';
+ if (pa86.l15) g._c86bb = 1; /* [B32] prevent 06s double-multiplying dotD *= 1.4 */
+ }
+ if (g.dotT > 0 && g.dotC === '#ffb070') {
+ g.antiHealF = Math.max(g.antiHealT > 0 ? g.antiHealF : 0, pa86.l15 ? 0.35 : 0.25);
+ g.antiHealT = Math.max(g.antiHealT || 0, 3);
+ }
+ } else if (Ka2 === 'fire2' && !o.dot) {
+ if (a.rage > aRage0_86 && typeof addRage === 'function') addRage(a, (a.rage - aRage0_86) * 0.20);
+ if (pa86.l15 && a.hp < a.mhp * 0.45 && typeof healTo === 'function') {
+ var extraLs = a.hp < a.mhp * 0.40 ? 0.02 : 0.14;
+ healTo(a, dealt86 * extraLs, false);
+ }
+ } else if (Ka2 === 'jade2' && !o.dot) {
+ if (Math.random() < (pa86.l15 ? 0.19 : 0.06)) {
+ g.slowF = Math.max(g.slowT > 0 ? g.slowF : 0, 0.28);
+ g.slowT = Math.max(g.slowT || 0, 2);
+ }
+ if (pa86.l15 && (g.slowT > 0 || g.frzT > 0)) g.qi = Math.max(0, (g.qi || 0) - 6);
+ } else if (Ka2 === 'moon3' && pa86.l15 && !o.dot && dealt86 > amt * 1.35) {
+ a.qi = Math.min(a.mqi, a.qi + 8);
+ a.hasteF = Math.max(a.hasteT > 0 ? (a.hasteF || 0) : 0, 0.12);
+ a.hasteT = Math.max(a.hasteT || 0, 1.5);
+ } else if (Ka2 === 'wind1' && ((stun || 0) > 0 || (o.cc && o.cc.kd)) && nowG2 > (a._ng86Cd1 || 0)) {
+ a._ng86Cd1 = nowG2 + 2.5;
+ a.hasteF = Math.max(a.hasteT > 0 ? (a.hasteF || 0) : 0, 0.25);
+ a.hasteT = Math.max(a.hasteT || 0, 2.5);
+ a.qi = Math.min(a.mqi, a.qi + (pa86.l15 ? 14 : 8));
+ if (pa86.l15) {
+ if (a.cd && a.cd.dash > 0) a.cd.dash = Math.max(0, a.cd.dash - 1.2);
+ a._ng86WindNextT = 4;
+ }
+ if (typeof prTxt === 'function') prTxt(a, 'วายุพัดผ่าน', '#e9d36b');
+ } else if (Ka2 === 'wind2' && kb > 0 && !o.dot) {
+ g.slowF = Math.max(g.slowT > 0 ? g.slowF : 0, 0.20);
+ g.slowT = Math.max(g.slowT || 0, 1.5);
+ if (pa86.l15 && typeof blocked === 'function') {
+ var anW = Math.atan2(g.y - a.y, g.x - a.x);
+ if (blocked(g.x + Math.cos(anW) * 26, g.y + Math.sin(anW) * 26, 14)) {
+ g.stun = Math.max(g.stun || 0, 0.8);
+ hurt(a, g, Math.round(amt * 0.25), 0, anW, 0, { c86: 'wall' });
+ }
+ }
+ } else if (Ka2 === 'venom1' && !o.dot) {
+ if (Math.random() < (pa86.l15 ? 0.42 : 0.28)) {
+ g.dotT = Math.max(g.dotT || 0, pa86.l15 ? 4 : 3);
+ g.dotD = Math.max(g.dotD || 0, 5 + ta86 * 1.2);
+ g.dotBy = a; g.dotC = null;
+ g.poisStack = Math.max(1, g.poisStack | 0);
+ }
+ } else if (Ka2 === 'venom2' && pa86.l15 && (g.poisStack | 0) >= 2) {
+ g.slowF = Math.max(g.slowT > 0 ? g.slowF : 0, 0.28);
+ g.slowT = Math.max(g.slowT || 0, 1.5);
+ g.antiHealF = Math.max(g.antiHealT > 0 ? g.antiHealF : 0, 0.25);
+ g.antiHealT = Math.max(g.antiHealT || 0, 2);
+ } else if (Ka2 === 'venom3' && o.dot && typeof healTo === 'function') {
+ healTo(a, dealt86 * (pa86.l15 ? 0.15 : 0.03), false); // +25% from 06s -> total 28% / 40%
+ }
+ }
+ }
+
+ if (pg86 && !o.dot && dealt86 > 0 && !g.dead) {
+ var Kg2 = pg86.sc + pg86.t;
+ if (Kg2 === 'iron1') {
+ if (pg86.l15) g._c86stT = Math.max(g._c86stT || 0, 16); /* [B32] prevent 06s duplicate drF proc */
+ if (g.hp < g.mhp * (pg86.l15 ? 0.42 : 0.35) && nowG2 > (g._ng86Cd1 || 0)) {
+ g._ng86Cd1 = nowG2 + (pg86.l15 ? 15 : 22);
+ g.guardT = Math.max(g.guardT || 0, pg86.l15 ? 3.5 : 2.5);
+ if (typeof prTxt === 'function') prTxt(g, 'กายศิลาเหล็ก!', '#e8c48a');
+ }
+ } else if (Kg2 === 'iron2') {
+ if (g.rage > rage0_86 && typeof addRage === 'function') addRage(g, (g.rage - rage0_86) * 0.05);
+ if (o.melee && a && !a.dead && !o.refl) {
+ var exRef = pg86.l15 ? 0.06 : 0.04; // +8%/14% from 06s -> total 12% / 20%
+ hurt(g, a, Math.max(1, Math.round(dealt86 * exRef)), 0, Math.atan2(a.y - g.y, a.x - g.x), 0, { c86: 'refl', refl: 1 });
+ if (pg86.l15 && nowG2 > (g._ng86Cd1 || 0) && typeof healTo === 'function') {
+ g._ng86Cd1 = nowG2 + 1;
+ healTo(g, dealt86 * 0.03, false);
+ }
+ }
+ } else if (Kg2 === 'jade1' && nowG2 > (g._ng86Cd1 || 0) && Math.random() < 0.18 && typeof healTo === 'function') {
+ g._ng86Cd1 = nowG2 + 5;
+ healTo(g, g.mhp * 0.06);
+ if (typeof prTxt === 'function') prTxt(g, 'สายธารฟื้นฟู', '#7fe0c0');
+ } else if (Kg2 === 'jade3' && (g.bar || 0) > bar0) {
+ g.bar = Math.max(g.bar, Math.round(g.mhp * (pg86.l15 ? 0.18 : 0.14)));
+ if (pg86.l15 && typeof fighters !== 'undefined') {
+ for (var ji = 0; ji < fighters.length; ji++) {
+ var jf = fighters[ji];
+ if (!jf || jf === g || jf.dead || jf.dummy || (typeof isAlly === 'function' && isAlly(g, jf))) continue;
+ if (Math.hypot(jf.x - g.x, jf.y - g.y) <= 130) {
+ jf.slowF = Math.max(jf.slowT > 0 ? jf.slowF : 0, 0.30);
+ jf.slowT = Math.max(jf.slowT || 0, 2);
+ }
+ }
+ }
+ } /* [B32] Phoenix T2 melee reflect handled solely by 06s afterHit (18% / 55% Lv.15, 40% dmg + knockback + Lv.15 slow 30% 2s) — zero double-roll */
+ }
+ }
+ } catch (e) {}
+ return hRes;
  };
  }
 
@@ -23264,10 +24256,25 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  var maskRaider = !!(a.isP && isCaravanFoe(g) && !g.raider);
  /* [B11] Hunting wanted pkOutlaw / caravan foes must NEVER deduct -10 sect rep! */
  var maskRival = !!(a.isP && (g.pkOutlaw || isCaravanFoe(g)) && g.rival);
+ var paKill = activeNgPas86(a);
+ var mSt0 = (paKill && paKill.sc === 'moon') ? (a.stealthT || 0) : 0;
+ var mQi0 = (paKill && paKill.sc === 'moon') ? (a.qi || 0) : 0;
  if (maskRaider) g.raider = true;
  if (maskRival) g.rival = false;
- try { return _kl86.apply(this, arguments); }
- finally {
+ try {
+ var kRes = _kl86.apply(this, arguments);
+ if (paKill && paKill.sc === 'moon' && !a.dead) {
+ if (paKill.t !== 2) {
+ a.stealthT = mSt0;
+ a.qi = mQi0;
+ } else {
+ a.stealthT = Math.max(mSt0, paKill.l15 ? 2.5 : 2.0);
+ a.qi = Math.min(a.mqi, mQi0 + 25);
+ if (paKill.l15 && a.cd) a.cd.dash = 0;
+ }
+ }
+ return kRes;
+ } finally {
  if (maskRaider) g.raider = false;
  if (maskRival) g.rival = true;
  }
@@ -23331,6 +24338,7 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  gcMouseAtk86 = false;
  gcMouseParry86 = false;
  gcAtkTap86 = false;
+ gcPrevBtns86 = 0;
  hideAllTooltips86();
  return _ci86.apply(this, arguments);
  };
@@ -23839,7 +24847,13 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  '#mm611 .box{background:linear-gradient(175deg,rgba(14,28,30,.97),rgba(8,16,18,.98))!important;border-color:rgba(110,226,186,.5)!important}',
  '#mm611 .tbtn.on{background:linear-gradient(135deg,#184e43,#236b5c)!important;border-color:#dfbe78!important}',
  '#skp .c86npcHint{color:#8ee8d4!important;font-size:11.5px!important;margin-top:4px;font-weight:500}',
- '#skp .c86setBanner{margin-bottom:8px;border-color:#ffd86b!important;color:#fff2bd!important}'
+ '#skp .c86setBanner{margin-bottom:8px;border-color:#ffd86b!important;color:#fff2bd!important}',
+ '#skp .c86sectHdr{padding:8px 11px;border-radius:11px;background:linear-gradient(135deg,rgba(18,46,44,.95),rgba(10,22,24,.96));border:1.5px solid rgba(223,190,120,.55);margin-bottom:2px}',
+ '#skp .c86sectHdr b{display:block;font-size:14.5px;color:#dfbe78;margin-bottom:2px}',
+ '#skp .c86sectHdr small{display:block;font-size:11.5px;color:#b8d4cc;line-height:1.4}',
+ '#skp .c86roleTag{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:600;background:rgba(110,226,186,.16);border:1px solid rgba(110,226,186,.45);color:#8ee8d4;vertical-align:middle}',
+ '#skp .c86pasLine{color:#e6f5ef!important;font-weight:500}',
+ '#skp .c86l15Line{color:#ffd97a!important}'
  ].join('\n');
  if (document.head) document.head.appendChild(s);
  }
@@ -24295,8 +25309,10 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  var n = r.ng[t];
  var row = el('div', 'n86-row');
  var l = el('div');
- var titleTxt = SECT_TIER_N[t] + (n.unl ? (' · Lv.' + n.lv + '/' + n.cap + (r.act === t ? ' [สวมอยู่]' : '')) : ' · ยังไม่ได้รับ');
+ var nMeta = ngMeta86(P.sc, t);
+ var titleTxt = 'ปราณ ' + t + ' · ' + nMeta.n + ' [' + nMeta.role + ']' + (n.unl ? (' · Lv.' + n.lv + '/' + n.cap + (r.act === t ? ' [สวมอยู่]' : '')) : ' · ยังไม่ได้รับ');
  l.appendChild(el('b', null, titleTxt));
+ l.appendChild(el('small', 'hi', 'จุดเด่น: ' + nMeta.base));
  if (t === 1) {
  l.appendChild(el('small', null, n.lv >= 10 ? '✓ ฝึกถึง Lv.10 แล้ว · รับปราณขั้นกลางและแลกคัมภีร์ 11–15 ได้' : ('ปราณเริ่มต้นประจำสำนัก · ฝึกให้ถึง Lv.10 (ตอนนี้ Lv.' + n.lv + '/10)')));
  } else {
@@ -24898,6 +25914,9 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
 
  btns.innerHTML = '';
  btns.style.display = 'block';
+ var verTag = el('div', 'm86-ver', 'แพตช์ระบบ v8.6.8 · ปรับความเร็วเดิน/อาวุธ/บาลานซ์สกิล + ปราณ 24 สาย + แก้ 35 บั๊ก');
+ verTag.style.cssText = 'text-align:center;font-size:11px;color:#8ee8d4;opacity:.85;margin-top:8px';
+ frag.appendChild(verTag);
  btns.appendChild(frag);
  btns.setAttribute('data-ui86-org', '1');
  }
@@ -24971,7 +25990,7 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  try {
  var elD = byId('devBody');
  if (!elD || typeof dvSec !== 'function' || typeof dvBt !== 'function') return r;
- var g = dvSec(elD, 'แก้บั๊ก 31 จุด + กดกาดค้างตีได้ + NPC ปราณ/วิชา 8 สำนัก (v8.6.5)', 'กดปัดป้องค้างแล้วกดโจมตี/สกิลได้ (ปล่อยกาดมาตีแล้วกาดต่ออัตโนมัติ) + อาจารย์ปราณ/วิชาครบ 8 สำนัก + แก้ UI ซ้อน + แตะมินิแมพขยาย');
+ var g = dvSec(elD, 'แก้บั๊ก 35 จุด + บาลานซ์ความเร็วเดิน/อาวุธ/สกิล + ปราณ 24 สาย (v8.6.8)', 'กดปัดป้องค้างแล้วกดโจมตี/สกิลได้ (ปล่อยกาดมาตีแล้วกาดต่ออัตโนมัติ) + อาจารย์ปราณ/วิชาครบ 8 สำนัก + แก้ UI ซ้อน + แตะมินิแมพขยาย');
  dvBt(g, 'เปิดใช้ UI86: ' + (ON86 ? 'เปิด' : 'ปิด'), ON86, function () { ON86 = !ON86; });
  [['inn', 'โรงเตี๊ยม'], ['smith', 'ช่างตีเหล็ก'], ['bm', 'ตลาดมืด'], ['registrar', 'เจ้ากรมอาลักษณ์'], ['warden', 'เจ้ากรมปราบปราม'], ['censor', 'ขุนนางตรวจการ'], ['teller', 'ผู้เฒ่าเล่านิทาน'], ['sectNg', 'อาจารย์ถ่ายทอดปราณ'], ['sectSk', 'อาจารย์ถ่ายทอดวิชา'], ['wayInn', 'โรงเตี๊ยมกลางทาง']].forEach(function (pair) {
  dvBt(g, 'คุย: ' + pair[1], false, function () {
@@ -24987,10 +26006,10 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  try { if (isOn()) organizePauseMenu(); } catch (e) {}
 
  var api = {
- version: '8.6.5',
- auditFixes: 31,
+ version: '8.6.8',
+ auditFixes: 35,
  isOn: isOn,
- setOn: function (v) { ON86 = !!v; },
+ setOn: function (v) { ON86 = !!v; refreshAllFighterSpeeds86(); },
  openNpc: openNpcDialog,
  closeNpc: closeNpcDialog,
  currentNpc: function () { return curNpc; },
@@ -25007,7 +26026,11 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  unlockNeigongCap: unlockSectNeigongCap86,
  claimSkillSet: claimSectSkillSet86,
  unlockSkillCap: unlockSectSkillCap86,
- canCastOutOfGuard: canCastOutOfGuard86
+ canCastOutOfGuard: canCastOutOfGuard86,
+ sectNeigongData: SECT_NG_DATA86,
+ polishSkills: polishSkillsScreen86,
+ balance: BALANCE86,
+ refreshSpeeds: refreshAllFighterSpeeds86
  };
  if (typeof window !== 'undefined') window.UI86 = api;
  if (G) G.UI86 = api;
