@@ -22288,9 +22288,9 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
   };
 })();
 
-/* [v8.6.2-auto-deploy] */
-/* ยุทธภพพเนจร v8.6.8 (v3-modular) · 08f-ui-clean-dialogs-hub.js (Gemini · 2026-12-14)
- * FULL v8.6 INTEGRATION + 37-FILE CODEBASE AUDIT (35 VERIFIED BUGS FIXED: B1-B35) + GUARD-CANCEL ATTACK & AUTO-RESUME PARRY + SECT NEIGONG & SKILL MASTER NPCS (ALL 8 SECTS) + CLEAN NPC DIALOGS + 5-TAB HUB + MOBILE POLISH
+/* [auto-deploy-08f] */
+/* ยุทธภพพเนจร v8.6.9 (v3-modular) · 08f-ui-clean-dialogs-hub.js (Gemini · 2026-12-14)
+ * FULL v8.6 INTEGRATION + 37-FILE CODEBASE AUDIT (41 VERIFIED BUGS FIXED: B1-B41) + GUARD-CANCEL ATTACK & AUTO-RESUME PARRY + SECT NEIGONG & SKILL MASTER NPCS (ALL 8 SECTS) + CLEAN NPC DIALOGS + 5-TAB HUB + MOBILE POLISH
  * Loads LAST (after 06s-cultivation-9yin.js). Strictly disabled under ST_LEGACY.
  *
  * ALL 31 VERIFIED BUGS FIXED AUTOMATICALLY (B1-B28 + 3 NEW UI/MINIMAP FIXES B29-B31):
@@ -22350,17 +22350,26 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  * - Neutralizes 04-combat-engine.js always-on legacy passives for player when CULT86 is active so ONLY the worn tier (1/2/3) runs.
  * - Redistributes all legacy sect effects into Tier 1–3 with distinct sect identity, role tags, combat mechanics, and Lv.15 awakenings.
  * [B32-B35] Deep 04+06s+08f Audit Fixes:
- *      - [B32] Eliminates double-proc overlaps with 06s afterHit on Cloud T1 Lv.15 (+Qi/-CD), Iron T1 Lv.15 (drF+guardT),
- *        Fire T1 Lv.15 (1.45x * 1.4x burn), and Phoenix T2 (double melee reflect roll).
- *      - [B33] Auto-refreshes applyStats() for player & all active NPCs on load/toggle so new movement speeds sync immediately.
- *      - [B34] Preserves dual-getter compatibility with 09b dual69 & clean ST_LEGACY restoration on all balance tables.
- *      - [B35] Displays Lock-On vs Free-Aim badges + projectile speed / ground-delay info directly on #skpPane1 skill cards.
+ * - [B32] Eliminates double-proc overlaps with 06s afterHit on Cloud T1 Lv.15 (+Qi/-CD), Iron T1 Lv.15 (drF+guardT),
+ * Fire T1 Lv.15 (1.45x * 1.4x burn), and Phoenix T2 (double melee reflect roll).
+ * - [B33] Auto-refreshes applyStats() for player & all active NPCs on load/toggle so new movement speeds sync immediately.
+ * - [B34] Preserves dual-getter compatibility with 09b dual69 & clean ST_LEGACY restoration on all balance tables.
+ * - [B35] Displays Lock-On vs Free-Aim badges + projectile speed / ground-delay info directly on #skpPane1 skill cards.
  * [F4] Combat Pacing, Movement, Weapon Attack Speed & Skill Balance Overhaul (All 8 Sects · 24 Sets · 72 Skills):
- *      - Walk speed lowered ~28% (124–150 px/s) so walking feels grounded; Mounts boosted (+48%..+68%) & Qinggong 1.36x.
- *      - Distinct weapon swing speeds across 4 weight tiers: Dagger 0.30s -> Claw 0.33s -> Fist 0.36s -> Sword 0.44s ->
- *        Needle 0.46s -> Fan 0.49s -> Spear 0.55s -> Staff 0.62s -> Sabre 0.72s (with balanced per-hit damage).
- *      - Skill cooldowns, projectile speeds (fast 660–860 / mid 460–580 / heavy-slow 340–440 px/s), ranges (close/mid/long),
- *        and Lock-On vs Free-Aim targeting balanced across all 8 schools, plus smoother Dash (520 px/s), Leap (0.56s) & Spin (0.76s).
+ * - Walk speed lowered ~28% (124–150 px/s) so walking feels grounded; Mounts boosted (+48%..+68%) & Qinggong 1.36x.
+ * - Distinct weapon swing speeds across 4 weight tiers: Dagger 0.30s -> Claw 0.33s -> Fist 0.36s -> Sword 0.44s ->
+ * Needle 0.46s -> Fan 0.49s -> Spear 0.55s -> Staff 0.62s -> Sabre 0.72s (with balanced per-hit damage).
+ * - Skill cooldowns, projectile speeds (fast 660–860 / mid 460–580 / heavy-slow 340–440 px/s), ranges (close/mid/long),
+ * and Lock-On vs Free-Aim targeting balanced across all 8 schools, plus smoother Dash (520 px/s), Leap (0.56s) & Spin (0.76s).
+ * [B36-B41] Skills Page Layout & Full System Audit Fixes:
+ *      - [B36] Fixes #skp .row 1-word-per-line vertical squish bug! (styles.css `.row` 2-col CSS grid put `.c86sk` in col 2 `auto`,
+ *        crushing col 1 to ~35px wide. Now stacks `.row` cleanly full-width, spans `.c86sk` across `1 / -1`, prevents `.sk72t` wrapping,
+ *        and widens #skp .card to 760px on desktop).
+ *      - [B37] Fixes misleading locked set labels (`เปิดที่ระดับ 3/6`) on #skp .sets buttons to show real 9Yin Neigong/NPC requirements.
+ *      - [B38] Deduplicates & corrects `.sk72t.sh` targeting chips (no more duplicate `[ล็อคเป้าเดี่ยว] [ล็อคเป้าเดี่ยว]`!).
+ *      - [B39] Fixes `BALANCE86.spinDur` from 0.76s -> 0.68s so spin skills stay at exact 5 ticks without unintended +20% 6th-tick DPS.
+ *      - [B40] Resets guard-cancel mouse states (`gcMouseAtk86`/`gcMouseParry86`) on `window` blur & `visibilitychange` (zero stuck guard/attack).
+ *      - [B41] Syncs Phoenix T3 Lv.15 revive (`หงส์คืนชีพ`) to exact 30% HP, 80s CD & radial knockback pulse matching its description.
  */
 (function () {
  'use strict';
@@ -22735,7 +22744,7 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  /* ============================================================================
  * [F4] COMBAT PACING, MOVEMENT, WEAPON ATTACK SPEED & SKILL BALANCE OVERHAUL
  * - Uses configurable dual-getters (`defineDual86`) so ST_LEGACY / UI86.setOn(false)
- *   automatically restores 100% of original pre-v8.6.8 numbers!
+ * automatically restores 100% of original pre-v8.6.8 numbers!
  * ============================================================================ */
  function defineDual86(obj, key, newVal) {
  if (!obj || typeof obj !== 'object') return false;
@@ -22774,139 +22783,139 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  qgSpd: 1.36,
  dashSp: 520,
  leapAirD: 0.56,
- spinDur: 0.76,
+ spinDur: 0.68,
 
  /* 4) Weapon basic-attack speed & damage differentiation (0.30s fastest -> 0.72s slowest = 2.4x spread!) */
  weapons: {
  dagger: { cd: 0.30, dmg: 0.82 },
- claw:   { cd: 0.33, dmg: 0.86 },
- fist:   { cd: 0.36, dmg: 0.90 },
- palm:   { cd: 0.36, dmg: 0.90 },
- sword:  { cd: 0.44, dmg: 1.08 },
+ claw: { cd: 0.33, dmg: 0.86 },
+ fist: { cd: 0.36, dmg: 0.90 },
+ palm: { cd: 0.36, dmg: 0.90 },
+ sword: { cd: 0.44, dmg: 1.08 },
  needle: { cd: 0.46, dmg: 0.86, projSpd: 540 },
- fan:    { cd: 0.49, dmg: 1.04 },
- spear:  { cd: 0.55, dmg: 1.24 },
- staff:  { cd: 0.62, dmg: 1.42 },
- sabre:  { cd: 0.72, dmg: 1.68 }
+ fan: { cd: 0.49, dmg: 1.04 },
+ spear: { cd: 0.55, dmg: 1.24 },
+ staff: { cd: 0.62, dmg: 1.42 },
+ sabre: { cd: 0.72, dmg: 1.68 }
  },
  /* Legend & Luo Feng forms tuned gently to match tempo */
  legendWep: {
  orthodox: { cd: 0.42, dmg: 1.12 },
- evil:     { cd: 0.37, dmg: 1.04 },
- supreme:  { cd: 0.39, dmg: 1.16 }
+ evil: { cd: 0.37, dmg: 1.04 },
+ supreme: { cd: 0.39, dmg: 1.16 }
  },
 
  /* 5) School Dash & Feint balance */
  dash: {
- cloud:   { cd: 4.0, rng: 145 },
- iron:    { cd: 5.2, rng: 135 },
- moon:    { cd: 4.6, rng: 165 },
- jade:    { cd: 4.4, rng: 145 },
- fire:    { cd: 4.6, rng: 145 },
+ cloud: { cd: 4.0, rng: 145 },
+ iron: { cd: 5.2, rng: 135 },
+ moon: { cd: 4.6, rng: 165 },
+ jade: { cd: 4.4, rng: 145 },
+ fire: { cd: 4.6, rng: 145 },
  phoenix: { cd: 4.2, rng: 160 },
- wind:    { cd: 4.2, rng: 145 },
- venom:   { cd: 4.4, rng: 145 }
+ wind: { cd: 4.2, rng: 145 },
+ venom: { cd: 4.4, rng: 145 }
  },
  feint: {
- cloud:   { cd: 4.8, rng: 145 },
- iron:    { cd: 5.0, rng: 84 },
- moon:    { cd: 5.2, rng: 260, spd: 680 },
- jade:    { cd: 5.0, rng: 135 },
- fire:    { cd: 4.8, rng: 88 },
+ cloud: { cd: 4.8, rng: 145 },
+ iron: { cd: 5.0, rng: 84 },
+ moon: { cd: 5.2, rng: 260, spd: 680 },
+ jade: { cd: 5.0, rng: 135 },
+ fire: { cd: 4.8, rng: 88 },
  phoenix: { cd: 5.2, rng: 250, spd: 580 },
- wind:    { cd: 5.0, rng: 112 },
- venom:   { cd: 4.8, rng: 155 }
+ wind: { cd: 5.0, rng: 112 },
+ venom: { cd: 4.8, rng: 155 }
  },
 
  /* 6) All 8 Schools × 3 Sets × 3 Skills: Cooldowns, Projectile Speeds (fast/mid/slow), Ranges (close/mid/long), Lock-On vs Free-Aim */
  skills: {
  /* เมฆาคราม (Cloud) */
- 'cloud.0.s1': { aim: 'line', rng: 400, spd: 500, cd: 5.5, dmg: 23 },   // คลื่นกระบี่: ไกล เร็วปานกลาง ไม่ล็อคเป้า
- 'cloud.0.s2': { aim: 'line', rng: 320, spd: 560, cd: 7.5, dmg: 14 },   // กระบี่สามสาย: กลาง พัด3สาย ไม่ล็อคเป้า
+ 'cloud.0.s1': { aim: 'line', rng: 400, spd: 500, cd: 5.5, dmg: 23 }, // คลื่นกระบี่: ไกล เร็วปานกลาง ไม่ล็อคเป้า
+ 'cloud.0.s2': { aim: 'line', rng: 320, spd: 560, cd: 7.5, dmg: 14 }, // กระบี่สามสาย: กลาง พัด3สาย ไม่ล็อคเป้า
  'cloud.0.s3': { aim: 'area', rng: 310, delay: 0.68, cd: 16.0, dmg: 44 }, // กระบี่ร่วงนภา: ลงพื้น มีจังหวะหลบ
- 'cloud.1.s1': { aim: 'self', r: 86, cd: 9.5, dmg: 9 },                 // พายุกระบี่: หมุนรอบตัว
- 'cloud.1.s2': { aim: 'lock', rng: 210, cd: 8.0, dmg: 30 },             // กระบี่ทะลวงเมฆ: ล็อคเป้าเดี่ยวพุ่งฟัน
- 'cloud.1.s3': { aim: 'self', cd: 17.0 },                               // เกราะเมฆา: โล่ 30%
- 'cloud.2.s1': { aim: 'line', rng: 215, spd: 620, cd: 6.0, dmg: 18 },   // ฝ่ามือผลักลม: ใกล้ ออกไว ไม่ล็อคเป้า
+ 'cloud.1.s1': { aim: 'self', r: 86, cd: 9.5, dmg: 9 }, // พายุกระบี่: หมุนรอบตัว
+ 'cloud.1.s2': { aim: 'lock', rng: 210, cd: 8.0, dmg: 30 }, // กระบี่ทะลวงเมฆ: ล็อคเป้าเดี่ยวพุ่งฟัน
+ 'cloud.1.s3': { aim: 'self', cd: 17.0 }, // เกราะเมฆา: โล่ 30%
+ 'cloud.2.s1': { aim: 'line', rng: 215, spd: 620, cd: 6.0, dmg: 18 }, // ฝ่ามือผลักลม: ใกล้ ออกไว ไม่ล็อคเป้า
  'cloud.2.s2': { aim: 'area', rng: 250, delay: 0.45, cd: 9.5, dmg: 15 }, // ฝ่ามือดูดเมฆ: ลงพื้นรวบดูด
  'cloud.2.s3': { aim: 'area', rng: 280, delay: 0.65, cd: 16.0, dmg: 42 }, // ฝ่ามือพสุธา: ลงพื้นงัดลอย
 
  /* ภูผาเหล็ก (Iron) */
- 'iron.0.s1':  { aim: 'line', rng: 270, spd: 470, cd: 6.2, dmg: 30 },   // ดาบผ่าแผ่นดิน: คลื่นดินช้าแต่แรง ไม่ล็อคเป้า
- 'iron.0.s2':  { aim: 'self', r: 84, cd: 14.0, dmg: 11 },               // ดาบกวาดหิน: กวาดล้ม + ลดดาเมจ
- 'iron.0.s3':  { aim: 'area', rng: 250, cd: 16.0, dmg: 46 },            // ภูผาถล่มฟ้า: กระโจนลงพื้นงัดลอย
- 'iron.1.s1':  { aim: 'line', rng: 195, spd: 540, cd: 6.2, dmg: 22 },   // กระบองกวาดพสุธา: ใกล้ กว้าง ผลักล้ม
- 'iron.1.s2':  { aim: 'self', cd: 24.0 },                               // ระฆังทองคุ้มกาย
- 'iron.1.s3':  { aim: 'area', rng: 215, delay: 0.52, cd: 16.5, dmg: 34 }, // ปักกระบองสะเทือนเขา: สตันหมู่
- 'iron.2.s1':  { aim: 'lock', rng: 175, spd: 760, cd: 6.0, dmg: 33 },   // หมัดทะลวงหิน: ล็อคเป้าใกล้ พุ่งเร็วมาก
- 'iron.2.s2':  { aim: 'self', cd: 16.0 },                               // โทสะภูผา
- 'iron.2.s3':  { aim: 'area', rng: 225, cd: 15.5, dmg: 52 },            // หมัดถล่มภูผา: วงเล็กแต่แรงจัด
+ 'iron.0.s1': { aim: 'line', rng: 270, spd: 470, cd: 6.2, dmg: 30 }, // ดาบผ่าแผ่นดิน: คลื่นดินช้าแต่แรง ไม่ล็อคเป้า
+ 'iron.0.s2': { aim: 'self', r: 84, cd: 14.0, dmg: 11 }, // ดาบกวาดหิน: กวาดล้ม + ลดดาเมจ
+ 'iron.0.s3': { aim: 'area', rng: 250, cd: 16.0, dmg: 46 }, // ภูผาถล่มฟ้า: กระโจนลงพื้นงัดลอย
+ 'iron.1.s1': { aim: 'line', rng: 195, spd: 540, cd: 6.2, dmg: 22 }, // กระบองกวาดพสุธา: ใกล้ กว้าง ผลักล้ม
+ 'iron.1.s2': { aim: 'self', cd: 24.0 }, // ระฆังทองคุ้มกาย
+ 'iron.1.s3': { aim: 'area', rng: 215, delay: 0.52, cd: 16.5, dmg: 34 }, // ปักกระบองสะเทือนเขา: สตันหมู่
+ 'iron.2.s1': { aim: 'lock', rng: 175, spd: 760, cd: 6.0, dmg: 33 }, // หมัดทะลวงหิน: ล็อคเป้าใกล้ พุ่งเร็วมาก
+ 'iron.2.s2': { aim: 'self', cd: 16.0 }, // โทสะภูผา
+ 'iron.2.s3': { aim: 'area', rng: 225, cd: 15.5, dmg: 52 }, // หมัดถล่มภูผา: วงเล็กแต่แรงจัด
 
  /* เงาจันทรา (Moon) */
- 'moon.0.s1':  { aim: 'line', rng: 350, spd: 700, cd: 5.8, dmg: 12 },   // เข็มเงาสามดอก: ไกล เร็วมาก ไม่ล็อคเป้า
- 'moon.0.s2':  { aim: 'self', cd: 14.5 },                               // ม่านเงาจันทร์
- 'moon.0.s3':  { aim: 'lock', rng: 265, cd: 15.5, dmg: 45 },            // จันทราประหาร: ล็อคเป้าเดี่ยวปิดชีพ
- 'moon.1.s1':  { aim: 'lock', rng: 175, cd: 6.2, dmg: 25 },             // เล็บเงาตะปบ: ล็อคเป้าล้ม
- 'moon.1.s2':  { aim: 'lock', rng: 220, spd: 640, cd: 8.5, dmg: 21 },   // เล็บดูดชีวา: ปรับเป็นล็อคเป้าเดี่ยวดูดเลือดชัวร์
- 'moon.1.s3':  { aim: 'self', r: 80, cd: 13.5, dmg: 12 },               // จันทร์เสี้ยวพันเงา
- 'moon.2.s1':  { aim: 'line', rng: 340, spd: 720, cd: 7.0, dmg: 9 },    // ฝนเข็มจันทร์: ไกล เร็ว 5 เล่ม ไม่ล็อคเป้า
- 'moon.2.s2':  { aim: 'self', cd: 13.5 },                               // ก้าวเงาเร่ง
- 'moon.2.s3':  { aim: 'area', rng: 310, delay: 0.55, cd: 16.0, dmg: 27 }, // ตาข่ายเงาจันทร์: ลงพื้นตรึงขา
+ 'moon.0.s1': { aim: 'line', rng: 350, spd: 700, cd: 5.8, dmg: 12 }, // เข็มเงาสามดอก: ไกล เร็วมาก ไม่ล็อคเป้า
+ 'moon.0.s2': { aim: 'self', cd: 14.5 }, // ม่านเงาจันทร์
+ 'moon.0.s3': { aim: 'lock', rng: 265, cd: 15.5, dmg: 45 }, // จันทราประหาร: ล็อคเป้าเดี่ยวปิดชีพ
+ 'moon.1.s1': { aim: 'lock', rng: 175, cd: 6.2, dmg: 25 }, // เล็บเงาตะปบ: ล็อคเป้าล้ม
+ 'moon.1.s2': { aim: 'lock', rng: 220, spd: 640, cd: 8.5, dmg: 21 }, // เล็บดูดชีวา: ปรับเป็นล็อคเป้าเดี่ยวดูดเลือดชัวร์
+ 'moon.1.s3': { aim: 'self', r: 80, cd: 13.5, dmg: 12 }, // จันทร์เสี้ยวพันเงา
+ 'moon.2.s1': { aim: 'line', rng: 340, spd: 720, cd: 7.0, dmg: 9 }, // ฝนเข็มจันทร์: ไกล เร็ว 5 เล่ม ไม่ล็อคเป้า
+ 'moon.2.s2': { aim: 'self', cd: 13.5 }, // ก้าวเงาเร่ง
+ 'moon.2.s3': { aim: 'area', rng: 310, delay: 0.55, cd: 16.0, dmg: 27 }, // ตาข่ายเงาจันทร์: ลงพื้นตรึงขา
 
  /* ธาราหยก (Jade) */
- 'jade.0.s1':  { aim: 'line', rng: 450, spd: 340, cd: 6.2, dmg: 23 },   // มังกรวารี: ไกลมาก ช้าแต่กว้างทะลุ ไม่ล็อคเป้า
- 'jade.0.s2':  { aim: 'self', r: 96, cd: 14.5, dmg: 8 },                // ทวนหมุนกระแสน้ำ + ฮีลล้างพิษ
- 'jade.0.s3':  { aim: 'area', rng: 290, delay: 0.85, cd: 17.5, dmg: 34 }, // ทะเลสาบเยือกแข็ง: ลงพื้นช้า แช่แข็งนาน
- 'jade.1.s1':  { aim: 'line', rng: 285, spd: 400, cd: 6.2, dmg: 18 },   // พัดคลื่นซัด: คลื่นน้ำช้าแต่กว้างผลักล้ม
- 'jade.1.s2':  { aim: 'self', cd: 17.0 },                               // วังวนชุ่มชีวา
- 'jade.1.s3':  { aim: 'lock', rng: 340, spd: 460, cd: 13.5, dmg: 19 },  // สายน้ำพันธนาการ: ล็อคเป้าดึง+ตรึงขา
- 'jade.2.s1':  { aim: 'line', rng: 310, spd: 450, cd: 6.0, dmg: 19 },   // ฝ่ามือเกล็ดน้ำแข็ง: กลาง ช้าหน่อยแต่แช่ช้าหนัก
- 'jade.2.s2':  { aim: 'self', cd: 18.5 },                               // ม่านหมอกหยก
- 'jade.2.s3':  { aim: 'area', rng: 255, delay: 1.05, cd: 18.0, dmg: 26 }, // ธารน้ำแข็งพันวง: วงใหญ่สุด หน่วงนาน
+ 'jade.0.s1': { aim: 'line', rng: 450, spd: 340, cd: 6.2, dmg: 23 }, // มังกรวารี: ไกลมาก ช้าแต่กว้างทะลุ ไม่ล็อคเป้า
+ 'jade.0.s2': { aim: 'self', r: 96, cd: 14.5, dmg: 8 }, // ทวนหมุนกระแสน้ำ + ฮีลล้างพิษ
+ 'jade.0.s3': { aim: 'area', rng: 290, delay: 0.85, cd: 17.5, dmg: 34 }, // ทะเลสาบเยือกแข็ง: ลงพื้นช้า แช่แข็งนาน
+ 'jade.1.s1': { aim: 'line', rng: 285, spd: 400, cd: 6.2, dmg: 18 }, // พัดคลื่นซัด: คลื่นน้ำช้าแต่กว้างผลักล้ม
+ 'jade.1.s2': { aim: 'self', cd: 17.0 }, // วังวนชุ่มชีวา
+ 'jade.1.s3': { aim: 'lock', rng: 340, spd: 460, cd: 13.5, dmg: 19 }, // สายน้ำพันธนาการ: ล็อคเป้าดึง+ตรึงขา
+ 'jade.2.s1': { aim: 'line', rng: 310, spd: 450, cd: 6.0, dmg: 19 }, // ฝ่ามือเกล็ดน้ำแข็ง: กลาง ช้าหน่อยแต่แช่ช้าหนัก
+ 'jade.2.s2': { aim: 'self', cd: 18.5 }, // ม่านหมอกหยก
+ 'jade.2.s3': { aim: 'area', rng: 255, delay: 1.05, cd: 18.0, dmg: 26 }, // ธารน้ำแข็งพันวง: วงใหญ่สุด หน่วงนาน
 
  /* เพลิงพยัคฆ์ (Fire) */
- 'fire.0.s1':  { aim: 'line', rng: 285, spd: 550, cd: 6.0, dmg: 23 },   // หมัดเพลิงพุ่ง: กลาง เร็วปานกลาง เผา+ลดฮีล
- 'fire.0.s2':  { aim: 'self', cd: 16.0 },                               // โทสะพยัคฆ์
- 'fire.0.s3':  { aim: 'area', rng: 265, cd: 15.0, dmg: 45 },            // พยัคฆ์ตะครุบ: กระโจนงัดลอย
- 'fire.1.s1':  { aim: 'line', rng: 350, spd: 510, cd: 6.2, dmg: 24 },   // ดาบไฟจันทร์เสี้ยว: ไกล ปานกลาง ทะลุ ไม่ล็อคเป้า
- 'fire.1.s2':  { aim: 'self', r: 88, cd: 10.5, dmg: 10 },               // วงเพลิงหมุน
- 'fire.1.s3':  { aim: 'area', rng: 290, delay: 0.70, cd: 16.5, dmg: 46 }, // อัสนีเพลิง: ลงพื้นล้ม+เผา
- 'fire.2.s1':  { aim: 'lock', rng: 180, cd: 6.2, dmg: 28 },             // ตะปบเพลิง: ล็อคเป้างัดลอยประชิด
- 'fire.2.s2':  { aim: 'line', rng: 215, spd: 640, cd: 8.2, dmg: 23 },   // เลือดพยัคฆ์: ใกล้ เร็ว ดูดเลือด
- 'fire.2.s3':  { aim: 'self', r: 78, cd: 13.5, dmg: 13 },               // พยัคฆ์ร้อยกรงเล็บ
+ 'fire.0.s1': { aim: 'line', rng: 285, spd: 550, cd: 6.0, dmg: 23 }, // หมัดเพลิงพุ่ง: กลาง เร็วปานกลาง เผา+ลดฮีล
+ 'fire.0.s2': { aim: 'self', cd: 16.0 }, // โทสะพยัคฆ์
+ 'fire.0.s3': { aim: 'area', rng: 265, cd: 15.0, dmg: 45 }, // พยัคฆ์ตะครุบ: กระโจนงัดลอย
+ 'fire.1.s1': { aim: 'line', rng: 350, spd: 510, cd: 6.2, dmg: 24 }, // ดาบไฟจันทร์เสี้ยว: ไกล ปานกลาง ทะลุ ไม่ล็อคเป้า
+ 'fire.1.s2': { aim: 'self', r: 88, cd: 10.5, dmg: 10 }, // วงเพลิงหมุน
+ 'fire.1.s3': { aim: 'area', rng: 290, delay: 0.70, cd: 16.5, dmg: 46 }, // อัสนีเพลิง: ลงพื้นล้ม+เผา
+ 'fire.2.s1': { aim: 'lock', rng: 180, cd: 6.2, dmg: 28 }, // ตะปบเพลิง: ล็อคเป้างัดลอยประชิด
+ 'fire.2.s2': { aim: 'line', rng: 215, spd: 640, cd: 8.2, dmg: 23 }, // เลือดพยัคฆ์: ใกล้ เร็ว ดูดเลือด
+ 'fire.2.s3': { aim: 'self', r: 78, cd: 13.5, dmg: 13 }, // พยัคฆ์ร้อยกรงเล็บ
 
  /* หงส์ชาด (Phoenix) */
  'phoenix.0.s1': { aim: 'line', rng: 380, spd: 540, cd: 5.5, dmg: 21 }, // พัดบินคมลม: ไกล ปานกลาง ทะลุ
  'phoenix.0.s2': { aim: 'line', rng: 255, spd: 420, cd: 8.2, dmg: 15 }, // พายุพัดหงส์: 3 ทางช้าแต่กว้างผลักล้ม
- 'phoenix.0.s3': { aim: 'self', r: 100, cd: 13.0, dmg: 9 },             // หงส์ร่ายระบำ
+ 'phoenix.0.s3': { aim: 'self', r: 100, cd: 13.0, dmg: 9 }, // หงส์ร่ายระบำ
  'phoenix.1.s1': { aim: 'line', rng: 340, spd: 650, cd: 6.5, dmg: 10 }, // ขนหงส์โปรยฝน: ไกล เร็ว 5 เส้น
- 'phoenix.1.s2': { aim: 'self', cd: 16.5 },                             // ปีกหงส์บังภัย
- 'phoenix.1.s3': { aim: 'lock', rng: 285, cd: 14.5, dmg: 41 },          // หงส์ชาดโฉบ: ล็อคเป้าเดี่ยวปิดงาน
+ 'phoenix.1.s2': { aim: 'self', cd: 16.5 }, // ปีกหงส์บังภัย
+ 'phoenix.1.s3': { aim: 'lock', rng: 285, cd: 14.5, dmg: 41 }, // หงส์ชาดโฉบ: ล็อคเป้าเดี่ยวปิดงาน
  'phoenix.2.s1': { aim: 'lock', rng: 305, spd: 480, cd: 9.2, dmg: 11 }, // พัดสะกดจิต: ล็อคเป้าเดี่ยวสตัน 1.1 วิ
- 'phoenix.2.s2': { aim: 'self', cd: 15.5 },                             // ก้าวหงส์เริงลม
+ 'phoenix.2.s2': { aim: 'self', cd: 15.5 }, // ก้าวหงส์เริงลม
  'phoenix.2.s3': { aim: 'area', rng: 310, delay: 0.72, cd: 16.5, dmg: 25 }, // วงหงส์ล้อมฟ้า: ลงพื้นใบ้สกิล
 
  /* วายุพเนจร (Wind) */
- 'wind.0.s1':  { aim: 'line', rng: 215, spd: 560, cd: 6.0, dmg: 20 },   // กระบองกวาดลม: ใกล้ กว้าง ผลักล้ม
- 'wind.0.s2':  { aim: 'self', r: 95, cd: 10.5, dmg: 9 },                // กระบองหมุนพายุ
- 'wind.0.s3':  { aim: 'area', rng: 260, cd: 15.5, dmg: 42 },            // วายุถล่มเขา: กระโจนฟาดงัดลอย
- 'wind.1.s1':  { aim: 'lock', rng: 175, cd: 6.2, dmg: 26 },             // หมัดลมซ้อน: ล็อคเป้าสตันเดี่ยว
- 'wind.1.s2':  { aim: 'self', cd: 13.5 },                               // ซวนเซหลบลม
- 'wind.1.s3':  { aim: 'area', rng: 290, delay: 0.55, cd: 15.0, dmg: 20 }, // ฝ่ามือวายุหมุน: ลงพื้นรวบดูด
- 'wind.2.s1':  { aim: 'line', rng: 410, spd: 660, cd: 5.8, dmg: 23 },   // ทวนลมพุ่ง: ไกล เร็ว ทะลุ ไม่ล็อคเป้า
- 'wind.2.s2':  { aim: 'self', cd: 18.0 },                               // เกราะลมหมู่
- 'wind.2.s3':  { aim: 'area', rng: 290, delay: 0.65, cd: 16.5, dmg: 36 }, // วายุพันทวน: ลงพื้นรวบ+งัดลอย
+ 'wind.0.s1': { aim: 'line', rng: 215, spd: 560, cd: 6.0, dmg: 20 }, // กระบองกวาดลม: ใกล้ กว้าง ผลักล้ม
+ 'wind.0.s2': { aim: 'self', r: 95, cd: 10.5, dmg: 9 }, // กระบองหมุนพายุ
+ 'wind.0.s3': { aim: 'area', rng: 260, cd: 15.5, dmg: 42 }, // วายุถล่มเขา: กระโจนฟาดงัดลอย
+ 'wind.1.s1': { aim: 'lock', rng: 175, cd: 6.2, dmg: 26 }, // หมัดลมซ้อน: ล็อคเป้าสตันเดี่ยว
+ 'wind.1.s2': { aim: 'self', cd: 13.5 }, // ซวนเซหลบลม
+ 'wind.1.s3': { aim: 'area', rng: 290, delay: 0.55, cd: 15.0, dmg: 20 }, // ฝ่ามือวายุหมุน: ลงพื้นรวบดูด
+ 'wind.2.s1': { aim: 'line', rng: 410, spd: 660, cd: 5.8, dmg: 23 }, // ทวนลมพุ่ง: ไกล เร็ว ทะลุ ไม่ล็อคเป้า
+ 'wind.2.s2': { aim: 'self', cd: 18.0 }, // เกราะลมหมู่
+ 'wind.2.s3': { aim: 'area', rng: 290, delay: 0.65, cd: 16.5, dmg: 36 }, // วายุพันทวน: ลงพื้นรวบ+งัดลอย
 
  /* พิษมรกต (Venom) */
- 'venom.0.s1': { aim: 'line', rng: 345, spd: 700, cd: 6.4, dmg: 8 },    // เข็มพิษห้าดอก: ไกล เร็ว พิษซ้อน
+ 'venom.0.s1': { aim: 'line', rng: 345, spd: 700, cd: 6.4, dmg: 8 }, // เข็มพิษห้าดอก: ไกล เร็ว พิษซ้อน
  'venom.0.s2': { aim: 'area', rng: 275, delay: 0.42, cd: 10.5, dmg: 9 }, // หมอกพิษม่านเขียว: ลงพื้น
- 'venom.0.s3': { aim: 'line', rng: 480, spd: 860, cd: 13.5, dmg: 32 },  // เข็มสลายปราณ: ไกลสุด+เร็วสุด สไนป์ไม่ล็อคเป้า
- 'venom.1.s1': { aim: 'lock', rng: 175, cd: 6.0, dmg: 25 },             // งูเขียวฉก: ล็อคเป้าเดี่ยวฝังพิษ
- 'venom.1.s2': { aim: 'self', cd: 14.5 },                               // คราบงูลอก
- 'venom.1.s3': { aim: 'lock', rng: 330, spd: 480, cd: 13.5, dmg: 18 },  // งูพันรัด: ล็อคเป้าเดี่ยวดึง+ตรึงขา
- 'venom.2.s1': { aim: 'line', rng: 235, spd: 560, cd: 6.0, dmg: 19 },   // ฝ่ามือพิษ: ใกล้-กลาง ปานกลาง ดูดเลือด
- 'venom.2.s2': { aim: 'self', cd: 15.0 },                               // กลืนพิษเป็นยา
- 'venom.2.s3': { aim: 'area', rng: 280, delay: 0.65, cd: 16.0, dmg: 36 }  // ฝ่ามือมรกต: ลงพื้นระเบิดพิษ
+ 'venom.0.s3': { aim: 'line', rng: 480, spd: 860, cd: 13.5, dmg: 32 }, // เข็มสลายปราณ: ไกลสุด+เร็วสุด สไนป์ไม่ล็อคเป้า
+ 'venom.1.s1': { aim: 'lock', rng: 175, cd: 6.0, dmg: 25 }, // งูเขียวฉก: ล็อคเป้าเดี่ยวฝังพิษ
+ 'venom.1.s2': { aim: 'self', cd: 14.5 }, // คราบงูลอก
+ 'venom.1.s3': { aim: 'lock', rng: 330, spd: 480, cd: 13.5, dmg: 18 }, // งูพันรัด: ล็อคเป้าเดี่ยวดึง+ตรึงขา
+ 'venom.2.s1': { aim: 'line', rng: 235, spd: 560, cd: 6.0, dmg: 19 }, // ฝ่ามือพิษ: ใกล้-กลาง ปานกลาง ดูดเลือด
+ 'venom.2.s2': { aim: 'self', cd: 15.0 }, // กลืนพิษเป็นยา
+ 'venom.2.s3': { aim: 'area', rng: 280, delay: 0.65, cd: 16.0, dmg: 36 } // ฝ่ามือมรกต: ลงพื้นระเบิดพิษ
  }
  };
 
@@ -23023,7 +23032,10 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  */
  function polishSkillsScreen86() {
  try {
- if (!isOn() || !hasDom() || typeof CULT86 !== 'object' || !CULT86 || typeof P !== 'object' || !P || !CULT86.onFor || !CULT86.onFor(P)) return;
+ var skpRoot = byId('skp');
+ var cultActive = !!(isOn() && hasDom() && typeof CULT86 === 'object' && CULT86 && typeof P === 'object' && P && CULT86.onFor && CULT86.onFor(P));
+ if (skpRoot && skpRoot.classList) skpRoot.classList.toggle('c86-stack', cultActive);
+ if (!cultActive) return;
  injectStyles();
  var pts = byId('skPts');
  if (pts && pts.parentNode) {
@@ -23143,7 +23155,20 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  }
  }
 
- /* [B35] Annotate every skill row on #skpPane1 with exact Lock-On vs Free-Aim & Projectile Speed / Cast Delay */
+ /* [B37] Fix misleading locked set button labels (`เปิดที่ระดับ 3/6`) to reflect real 9Yin Neigong/NPC progression */
+ var setBtns = skp.querySelectorAll('.sets button');
+ for (var biS = 1; biS < setBtns.length && biS < 3; biS++) {
+ var stRec = r86.sets[biS];
+ if (stRec && !stRec.unl) {
+ var reqT = biS + 1;
+ var readyNpc = !!(r86.ng[reqT] && r86.ng[reqT].unl);
+ var newLbl = readyNpc ? '✨ ปลดฟรีที่อาจารย์วิชา' : ('ต้องมีปราณ ' + reqT + ' · ปลดที่อาจารย์วิชา');
+ var smEl = setBtns[biS].querySelector('small');
+ if (smEl) smEl.textContent = newLbl;
+ }
+ }
+
+ /* [B35 & B38] Deduplicate & correct Lock-On vs Free-Aim chip + annotate Projectile Speed / Cast Delay */
  var p1Meta = byId('skpPane1') || byId('skl');
  if (p1Meta && typeof skOf === 'function') {
  ['s1', 's2', 's3', 'feint'].forEach(function (skK) {
@@ -23155,9 +23180,15 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  for (var oi = 0; oi < oldB86.length; oi++) if (oldB86[oi].parentNode) oldB86[oi].parentNode.removeChild(oldB86[oi]);
  var tagsEl = rowEl.querySelector('.sk72tags');
  if (tagsEl && skK !== 'feint') {
- var aimLbl = S.aim === 'lock' ? '[ล็อคเป้าเดี่ยว]' : S.aim === 'line' ? '[ไม่ล็อคเป้า·เล็งทิศ]' : S.aim === 'area' ? '[ไม่ล็อคเป้า·ลงพื้น]' : '[ใส่ตัวเอง/รอบตัว]';
+ var aimLbl = S.aim === 'lock' ? '[ล็อคเป้าเดี่ยว]' : S.aim === 'line' ? '[ไม่ล็อคเป้า·เล็งทิศ]' : S.aim === 'area' ? '[ไม่ล็อคเป้า·ลงพื้น]' : '[รอบตัว/ใส่ตัวเอง]';
  var aimCls = S.aim === 'lock' ? 'sk72t sp sk86aimTag' : 'sk72t sh sk86aimTag';
+ var origSh = tagsEl.querySelector('.sk72t.sh');
+ if (origSh) {
+ origSh.textContent = aimLbl;
+ origSh.className = aimCls;
+ } else {
  tagsEl.appendChild(el('span', aimCls, aimLbl));
+ }
  }
  var nEl = rowEl.querySelector('.sk72n');
  if (nEl) {
@@ -23493,6 +23524,22 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  if (bA86 && bA86.addEventListener) {
  bA86.addEventListener('pointerdown', function () {
  if (isOn() && typeof state === 'string' && state === 'play') triggerAtkTap86();
+ });
+ }
+
+ /* [B40] Reset chorded mouse states if window loses focus or tab hides (prevents stuck guard/attack) */
+ var resetChordMouse86 = function () {
+ gcMouseAtk86 = false;
+ gcMouseParry86 = false;
+ gcAtkTap86 = false;
+ gcPrevBtns86 = 0;
+ try { if (typeof mouseAtk !== 'undefined') mouseAtk = false; } catch (_) {}
+ try { if (typeof mouseParry !== 'undefined') mouseParry = false; } catch (_) {}
+ };
+ addEventListener('blur', resetChordMouse86);
+ if (document && document.addEventListener) {
+ document.addEventListener('visibilitychange', function () {
+ if (document.hidden) resetChordMouse86();
  });
  }
  }
@@ -24261,8 +24308,27 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  var mQi0 = (paKill && paKill.sc === 'moon') ? (a.qi || 0) : 0;
  if (maskRaider) g.raider = true;
  if (maskRival) g.rival = false;
+ var pgKill = activeNgPas86(g);
+ var phxRvReady = !!(pgKill && pgKill.sc === 'phoenix' && pgKill.t === 3 && pgKill.l15 && !g.dead && !(g._c86rvT > 0));
  try {
  var kRes = _kl86.apply(this, arguments);
+ /* [B41] Phoenix T3 Lv.15 revive: exact 30% HP, 80s CD & radial knockback */
+ if (phxRvReady && g && !g.dead && g._c86rvT > 0) {
+ g.hp = Math.max(g.hp, Math.round(g.mhp * 0.30));
+ g._c86rvT = 80;
+ if (typeof fighters !== 'undefined') {
+ for (var pi = 0; pi < fighters.length; pi++) {
+ var pf = fighters[pi];
+ if (!pf || pf === g || pf.dead || pf.dummy || (typeof isAlly === 'function' && isAlly(g, pf))) continue;
+ var pd = Math.hypot(pf.x - g.x, pf.y - g.y);
+ if (pd <= 160) {
+ var pAng = Math.atan2(pf.y - g.y, pf.x - g.x);
+ pf.kx = (pf.kx || 0) + Math.cos(pAng) * 320;
+ pf.ky = (pf.ky || 0) + Math.sin(pAng) * 320;
+ }
+ }
+ }
+ }
  if (paKill && paKill.sc === 'moon' && !a.dead) {
  if (paKill.t !== 2) {
  a.stealthT = mSt0;
@@ -24853,7 +24919,16 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  '#skp .c86sectHdr small{display:block;font-size:11.5px;color:#b8d4cc;line-height:1.4}',
  '#skp .c86roleTag{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:600;background:rgba(110,226,186,.16);border:1px solid rgba(110,226,186,.45);color:#8ee8d4;vertical-align:middle}',
  '#skp .c86pasLine{color:#e6f5ef!important;font-weight:500}',
- '#skp .c86l15Line{color:#ffd97a!important}'
+ '#skp .c86l15Line{color:#ffd97a!important}',
+ '#skp .card{width:min(760px,96vw)!important}',
+ '#skp .row{align-items:stretch!important}',
+ '#skp.c86-stack .row{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:6px!important;padding:10px 12px!important}',
+ '#skp.c86-stack .row>div:first-child{width:100%!important;min-width:0!important;flex:1 1 auto!important}',
+ '#skp .c86sk{grid-column:1/-1!important;width:100%!important;box-sizing:border-box!important;margin-top:6px!important;padding-top:7px!important}',
+ '#skp .row h3{white-space:normal!important;word-break:normal!important;line-height:1.35!important}',
+ '#skp .row p,#skp .sk72n,#skp .sk72fx{white-space:normal!important;word-break:normal!important;overflow-wrap:break-word!important}',
+ '#skp .sk72t{white-space:nowrap!important}',
+ '#skp .sets button{padding:7px 6px!important}'
  ].join('\n');
  if (document.head) document.head.appendChild(s);
  }
@@ -25914,7 +25989,7 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
 
  btns.innerHTML = '';
  btns.style.display = 'block';
- var verTag = el('div', 'm86-ver', 'แพตช์ระบบ v8.6.8 · ปรับความเร็วเดิน/อาวุธ/บาลานซ์สกิล + ปราณ 24 สาย + แก้ 35 บั๊ก');
+ var verTag = el('div', 'm86-ver', 'แพตช์ระบบ v8.6.9 · แก้หน้าเคล็ดวิชาเละ + บาลานซ์เดิน/อาวุธ/สกิล + แก้ 41 บั๊ก');
  verTag.style.cssText = 'text-align:center;font-size:11px;color:#8ee8d4;opacity:.85;margin-top:8px';
  frag.appendChild(verTag);
  btns.appendChild(frag);
@@ -25990,7 +26065,7 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  try {
  var elD = byId('devBody');
  if (!elD || typeof dvSec !== 'function' || typeof dvBt !== 'function') return r;
- var g = dvSec(elD, 'แก้บั๊ก 35 จุด + บาลานซ์ความเร็วเดิน/อาวุธ/สกิล + ปราณ 24 สาย (v8.6.8)', 'กดปัดป้องค้างแล้วกดโจมตี/สกิลได้ (ปล่อยกาดมาตีแล้วกาดต่ออัตโนมัติ) + อาจารย์ปราณ/วิชาครบ 8 สำนัก + แก้ UI ซ้อน + แตะมินิแมพขยาย');
+ var g = dvSec(elD, 'แก้บั๊ก 41 จุด + แก้หน้าเคล็ดวิชา + บาลานซ์เดิน/อาวุธ/สกิล + ปราณ 24 สาย (v8.6.9)', 'กดปัดป้องค้างแล้วกดโจมตี/สกิลได้ (ปล่อยกาดมาตีแล้วกาดต่ออัตโนมัติ) + อาจารย์ปราณ/วิชาครบ 8 สำนัก + แก้ UI ซ้อน + แตะมินิแมพขยาย');
  dvBt(g, 'เปิดใช้ UI86: ' + (ON86 ? 'เปิด' : 'ปิด'), ON86, function () { ON86 = !ON86; });
  [['inn', 'โรงเตี๊ยม'], ['smith', 'ช่างตีเหล็ก'], ['bm', 'ตลาดมืด'], ['registrar', 'เจ้ากรมอาลักษณ์'], ['warden', 'เจ้ากรมปราบปราม'], ['censor', 'ขุนนางตรวจการ'], ['teller', 'ผู้เฒ่าเล่านิทาน'], ['sectNg', 'อาจารย์ถ่ายทอดปราณ'], ['sectSk', 'อาจารย์ถ่ายทอดวิชา'], ['wayInn', 'โรงเตี๊ยมกลางทาง']].forEach(function (pair) {
  dvBt(g, 'คุย: ' + pair[1], false, function () {
@@ -26006,8 +26081,8 @@ if(typeof ivDetail==='function'){var _id71=ivDetail;ivDetail=function(){var d=_i
  try { if (isOn()) organizePauseMenu(); } catch (e) {}
 
  var api = {
- version: '8.6.8',
- auditFixes: 35,
+ version: '8.6.9',
+ auditFixes: 41,
  isOn: isOn,
  setOn: function (v) { ON86 = !!v; refreshAllFighterSpeeds86(); },
  openNpc: openNpcDialog,
