@@ -450,6 +450,27 @@ function stepObs(dt){/* [Claude 9.0] when night turns to dawn every broken tree,
  if(!busy){o.broken=false;o.hp=o.mhp;o.wobT=.4;if(nearC(o.x,o.y))fxs.push({k:'aura',x:o.x,y:o.y,life:.6,max:.6,c:'160,230,150'})}else o.regrowT=.5}}}
 const tcol=(t,tx,ty)=>{const a=COL[t];return a[(hash(tx*13+1,ty*7+3)*a.length)|0]};
 let chunkRes=1,chunkCap=leg90()?24:64;const chunks=new Map();
+// Repeat a seamless 7-tile road strip and a 4-tile courtyard palette.
+// Tile-edge shading and terrain transitions are still drawn per location.
+const paving91=new Map();
+let pavingZone91,pavingRes91;
+function pave91(g,t,tx,ty,X,Y,paint){
+ if(leg90())return paint(g,tx,ty,X,Y);
+ if(pavingZone91!==ZID||pavingRes91!==chunkRes){
+  paving91.clear();pavingZone91=ZID;pavingRes91=chunkRes;
+ }
+ const period=t===T.PATH?7:4;
+ const u=((tx%period)+period)%period,v=ty&3,key=t*32+v*7+u;
+ let c=paving91.get(key);
+ if(!c){
+  c=document.createElement('canvas');c.width=c.height=TILE*chunkRes;
+  const p=c.getContext('2d');p.scale(chunkRes,chunkRes);
+  p.translate(-u*TILE,-v*TILE);
+  paint(p,u,v,u*TILE,v*TILE);
+  paving91.set(key,c);
+ }
+ g.drawImage(c,X,Y,TILE,TILE);
+}
 function chunk(cx,cy){const k=gk(cx,cy);let c=chunks.get(k);if(c){chunks.delete(k);chunks.set(k,c);return c}
  c=buildChunk(cx,cy);
  // Some builds replace buildChunk with the later scenery renderer.

@@ -76,6 +76,17 @@ html=html.replaceAll('b.ai.wp = { x: bn.x, y: bn.y };','b.ai.wp = laneGoal91(b,b
 if(!html.includes('/* stagger initial scans */')){
  html=html.replace('b.ai.aggro = b.ai.aggro0 = 360;','b.ai.aggro = b.ai.aggro0 = 360;\n      if(!leg90())b.ai.think=(idx%15)/60; /* stagger initial scans */');
 }
+// The detailed paving painters live only in the embedded art module.
+for(const kind of ['PATH','FLOOR']){
+ const head='each((t,tx,ty,X,Y)=>{if(t!==T.'+kind+'||ptOf(t))return;';
+ const start=html.indexOf(head,html.indexOf('function buildChunk34('));
+ if(start<0)throw Error('Missing paving pass '+kind);
+ const body=start+head.length;
+ if(html.startsWith('pave91(',body))continue;
+ const end=html.indexOf('g.restore()});',body);
+ if(end<0)throw Error('Missing paving end '+kind);
+ html=html.slice(0,body)+'pave91(g,t,tx,ty,X,Y,(g,tx,ty,X,Y)=>{'+html.slice(body,end)+'g.restore()});});'+html.slice(end+'g.restore()});'.length);
+}
 new Function(html.split('<script>')[1].split('</script>')[0]);
 const latest=JSON.parse(read('LATEST.json'));
 Object.assign(latest,{version:'v9.1',playVersion:'v9.1-compact',updatedAt:html===read('index.html')&&latest.version==='v9.1'?latest.updatedAt:new Date().toISOString(),

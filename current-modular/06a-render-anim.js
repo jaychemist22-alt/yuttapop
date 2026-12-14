@@ -107,10 +107,24 @@ function drawFog(x0,y0,vw,vh){
  if(todNow.k==='dusk'||todNow.k==='dawn'){const t=Math.sin(todNow.n*PI)*.15;if(t>.005){const gr=ctx.createLinearGradient(0,y0,0,y0+vh),du=todNow.k==='dusk';gr.addColorStop(0,du?`rgba(255,150,110,${(t*1.15).toFixed(3)})`:`rgba(190,160,255,${(t*1.1).toFixed(3)})`);gr.addColorStop(1,du?`rgba(150,90,170,${(t*.75).toFixed(3)})`:`rgba(255,190,200,${(t*.6).toFixed(3)})`);ctx.fillStyle=gr;ctx.fillRect(x0,y0,vw,vh)}}
  drawAmb34(x0,y0,vw,vh);
  ctx.restore()}
+// Reuse one feathered disc per radius instead of rasterizing a gradient
+// for every teammate on every minimap redraw.
 let mmFogC=null;
+const discs91=new Map();
+function mmHole91(g,x,y,r){
+ const radius=Math.round(r*2)/2,pad=Math.ceil(radius)+1;
+ let c=discs91.get(radius);
+ if(!c){
+  if(discs91.size>=32)discs91.clear();
+  c=document.createElement('canvas');c.width=c.height=pad*2;
+  fogHole(c.getContext('2d'),pad,pad,radius,1);
+  discs91.set(radius,c);
+ }
+ g.drawImage(c,Math.round(x)-pad,Math.round(y)-pad);
+}
 function drawMMFog(W,H,k){if(!P||P.dead)return;if(!mmFogC){mmFogC=document.createElement('canvas')}if(mmFogC.width!==W)mmFogC.width=W;if(mmFogC.height!==H)mmFogC.height=H;
  const g=mmFogC.getContext('2d');g.globalCompositeOperation='source-over';g.clearRect(0,0,W,H);g.fillStyle=`rgba(${Math.round(170-110*todNow.n)},${Math.round(210-130*todNow.n)},${Math.round(210-100*todNow.n)},.6)`;g.fillRect(0,0,W,H);
- g.globalCompositeOperation='destination-out';for(const a of fighters){if(a.dead||!isAlly(P,a))continue;fogHole(g,a.x*k,a.y*k,Math.max(6,visR(a)*k),1)}
+ g.globalCompositeOperation='destination-out';for(const a of fighters){if(a.dead||!isAlly(P,a))continue;(leg90()?fogHole:mmHole91)(g,a.x*k,a.y*k,Math.max(6,visR(a)*k),1)}
  mmc.drawImage(mmFogC,0,0)}
 let lastTod='';function updTod(){const k=todNow.k,s=k==='day'?'\u2600\uFE0F กลางวัน':k==='night'?'\uD83C\uDF19 กลางคืน':'\uD83C\uDF05 สนธยา';if(s!==lastTod){lastTod=s;const el=$('tod');if(el)el.textContent=s}}
 
@@ -569,35 +583,59 @@ function inView91(o){
  return leg90()||o.x<=view91.r&&o.x+(o.w||0)>=view91.l&&o.y<=view91.b&&o.y+(o.h||0)>=view91.t;
 }
 function order91(a,b){return (a.sy!==undefined&&a.k?a.sy:a.y)-(b.sy!==undefined&&b.k?b.sy:b.y)}
-// Rasterize the static chunk mosaic at display scale. Reuse the overscan
-// for camera movement instead of resampling every chunk every frame.
-let ground91=null;
-function terrain91(x,y,s,W,H){
- // Reuse the base scale during a zoom impulse. Only the source window
- // changes, not the chunk raster or map geometry.
- const base=scale*dpr;
- const ratio=base/s;
- s=base;
- const pad=192;
- const left=Math.round(x*s),top=Math.round(y*s);
- let a=ground91;
- if(!a||a.zone!==ZID||a.s!==s||a.w!==W||a.h!==H||
-    left<a.x||top<a.y||left+W*ratio>a.x+W+pad*2||top+H*ratio>a.y+H+pad*2){
-  const canvas=a?a.canvas:document.createElement('canvas');
-  if(canvas.width!==W+2*pad)canvas.width=W+2*pad;
-  if(canvas.height!==H+2*pad)canvas.height=H+2*pad;
-  const g=canvas.getContext('2d',{alpha:false});
-  ground91=a={canvas,zone:ZID,s,w:W,h:H,x:left-pad,y:top-pad};
-  g.setTransform(1,0,0,1,0,0);g.fillStyle='#a9a2bd';g.fillRect(0,0,canvas.width,canvas.height);
-  const step=CPX*s;
-  for(let j=Math.max(0,Math.floor(a.y/step));j*step<a.y+canvas.height&&j*CPX<WH;j++)
-   for(let i=Math.max(0,Math.floor(a.x/step));i*step<a.x+canvas.width&&i*CPX<WW;i++){
-    const l=Math.round(i*step),t=Math.round(j*step);
-    g.drawImage(chunk(i,j),l-a.x,t-a.y,Math.round((i+1)*step)-l,Math.round((j+1)*step)-t);
-   }
+// Keep individual chunks at display scale. Scrolling never rebuilds an
+// entire screen-sized mosaic, and adjacent chunks warm up one at a time.
+let ground91=null,warming91=false;
+
+function raster91(i,j,s){
+ const src=chunk(i,j),step=CPX*s;
+ let c=src;
+ const w=Math.round((i+1)*step)-Math.round(i*step);
+ const h=Math.round((j+1)*step)-Math.round(j*step);
+ if(c.width!==w||c.height!==h){
+  c=document.createElement('canvas');c.width=w;c.height=h;
+  c.getContext('2d',{alpha:false}).drawImage(src,0,0,w,h);
+  // Retain only the display raster, never two full sets of chunks.
+  chunks.set(gk(i,j),c);
  }
- ctx.setTransform(1,0,0,1,0,0);
- ctx.drawImage(a.canvas,left-a.x,top-a.y,W*ratio,H*ratio,0,0,W,H);
+ return c;
+}
+function warm91(deadline){
+ warming91=false;
+ const a=ground91;
+ if(!a||leg90()||a.zone!==ZID||state!=='play'||deadline.timeRemaining()<3)return;
+ for(let j=Math.max(0,a.y0);j<=a.y1&&j*CPX<WH;j++)
+  for(let i=Math.max(0,a.x0);i<=a.x1&&i*CPX<WW;i++){
+   if(chunks.has(gk(i,j)))continue;
+   raster91(i,j,a.s);
+   return;
+  }
+ a.ready=true;
+}
+function terrain91(x,y,s,W,H){
+ const base=scale*dpr,step=base*CPX;
+ const dx=Math.round(x*base),dy=Math.round(y*base);
+ const a=ground91||(ground91={});
+ const pad=base*160;
+ const x0=Math.floor((dx-pad)/step),y0=Math.floor((dy-pad)/step);
+ const x1=Math.floor((dx+W*base/s+pad)/step),y1=Math.floor((dy+H*base/s+pad)/step);
+ if(a.x0!==x0||a.y0!==y0||a.x1!==x1||a.y1!==y1||a.s!==base||a.zone!==ZID){
+  a.ready=false;a.x0=x0;a.x1=x1;a.y0=y0;a.y1=y1;
+ }
+ a.zone=ZID;a.s=base;
+ a.left=Math.floor(dx/step);a.top=Math.floor(dy/step);
+ a.right=Math.floor((dx+W*base/s)/step);a.bottom=Math.floor((dy+H*base/s)/step);
+ ctx.setTransform(s/base,0,0,s/base,-dx*s/base,-dy*s/base);
+ if(dx<0||dy<0||dx+W*base/s>=WW*base||dy+H*base/s>=WH*base){
+  ctx.fillStyle='#a9a2bd';ctx.fillRect(dx,dy,W*base/s,H*base/s);
+ }
+ for(let j=Math.max(0,a.top);j<=a.bottom&&j*CPX<WH;j++)
+  for(let i=Math.max(0,a.left);i<=a.right&&i*CPX<WW;i++)
+   ctx.drawImage(raster91(i,j,base),Math.round(i*step),Math.round(j*step));
+ ctx.resetTransform();
+ if(!a.ready&&!warming91&&typeof requestIdleCallback==='function'&&(a.right-a.left+3)*(a.bottom-a.top+3)<=64){
+  warming91=true;requestIdleCallback(warm91);
+ }
 }
 // Each actor retains its own appearance. Reuse poses only between animation
 // samples, never across a facing, attack, death or visibility change.
@@ -638,30 +676,26 @@ function actor91(f){
  }else ctx.drawImage(a.canvas,f.x-anchor,f.y-top+bob,w/res,h/res);
 }
 
-// Composite fog, sky tint, night lighting and motes in a small, detached
-// layer. The visibility test itself still runs at simulation frequency.
-let atmosphere91,skyX91,skyY91,skyZone91,skyFrame91=-10;
+// Visibility is computed by the simulation. Avoid accumulating opaque
+// occluder wedges or replaying an old screen-space mask over a moving camera.
 function fogLayer91(x,y,w,h){
  if(leg90())return drawFog(x,y,w,h);
  if(!P||state==='title')return;
- const width=Math.ceil(cv.width/4),height=Math.ceil(cv.height/4);
- if(!atmosphere91||atmosphere91.width!==width||atmosphere91.height!==height){
-  atmosphere91=document.createElement('canvas');
-  atmosphere91.width=width;atmosphere91.height=height;skyFrame91=-10;
- }
- if(frame-skyFrame91>=5||ZID!==skyZone91||Math.abs(x-skyX91)>6||Math.abs(y-skyY91)>6){
- skyFrame91=frame;skyZone91=ZID;skyX91=x;skyY91=y;
- const dest=ctx;
- ctx=atmosphere91.getContext('2d');
+ const n=todNow.n;
+ if(n<=.02)return;
  ctx.save();
- try{
-  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,width,height);
-  ctx.setTransform(width/w,0,0,height/h,-x*width/w,-y*height/h);
-  drawFog(x,y,w,h);
- }finally{ctx.restore();ctx=dest}
+ ctx.fillStyle='rgba(20,30,62,'+(.33*n)+')';
+ ctx.fillRect(x,y,w,h);
+ // A steady local glow, anchored to world coordinates even during camera shake.
+ for(const l of LAMPS){
+  if(!inView91(l)||!l.r)continue;
+  const r=l.r*.65,cy=l.y-20;
+  const g=ctx.createRadialGradient(l.x,cy,0,l.x,cy,r);
+  g.addColorStop(0,'rgba(255,200,123,'+(.24*n)+')');
+  g.addColorStop(1,'rgba(255,200,123,0)');
+  ctx.fillStyle=g;ctx.fillRect(l.x-r,cy-r,2*r,2*r);
  }
- ctx.save();ctx.resetTransform();ctx.imageSmoothingEnabled=false;
- ctx.drawImage(atmosphere91,0,0,cv.width,cv.height);ctx.restore();
+ ctx.restore();
 }
 function warLabels91(){
  ctx.save();ctx.textAlign='center';ctx.font='bold 12px sans-serif';
@@ -761,17 +795,17 @@ function render(){
  for(const p of parts){if(!inView91(p))continue;if(p.add)continue;ctx.globalAlpha=Math.min(1,p.life/p.max*2);ctx.fillStyle=p.c;if(p.leaf){ctx.beginPath();ctx.ellipse(p.x+Math.sin(gt*2+p.x)*8,p.y,p.s*1.4,p.s*.7,gt+p.x,0,TAU);ctx.fill()}else ctx.fillRect(p.x-p.s/2,p.y-p.s/2,p.s,p.s)}
  ctx.globalAlpha=1;
  drawFx();
- fogLayer91(x0,y0,vw,vh);
+ fogLayer91(leg90()?x0:x0-sx,leg90()?y0:y0-sy,vw,vh);
  if(!leg90()&&P&&P.warTeam)warLabels91();else drawLabels(x0,y0,vw,vh);
  if(P&&!P.dead&&(P.parry||P.parryBreakT>0||P.parryE<P.mParryE-.5)){const hy=P.y-76-P.jz;ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(P.x-22,hy,44,4);ctx.fillStyle=P.parryBreakT>0?'#ff9a3a':'#9fdcff';ctx.fillRect(P.x-22,hy,44*Math.max(0,P.parryE/P.mParryE),4)}
  for(const t of texts){if(!inView91(t))continue;const age=1-t.life/t.max,pop=age<.08?.55+age/.08*.7:age<.2?1.25-(age-.08)/.12*.25:1;ctx.globalAlpha=Math.min(1,t.life/t.max*2);ctx.font=`600 ${Math.round(t.sz*pop)}px Kanit,sans-serif`;ctx.lineWidth=3.5;ctx.strokeStyle='rgba(60,40,60,.75)';ctx.strokeText(t.s,t.x,t.y);ctx.fillStyle=t.c;ctx.fillText(t.s,t.x,t.y)}
  ctx.globalAlpha=1;
- ctx.fillStyle='rgba(90,80,140,.07)';for(const c of clouds){if(!inView91(c)||c.x+c.rx<x0||c.x-c.rx>x0+vw||c.y+c.ry<y0||c.y-c.ry>y0+vh)continue;ctx.beginPath();ctx.ellipse(c.x,c.y,c.rx,c.ry,0,0,TAU);ctx.ellipse(c.x+c.rx*.5,c.y+c.ry*.3,c.rx*.6,c.ry*.6,0,0,TAU);ctx.fill()}
+ if(leg90()){ctx.fillStyle='rgba(90,80,140,.07)';for(const c of clouds){if(!inView91(c)||c.x+c.rx<x0||c.x-c.rx>x0+vw||c.y+c.ry<y0||c.y-c.ry>y0+vh)continue;ctx.beginPath();ctx.ellipse(c.x,c.y,c.rx,c.ry,0,0,TAU);ctx.ellipse(c.x+c.rx*.5,c.y+c.ry*.3,c.rx*.6,c.ry*.6,0,0,TAU);ctx.fill()}}
  ctx.setTransform(1,0,0,1,0,0);
  if(vign&&leg90()){ctx.fillStyle=vign;ctx.fillRect(0,0,W,H)}
  if(P&&!P.dead&&state==='play'&&hurtV){const h=Math.max(hurtA,P.hp<P.mhp*.3?.2+Math.sin(gt*6)*.1:0);if(h>.01){ctx.globalAlpha=Math.min(1,h);ctx.fillStyle=hurtV;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}}
  if(flashA>0){ctx.fillStyle=`rgba(${flashC},${flashA})`;ctx.fillRect(0,0,W,H)}
- if(frame%3===0)drawMM();
+ if(frame%(leg90()?3:5)===0)drawMM();
 }
 /* fog overlay per zone theme */
 {const _df=drawFog;drawFog=function(x0,y0,vw,vh){_df(x0,y0,vw,vh);if(ZAMB){ctx.save();ctx.fillStyle=ZAMB;ctx.fillRect(x0,y0,vw,vh);ctx.restore()}}}

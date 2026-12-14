@@ -166,8 +166,12 @@ function update(dt){
  const vw=innerWidth/scale,vh=innerHeight/scale;camX=vw<WW?clamp(camX,vw/2,WW-vw/2):WW/2;camY=vh<WH?clamp(camY,vh/2,WH-vh/2):WH/2;
  if(P&&state==='play'){uiT-=dt;if(uiT<=0){uiT=.5;updBoard();updTod()}saveT+=dt;if(saveT>10){saveT=0;save()}}
 }
-function resize(){dpr=Math.min(2,devicePixelRatio||1);const w=innerWidth,h=innerHeight;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
- scale=clamp(Math.min(w,h)/400,.8,1.6)*(typeof camZoom==='number'?camZoom:1);NCX=Math.max(760,w/2/scale+180);NCY=Math.max(560,h/2/scale+180);const res=clamp(Math.ceil(scale*dpr*2)/2,1,2);if(res!==chunkRes){chunkRes=res;chunks.clear()}
+function resize(){const w=innerWidth,h=innerHeight;
+ // Bound high-DPI backing stores while preserving CSS coordinates and FOV.
+ dpr=Math.min(2,devicePixelRatio||1);
+ if(!leg90())dpr=Math.min(dpr,Math.max(1,Math.sqrt(1440000/Math.max(1,w*h))));
+ cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
+ scale=clamp(Math.min(w,h)/400,.8,1.6)*(typeof camZoom==='number'?camZoom:1);NCX=Math.max(760,w/2/scale+180);NCY=Math.max(560,h/2/scale+180);const res=clamp(Math.ceil(scale*dpr*2)/2,1,2);if(res!==chunkRes||!leg90()){chunkRes=res;chunks.clear();if(!leg90())ground91=null}
  const sr=clamp(Math.ceil(scale*dpr),1,3);if(sr!==sprRes){sprRes=sr;SPR.clear();HEADS.clear()}
  vign=ctx.createRadialGradient(cv.width/2,cv.height/2,Math.min(cv.width,cv.height)*.35,cv.width/2,cv.height/2,Math.max(cv.width,cv.height)*.75);vign.addColorStop(0,'rgba(255,240,250,0)');vign.addColorStop(1,'rgba(90,70,120,.2)');
  hurtV=ctx.createRadialGradient(cv.width/2,cv.height/2,Math.min(cv.width,cv.height)*.3,cv.width/2,cv.height/2,Math.max(cv.width,cv.height)*.72);hurtV.addColorStop(0,'rgba(200,20,10,0)');hurtV.addColorStop(1,'rgba(200,20,10,.85)');

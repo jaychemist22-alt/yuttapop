@@ -29,19 +29,32 @@ async function run(){
  // Measure actual presentation cadence separately from synchronous readbacks.
  const live=await browser.newPage({viewport:{width:1280,height:720}});
  live.on('pageerror',e=>errors.push(e.stack));
- await live.setContent(html0.replace("\n}\n</script>","\nwindow.cadence91=()=>frame;\n}\n</script>"));
+ await live.setContent(html0.replace("\n}\n</script>",`\nconst rawTerrain91=terrain91;
+ let peak91=0;
+ terrain91=function(x,y,s,w,h){
+  const t=performance.now();
+  rawTerrain91(x,y,s,w,h);
+  peak91=Math.max(peak91,performance.now()-t);
+ };
+ window.cadence91=reset=>{if(reset)peak91=0;return {frame,peak91,y:camY}};\n}\n</script>`));
  await live.locator('#go').click();
  await live.locator('#scl .go').first().click();
- for(const war of [false,true]){
+ for(const scene of ['world','walk','30v30']){
+  const war=scene==='30v30';
   if(war)assert(await live.evaluate(()=>WAR84.startMatch(30)));
   await live.waitForTimeout(1300);
+  if(scene==="walk")await live.keyboard.down("w");
   const sample=await live.evaluate(async()=>{
-   const t=performance.now(),start=cadence91();
+   const t=performance.now(),start=cadence91(true);
    await new Promise(resolve=>setTimeout(resolve,4000));
-   const elapsed=performance.now()-t,frames=cadence91()-start;
-   return {frames,elapsed,fps:frames*1000/elapsed,bots:WAR84.match.bots.length};
+   const elapsed=performance.now()-t,end=cadence91(),frames=end.frame-start.frame;
+   return {frames,elapsed,pan:Math.abs(end.y-start.y),terrainSubmitMax:end.peak91,fps:frames*1000/elapsed,bots:WAR84.match.bots.length};
   });
-  console.log(war?'30v30':'world',sample);
+  console.log(scene,sample);
+  if(scene==='walk'){
+   await live.keyboard.up('w');
+   assert(sample.pan>48,'camera did not travel one tile');
+  }
   if(war)assert.equal(sample.bots,59);
  }
  assert.deepEqual(errors,[]);
