@@ -1,0 +1,701 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "stats": {
+      "type": "object",
+      "properties": {
+        "attack": {
+          "type": "number",
+          "minimum": -10000,
+          "maximum": 10000
+        },
+        "guard": {
+          "type": "number",
+          "minimum": -10000,
+          "maximum": 10000
+        },
+        "maxQi": {
+          "type": "number",
+          "minimum": -10000,
+          "maximum": 10000
+        },
+        "yang": {
+          "type": "number",
+          "minimum": -10000,
+          "maximum": 10000
+        },
+        "yin": {
+          "type": "number",
+          "minimum": -10000,
+          "maximum": 10000
+        },
+        "taiChi": {
+          "type": "number",
+          "minimum": -10000,
+          "maximum": 10000
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "attack",
+        "guard",
+        "maxQi",
+        "yang",
+        "yin",
+        "taiChi"
+      ]
+    },
+    "anchor": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "integer",
+          "minimum": -4,
+          "maximum": 4
+        },
+        "y": {
+          "type": "integer",
+          "minimum": -4,
+          "maximum": 4
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "x",
+        "y"
+      ]
+    }
+  },
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,47}$"
+          },
+          "name": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 64
+          },
+          "slot": {},
+          "style": {},
+          "order": {},
+          "weaponClass": {},
+          "colors": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            }
+          },
+          "anchor": {
+            "$ref": "#/$defs/anchor"
+          },
+          "stats": {
+            "$ref": "#/$defs/stats"
+          },
+          "sheets": {}
+        },
+        "required": [
+          "id",
+          "name",
+          "slot",
+          "style",
+          "order",
+          "weaponClass",
+          "colors",
+          "anchor",
+          "stats",
+          "sheets"
+        ],
+        "additionalProperties": false,
+        "oneOf": [
+          {
+            "properties": {
+              "slot": {
+                "const": "weapon"
+              },
+              "style": {
+                "const": "jian"
+              },
+              "order": {
+                "const": "phase"
+              },
+              "weaponClass": {
+                "const": "jian"
+              },
+              "sheets": {
+                "type": "object",
+                "properties": {
+                  "main": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9_-]+\\.png$"
+                  }
+                },
+                "additionalProperties": false,
+                "required": []
+              }
+            }
+          },
+          {
+            "properties": {
+              "slot": {
+                "const": "weapon"
+              },
+              "style": {
+                "const": "dao"
+              },
+              "order": {
+                "const": "phase"
+              },
+              "weaponClass": {
+                "const": "dao"
+              },
+              "sheets": {
+                "type": "object",
+                "properties": {
+                  "main": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9_-]+\\.png$"
+                  }
+                },
+                "additionalProperties": false,
+                "required": []
+              }
+            }
+          },
+          {
+            "properties": {
+              "slot": {
+                "const": "weapon"
+              },
+              "style": {
+                "const": "staff"
+              },
+              "order": {
+                "const": "phase"
+              },
+              "weaponClass": {
+                "const": "staff"
+              },
+              "sheets": {
+                "type": "object",
+                "properties": {
+                  "main": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9_-]+\\.png$"
+                  }
+                },
+                "additionalProperties": false,
+                "required": []
+              }
+            }
+          },
+          {
+            "properties": {
+              "slot": {
+                "const": "weapon"
+              },
+              "style": {
+                "const": "twin_blades"
+              },
+              "order": {
+                "const": "phase"
+              },
+              "weaponClass": {
+                "const": "twin_blades"
+              },
+              "sheets": {
+                "type": "object",
+                "properties": {
+                  "main": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9_-]+\\.png$"
+                  },
+                  "off": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9_-]+\\.png$"
+                  }
+                },
+                "additionalProperties": false,
+                "required": []
+              }
+            }
+          },
+          {
+            "properties": {
+              "slot": {
+                "const": "weapon"
+              },
+              "style": {
+                "const": "war_fan"
+              },
+              "order": {
+                "const": "phase"
+              },
+              "weaponClass": {
+                "const": "war_fan"
+              },
+              "sheets": {
+                "type": "object",
+                "properties": {
+                  "main": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9_-]+\\.png$"
+                  }
+                },
+                "additionalProperties": false,
+                "required": []
+              }
+            }
+          },
+          {
+            "properties": {
+              "slot": {
+                "const": "outfit"
+              },
+              "style": {
+                "const": "robe"
+              },
+              "order": {
+                "const": "body"
+              },
+              "weaponClass": {
+                "const": null
+              },
+              "sheets": {
+                "type": "object",
+                "properties": {
+                  "robe": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9_-]+\\.png$"
+                  },
+                  "leftSleeve": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9_-]+\\.png$"
+                  },
+                  "rightSleeve": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9_-]+\\.png$"
+                  }
+                },
+                "additionalProperties": false,
+                "required": []
+              }
+            }
+          },
+          {
+            "properties": {
+              "slot": {
+                "const": "outfit"
+              },
+              "style": {
+                "const": "hanfu"
+              },
+              "order": {
+                "const": "body"
+              },
+              "weaponClass": {
+                "const": null
+              },
+              "sheets": {
+                "type": "object",
+                "properties": {
+                  "robe": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9_-]+\\.png$"
+                  },
+                  "leftSleeve": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9_-]+\\.png$"
+                  },
+                  "rightSleeve": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9_-]+\\.png$"
+                  }
+                },
+                "additionalProperties": false,
+                "required": []
+              }
+            }
+          },
+          {
+            "properties": {
+              "slot": {
+                "const": "outfit"
+              },
+              "style": {
+                "const": "armor"
+              },
+              "order": {
+                "const": "body"
+              },
+              "weaponClass": {
+                "const": null
+              },
+              "sheets": {
+                "type": "object",
+                "properties": {
+                  "robe": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9_-]+\\.png$"
+                  },
+                  "leftSleeve": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9_-]+\\.png$"
+                  },
+                  "rightSleeve": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9_-]+\\.png$"
+                  }
+                },
+                "additionalProperties": false,
+                "required": []
+              }
+            }
+          },
+          {
+            "properties": {
+              "slot": {
+                "const": "headgear"
+              },
+              "style": {
+                "const": "hairpin"
+              },
+              "order": {
+                "const": "aboveHair"
+              },
+              "weaponClass": {
+                "const": null
+              },
+              "sheets": {
+                "type": "object",
+                "properties": {
+                  "headgear": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9_-]+\\.png$"
+                  }
+                },
+                "additionalProperties": false,
+                "required": []
+              }
+            }
+          },
+          {
+            "properties": {
+              "slot": {
+                "const": "headgear"
+              },
+              "style": {
+                "const": "ribbon"
+              },
+              "order": {
+                "const": "aboveHair"
+              },
+              "weaponClass": {
+                "const": null
+              },
+              "sheets": {
+                "type": "object",
+                "properties": {
+                  "headgear": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9_-]+\\.png$"
+                  }
+                },
+                "additionalProperties": false,
+                "required": []
+              }
+            }
+          },
+          {
+            "properties": {
+              "slot": {
+                "const": "headgear"
+              },
+              "style": {
+                "const": "headband"
+              },
+              "order": {
+                "const": "aboveHair"
+              },
+              "weaponClass": {
+                "const": null
+              },
+              "sheets": {
+                "type": "object",
+                "properties": {
+                  "headgear": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9_-]+\\.png$"
+                  }
+                },
+                "additionalProperties": false,
+                "required": []
+              }
+            }
+          },
+          {
+            "properties": {
+              "slot": {
+                "const": "headgear"
+              },
+              "style": {
+                "const": "crown"
+              },
+              "order": {
+                "const": "aboveHair"
+              },
+              "weaponClass": {
+                "const": null
+              },
+              "sheets": {
+                "type": "object",
+                "properties": {
+                  "headgear": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9_-]+\\.png$"
+                  }
+                },
+                "additionalProperties": false,
+                "required": []
+              }
+            }
+          },
+          {
+            "properties": {
+              "slot": {
+                "const": "headgear"
+              },
+              "style": {
+                "const": "hat"
+              },
+              "order": {
+                "const": "aboveHair"
+              },
+              "weaponClass": {
+                "const": null
+              },
+              "sheets": {
+                "type": "object",
+                "properties": {
+                  "headgear": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9_-]+\\.png$"
+                  }
+                },
+                "additionalProperties": false,
+                "required": []
+              }
+            }
+          },
+          {
+            "properties": {
+              "slot": {
+                "const": "back"
+              },
+              "style": {
+                "const": "cloak"
+              },
+              "order": {
+                "const": "direction"
+              },
+              "weaponClass": {
+                "const": null
+              },
+              "sheets": {
+                "type": "object",
+                "properties": {
+                  "back": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9_-]+\\.png$"
+                  }
+                },
+                "additionalProperties": false,
+                "required": []
+              }
+            }
+          },
+          {
+            "properties": {
+              "slot": {
+                "const": "back"
+              },
+              "style": {
+                "const": "scabbard"
+              },
+              "order": {
+                "const": "direction"
+              },
+              "weaponClass": {
+                "const": null
+              },
+              "sheets": {
+                "type": "object",
+                "properties": {
+                  "back": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9_-]+\\.png$"
+                  }
+                },
+                "additionalProperties": false,
+                "required": []
+              }
+            }
+          },
+          {
+            "properties": {
+              "slot": {
+                "const": "back"
+              },
+              "style": {
+                "const": "gourd"
+              },
+              "order": {
+                "const": "direction"
+              },
+              "weaponClass": {
+                "const": null
+              },
+              "sheets": {
+                "type": "object",
+                "properties": {
+                  "back": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9_-]+\\.png$"
+                  }
+                },
+                "additionalProperties": false,
+                "required": []
+              }
+            }
+          },
+          {
+            "properties": {
+              "slot": {
+                "const": "back"
+              },
+              "style": {
+                "const": "sash"
+              },
+              "order": {
+                "const": "direction"
+              },
+              "weaponClass": {
+                "const": null
+              },
+              "sheets": {
+                "type": "object",
+                "properties": {
+                  "back": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9_-]+\\.png$"
+                  }
+                },
+                "additionalProperties": false,
+                "required": []
+              }
+            }
+          },
+          {
+            "properties": {
+              "slot": {
+                "const": "accessory"
+              },
+              "style": {
+                "const": "jade"
+              },
+              "order": {
+                "const": "aboveRobe"
+              },
+              "weaponClass": {
+                "const": null
+              },
+              "sheets": {
+                "type": "object",
+                "properties": {
+                  "accessory": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9_-]+\\.png$"
+                  }
+                },
+                "additionalProperties": false,
+                "required": []
+              }
+            }
+          },
+          {
+            "properties": {
+              "slot": {
+                "const": "accessory"
+              },
+              "style": {
+                "const": "tassel"
+              },
+              "order": {
+                "const": "aboveRobe"
+              },
+              "weaponClass": {
+                "const": null
+              },
+              "sheets": {
+                "type": "object",
+                "properties": {
+                  "accessory": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9_-]+\\.png$"
+                  }
+                },
+                "additionalProperties": false,
+                "required": []
+              }
+            }
+          },
+          {
+            "properties": {
+              "slot": {
+                "const": "accessory"
+              },
+              "style": {
+                "const": "bracers"
+              },
+              "order": {
+                "const": "aboveRobe"
+              },
+              "weaponClass": {
+                "const": null
+              },
+              "sheets": {
+                "type": "object",
+                "properties": {
+                  "accessory": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9_-]+\\.png$"
+                  }
+                },
+                "additionalProperties": false,
+                "required": []
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "items"
+  ]
+}

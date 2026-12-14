@@ -1,0 +1,525 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "jian",
+      "name": "Frost Jian",
+      "style": "jian",
+      "weaponClass": "jian",
+      "slot": "weapon",
+      "colors": [
+        "#c3e6e6",
+        "#567184",
+        "#f4c679"
+      ],
+      "stats": {
+        "attack": 0,
+        "guard": 0,
+        "maxQi": 0,
+        "yang": 0,
+        "yin": 0,
+        "taiChi": 0
+      },
+      "anchor": {
+        "x": 0,
+        "y": 0
+      },
+      "order": "phase",
+      "sheets": {}
+    },
+    {
+      "id": "dao",
+      "name": "Ember Dao",
+      "style": "dao",
+      "weaponClass": "dao",
+      "slot": "weapon",
+      "colors": [
+        "#f8dfb3",
+        "#995648",
+        "#efab5c"
+      ],
+      "stats": {
+        "attack": 0,
+        "guard": 0,
+        "maxQi": 0,
+        "yang": 0,
+        "yin": 0,
+        "taiChi": 0
+      },
+      "anchor": {
+        "x": 0,
+        "y": 1
+      },
+      "order": "phase",
+      "sheets": {}
+    },
+    {
+      "id": "staff",
+      "name": "Jade Bamboo",
+      "style": "staff",
+      "weaponClass": "staff",
+      "slot": "weapon",
+      "colors": [
+        "#a4c497",
+        "#53705e",
+        "#f5d883"
+      ],
+      "stats": {
+        "attack": 0,
+        "guard": 0,
+        "maxQi": 0,
+        "yang": 0,
+        "yin": 0,
+        "taiChi": 0
+      },
+      "anchor": {
+        "x": 0,
+        "y": -2
+      },
+      "order": "phase",
+      "sheets": {}
+    },
+    {
+      "id": "twin_blades",
+      "name": "Moon Twins",
+      "style": "twin_blades",
+      "weaponClass": "twin_blades",
+      "slot": "weapon",
+      "colors": [
+        "#dbdaed",
+        "#675781",
+        "#f5bc87"
+      ],
+      "stats": {
+        "attack": 0,
+        "guard": 0,
+        "maxQi": 0,
+        "yang": 0,
+        "yin": 0,
+        "taiChi": 0
+      },
+      "anchor": {
+        "x": 0,
+        "y": 0
+      },
+      "order": "phase",
+      "sheets": {}
+    },
+    {
+      "id": "war_fan",
+      "name": "Orchid Fan",
+      "style": "war_fan",
+      "weaponClass": "war_fan",
+      "slot": "weapon",
+      "colors": [
+        "#f5afba",
+        "#995578",
+        "#fce4be"
+      ],
+      "stats": {
+        "attack": 0,
+        "guard": 0,
+        "maxQi": 0,
+        "yang": 0,
+        "yin": 0,
+        "taiChi": 0
+      },
+      "anchor": {
+        "x": 0,
+        "y": -1
+      },
+      "order": "phase",
+      "sheets": {}
+    },
+    {
+      "id": "robe",
+      "name": "River Robe",
+      "style": "robe",
+      "weaponClass": null,
+      "slot": "outfit",
+      "colors": [
+        "#99d9cd",
+        "#387e83",
+        "#ffe2a1"
+      ],
+      "stats": {
+        "attack": 0,
+        "guard": 0,
+        "maxQi": 0,
+        "yang": 0,
+        "yin": 0,
+        "taiChi": 0
+      },
+      "anchor": {
+        "x": 0,
+        "y": 0
+      },
+      "order": "body",
+      "sheets": {}
+    },
+    {
+      "id": "hanfu",
+      "name": "Peony Hanfu",
+      "style": "hanfu",
+      "weaponClass": null,
+      "slot": "outfit",
+      "colors": [
+        "#f6b6b6",
+        "#ab5972",
+        "#ffe6bb"
+      ],
+      "stats": {
+        "attack": 0,
+        "guard": 0,
+        "maxQi": 0,
+        "yang": 0,
+        "yin": 0,
+        "taiChi": 0
+      },
+      "anchor": {
+        "x": 0,
+        "y": 0
+      },
+      "order": "body",
+      "sheets": {}
+    },
+    {
+      "id": "armor",
+      "name": "Dusk Armor",
+      "style": "armor",
+      "weaponClass": null,
+      "slot": "outfit",
+      "colors": [
+        "#acbadd",
+        "#485783",
+        "#e2bb7a"
+      ],
+      "stats": {
+        "attack": 0,
+        "guard": 0,
+        "maxQi": 0,
+        "yang": 0,
+        "yin": 0,
+        "taiChi": 0
+      },
+      "anchor": {
+        "x": 0,
+        "y": 0
+      },
+      "order": "body",
+      "sheets": {}
+    },
+    {
+      "id": "hairpin",
+      "name": "Plum Blossom",
+      "style": "hairpin",
+      "weaponClass": null,
+      "slot": "headgear",
+      "colors": [
+        "#f599ac",
+        "#8f4965",
+        "#ffe4a7"
+      ],
+      "stats": {
+        "attack": 0,
+        "guard": 0,
+        "maxQi": 0,
+        "yang": 0,
+        "yin": 0,
+        "taiChi": 0
+      },
+      "anchor": {
+        "x": 0,
+        "y": 0
+      },
+      "order": "aboveHair",
+      "sheets": {}
+    },
+    {
+      "id": "ribbon",
+      "name": "Silk Bows",
+      "style": "ribbon",
+      "weaponClass": null,
+      "slot": "headgear",
+      "colors": [
+        "#e98580",
+        "#a34963",
+        "#ffdda0"
+      ],
+      "stats": {
+        "attack": 0,
+        "guard": 0,
+        "maxQi": 0,
+        "yang": 0,
+        "yin": 0,
+        "taiChi": 0
+      },
+      "anchor": {
+        "x": 0,
+        "y": 0
+      },
+      "order": "aboveHair",
+      "sheets": {}
+    },
+    {
+      "id": "headband",
+      "name": "Azure Band",
+      "style": "headband",
+      "weaponClass": null,
+      "slot": "headgear",
+      "colors": [
+        "#89d1d8",
+        "#406879",
+        "#f5d18e"
+      ],
+      "stats": {
+        "attack": 0,
+        "guard": 0,
+        "maxQi": 0,
+        "yang": 0,
+        "yin": 0,
+        "taiChi": 0
+      },
+      "anchor": {
+        "x": 0,
+        "y": 0
+      },
+      "order": "aboveHair",
+      "sheets": {}
+    },
+    {
+      "id": "crown",
+      "name": "Scholar Crown",
+      "style": "crown",
+      "weaponClass": null,
+      "slot": "headgear",
+      "colors": [
+        "#b0b8d3",
+        "#414b72",
+        "#f2cc89"
+      ],
+      "stats": {
+        "attack": 0,
+        "guard": 0,
+        "maxQi": 0,
+        "yang": 0,
+        "yin": 0,
+        "taiChi": 0
+      },
+      "anchor": {
+        "x": 0,
+        "y": 0
+      },
+      "order": "aboveHair",
+      "sheets": {}
+    },
+    {
+      "id": "hat",
+      "name": "Reed Hat",
+      "style": "hat",
+      "weaponClass": null,
+      "slot": "headgear",
+      "colors": [
+        "#eac38e",
+        "#996547",
+        "#fff1c3"
+      ],
+      "stats": {
+        "attack": 0,
+        "guard": 0,
+        "maxQi": 0,
+        "yang": 0,
+        "yin": 0,
+        "taiChi": 0
+      },
+      "anchor": {
+        "x": 0,
+        "y": 0
+      },
+      "order": "aboveHair",
+      "sheets": {}
+    },
+    {
+      "id": "cloak",
+      "name": "Cloud Cape",
+      "style": "cloak",
+      "weaponClass": null,
+      "slot": "back",
+      "colors": [
+        "#9fa8de",
+        "#526095",
+        "#f3d4a4"
+      ],
+      "stats": {
+        "attack": 0,
+        "guard": 0,
+        "maxQi": 0,
+        "yang": 0,
+        "yin": 0,
+        "taiChi": 0
+      },
+      "anchor": {
+        "x": 0,
+        "y": 0
+      },
+      "order": "direction",
+      "sheets": {}
+    },
+    {
+      "id": "scabbard",
+      "name": "Night Sheath",
+      "style": "scabbard",
+      "weaponClass": null,
+      "slot": "back",
+      "colors": [
+        "#607496",
+        "#394361",
+        "#e9c67b"
+      ],
+      "stats": {
+        "attack": 0,
+        "guard": 0,
+        "maxQi": 0,
+        "yang": 0,
+        "yin": 0,
+        "taiChi": 0
+      },
+      "anchor": {
+        "x": 0,
+        "y": 0
+      },
+      "order": "direction",
+      "sheets": {}
+    },
+    {
+      "id": "gourd",
+      "name": "Amber Gourd",
+      "style": "gourd",
+      "weaponClass": null,
+      "slot": "back",
+      "colors": [
+        "#dd985f",
+        "#934842",
+        "#ffd98e"
+      ],
+      "stats": {
+        "attack": 0,
+        "guard": 0,
+        "maxQi": 0,
+        "yang": 0,
+        "yin": 0,
+        "taiChi": 0
+      },
+      "anchor": {
+        "x": 0,
+        "y": 0
+      },
+      "order": "direction",
+      "sheets": {}
+    },
+    {
+      "id": "sash",
+      "name": "Vermilion Silk",
+      "style": "sash",
+      "weaponClass": null,
+      "slot": "back",
+      "colors": [
+        "#ee9582",
+        "#a84757",
+        "#f9dea4"
+      ],
+      "stats": {
+        "attack": 0,
+        "guard": 0,
+        "maxQi": 0,
+        "yang": 0,
+        "yin": 0,
+        "taiChi": 0
+      },
+      "anchor": {
+        "x": 0,
+        "y": 0
+      },
+      "order": "direction",
+      "sheets": {}
+    },
+    {
+      "id": "jade",
+      "name": "Jade Knot",
+      "style": "jade",
+      "weaponClass": null,
+      "slot": "accessory",
+      "colors": [
+        "#85dac1",
+        "#408372",
+        "#ffdf9d"
+      ],
+      "stats": {
+        "attack": 0,
+        "guard": 0,
+        "maxQi": 0,
+        "yang": 0,
+        "yin": 0,
+        "taiChi": 0
+      },
+      "anchor": {
+        "x": 0,
+        "y": 0
+      },
+      "order": "aboveRobe",
+      "sheets": {}
+    },
+    {
+      "id": "tassel",
+      "name": "Silk Tassel",
+      "style": "tassel",
+      "weaponClass": null,
+      "slot": "accessory",
+      "colors": [
+        "#fb9482",
+        "#9a4864",
+        "#ffdb92"
+      ],
+      "stats": {
+        "attack": 0,
+        "guard": 0,
+        "maxQi": 0,
+        "yang": 0,
+        "yin": 0,
+        "taiChi": 0
+      },
+      "anchor": {
+        "x": 0,
+        "y": 0
+      },
+      "order": "aboveRobe",
+      "sheets": {}
+    },
+    {
+      "id": "bracers",
+      "name": "Sun Bracers",
+      "style": "bracers",
+      "weaponClass": null,
+      "slot": "accessory",
+      "colors": [
+        "#e2b475",
+        "#925554",
+        "#ffe7a3"
+      ],
+      "stats": {
+        "attack": 0,
+        "guard": 0,
+        "maxQi": 0,
+        "yang": 0,
+        "yin": 0,
+        "taiChi": 0
+      },
+      "anchor": {
+        "x": 0,
+        "y": 0
+      },
+      "order": "aboveRobe",
+      "sheets": {}
+    }
+  ]
+}

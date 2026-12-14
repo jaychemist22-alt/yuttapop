@@ -1,0 +1,758 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Silk &amp; Steel · Yuttapop</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#ebe8dc;color:#263e39;font:14px system-ui,sans-serif}
+main{max-width:1440px;margin:auto;padding:0 4vw 24px}header,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{padding:22px 0}.mark{display:flex;align-items:center;gap:14px}.seal{background:#aa4837;color:#fff7df;border-radius:10px 4px;padding:9px;font:26px Georgia;box-shadow:inset 0 0 0 3px #aa4837,inset 0 0 0 4px #ffffff77}
+h1,h2,p{margin:0}h1,h2{font:normal 30px Georgia,serif}h2{font-size:25px}small,legend,.cap{font-size:10px;font-weight:700;letter-spacing:1.7px;text-transform:uppercase;color:#646854}
+button,select{border:1px solid #cfcebe;background:#fffdf6;color:#284039;border-radius:7px;padding:9px 12px;font:inherit;cursor:pointer;min-width:0}
+button:hover,select:hover{border-color:#a87440}button[aria-pressed=true],.primary{color:#fff9df;background:#245247;border-color:#245247}
+section{display:grid;grid-template-columns:minmax(0,1fr) 342px;box-shadow:0 14px 45px #343b3120;border-radius:18px;overflow:hidden;background:#fbfaf3}
+.stage{position:relative;min-height:602px;background:#e8ddbd;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.top,.bottom{position:absolute;left:5%;right:5%}.top{top:5%}.bottom{bottom:5%}
+.top p{font:italic 26px Georgia,serif;margin-top:4px}.bottom .row{justify-content:center;flex-wrap:wrap;gap:6px}
+.bottom button{background:#fffdf0e8}.bottom [aria-pressed=true]{background:#245247}
+#timeline{display:flex;gap:4px;justify-content:center;margin:12px 0}
+#timeline button{height:7px;width:30px;padding:0;border:0}
+aside{padding:24px;display:flex;flex-direction:column;gap:15px}
+fieldset{border:0;margin:0;padding:0}legend{margin-bottom:9px}
+.group{display:flex;gap:4px}.group button{flex:1;padding:8px}
+#items label{display:grid;grid-template-columns:79px 1fr 19px;align-items:center;gap:6px;margin-bottom:9px;font-size:13px}
+i{height:22px;border-radius:5px;border:1px solid #48382822}
+#items select{width:100%}.rule{border-top:1px solid #ddd9ca;padding-top:15px}
+#status{min-height:18px;font-size:12px;color:#8e422b}
+footer{flex-wrap:wrap;padding:18px 0;font:13px ui-monospace,monospace}footer b{color:#245247}
+summary{cursor:pointer}details label{display:block;margin:8px 0}input[type=file]{width:100%;font-size:12px}
+@media(max-width:850px){section{grid-template-columns:1fr}.stage{min-height:520px}.top p{font-size:20px}.bottom button{padding:7px;font-size:12px}aside{padding:18px}header small{letter-spacing:1px}h1{font-size:24px}header>.cap{display:none}}
+</style>
+<main>
+<header><div class="mark"><span class="seal">羽</span><div><small>Yuttapop · Character studio</small><h1>Silk &amp; Steel</h1></div></div><span class="cap">Paper doll &nbsp; / &nbsp; 128 × 128</span></header>
+<section>
+<div class="stage">
+<canvas width="1280" height="720" aria-label="Animated equipped character"></canvas>
+<div class="top row"><div><small id="direction"></small><p id="title"></p></div><div class="group" id="zoom"></div></div>
+<div class="bottom"><div class="row" id="states"></div><div id="timeline"></div>
+<div class="row"><button id="prev" aria-label="Previous frame">‹</button><button id="play">Pause</button><button id="next" aria-label="Next frame">›</button><button id="save">Export atlas ↓</button></div></div>
+</div>
+<aside>
+<div class="row"><h2>Wardrobe</h2><button id="reset">Reset</button></div>
+<fieldset><legend>Looks</legend><div class="group" id="looks"></div></fieldset>
+<div id="items"></div>
+<fieldset class="rule"><legend>Facing</legend><div id="dirs" class="group"></div></fieldset>
+<details class="rule"><summary>Try a PNG layer</summary>
+<label>Replace part <select id="part"></select></label>
+<label><input type="checkbox" id="key"> Remove solid white background</label>
+<input type="file" id="file" accept="image/png">
+<p>3584 × 512 px · Replaces the selected item's part until reset.</p></details>
+<div id="status" role="status"></div>
+</aside>
+</section>
+<footer><span>Bake CPU <b id="bake"></b></span><span>Draw CPU <b id="draw"></b></span><span>Frame interval <b id="interval"></b></span><span id="fps"></span></footer>
+</main>
+<script type="module">
+const styles = Object.freeze({
+  weapon: ['jian','dao','staff','twin_blades','war_fan'],
+  outfit: ['robe','hanfu','armor'],
+  headgear: ['hairpin','ribbon','headband','crown','hat'],
+  back: ['cloak','scabbard','gourd','sash'],
+  accessory: ['jade','tassel','bracers']
+});
+const slots = Object.freeze(Object.keys(styles));
+const parts = Object.freeze({
+  weapon:['main','off'],outfit:['robe','leftSleeve','rightSleeve'],
+  headgear:['headgear'],back:['back'],accessory:['accessory']
+});
+const modifiers = ['attack','guard','maxQi','yang','yin','taiChi'];
+const orderRules = {weapon:'phase',outfit:'body',headgear:'aboveHair',back:'direction',accessory:'aboveRobe'};
+const exact = (value,keys) => value && typeof value==='object' && !Array.isArray(value) &&
+  Object.keys(value).length===keys.length && keys.every(k=>Object.hasOwn(value,k));
+function validateCatalog(data) {
+  if(!exact(data,['version','items']) || data.version!==1 || !Array.isArray(data.items) || !data.items.length)
+    throw new TypeError('Expected catalog version 1');
+  const ids=new Set();
+  for(const [i,item] of data.items.entries()){
+    const fail=field=>{throw new TypeError('items['+i+'].'+field)};
+    if(!exact(item,['id','slot','name','style','weaponClass','colors','anchor','order','stats','sheets']))fail('keys');
+    const {slot,id,style,weaponClass,colors,anchor,stats,sheets}=item;
+    if(typeof id!=='string'||!/^[a-z][a-z0-9_]{0,47}$/.test(id)||ids.has(id))fail('id');
+    ids.add(id);
+    if(typeof item.name!=='string'||!item.name.trim()||item.name.length>64)fail('name');
+    if(!slots.includes(slot)||!styles[slot].includes(style))fail('style');
+    if(weaponClass!==(slot==='weapon'?style:null)||item.order!==orderRules[slot])fail('weaponClass/order');
+    if(!Array.isArray(colors)||colors.length!==3||colors.some(c=>typeof c!=='string'||!/^#[0-9a-f]{6}$/i.test(c)))fail('colors');
+    if(!exact(anchor,['x','y'])||Object.values(anchor).some(x=>!Number.isInteger(x)||Math.abs(x)>4))fail('anchor');
+    if(!exact(stats,modifiers)||Object.values(stats).some(x=>!Number.isFinite(x)||Math.abs(x)>10000))fail('stats');
+    if(!sheets||typeof sheets!=='object'||Array.isArray(sheets))fail('sheets');
+    for(const [part,path] of Object.entries(sheets)){
+      if(!parts[slot].includes(part)||typeof path!=='string'||!/^[a-zA-Z0-9_-]+\.png$/.test(path)||
+        (part==='off'&&style!=='twin_blades'))fail('sheets.'+part);
+    }
+  }
+  return data;
+}
+function validateLoadout(catalog,loadout){
+  if(!exact(loadout,slots))throw new TypeError('Expected all five slots');
+  for(const slot of slots)if(loadout[slot]!==null&&!catalog.items.some(i=>i.slot===slot&&i.id===loadout[slot]))
+    throw new RangeError('Invalid '+slot+': '+loadout[slot]);
+  return loadout;
+}
+
+const directions=['down','left','right','up'];
+// Each sequence owns contiguous columns. Durations are seconds per cell.
+const timing={
+  idle:[1.35,.38,.12,1.55],walk:[.125,.125,.125,.125],
+  attack:[.10,.07,.07,.09,.12,.09],defend:[.09,.32,.09,.13],
+  skill:[.14,.13,.14,.10,.13,.15],mounted:[1.35,.38,.12,1.55]
+};
+const frames=Object.entries(timing).flatMap(([state,delays])=>delays.map((_,frame)=>({state,frame})));
+const CELL=128, FOOT=104, WIDTH=CELL*frames.length, HEIGHT=CELL*directions.length;
+const swings={
+  jian: [[12,-7,-65],[14,-5,-38],[20,-1,0],[17,3,35],[13,4,62],[11,3,42]],
+  dao: [[12,-8,-78],[15,-6,-56],[18,-3,-15],[18,4,46],[12,6,77],[11,3,42]],
+  staff: [[14,-5,-76],[15,-4,-48],[19,-1,0],[17,0,12],[14,3,47],[12,3,66]],
+  twin_blades:[[12,1,58],[14,-5,5],[17,-5,-48],[16,0,0],[12,6,77],[11,3,42]],
+  war_fan:[[10,0,72],[13,-3,32],[17,-4,-14],[18,-1,10],[15,3,36],[11,3,42]]
+};
+// Hand targets use an outward-facing local x axis. Angles are in degrees.
+function pose(state,dir,frame,weapon='jian'){
+  if(weapon!=null&&!Object.hasOwn(swings,weapon))throw new RangeError('Unknown weapon');
+  if(!directions.includes(dir)||!Object.hasOwn(timing,state)||!Number.isInteger(frame)||!timing[state][frame])
+    throw new RangeError('Unknown pose');
+  const side=dir==='left'||dir==='right', sign=dir==='left'||dir==='up'?-1:1;
+  const up=dir==='up',mounted=state==='mounted',walking=state==='walk';
+  const attack=state==='attack',skill=state==='skill',defend=state==='defend';
+  const step=walking?[1,0,-1,0][frame]:0;
+  const bob=walking?[0,-2,0,-2][frame]:attack?[1,2,0,1,1,0][frame]:
+    skill?[3,2,-2,-1,0,0][frame]:defend?[1,2,3,1][frame]:[0,-1,-1,0][frame];
+  const root=mounted?-10:0;
+  const cx=64+(attack?[0,-1,3,2,1,0][frame]*sign:0),y=73+root+bob;
+  const p=attack?swings[weapon||'jian'][frame]:defend?[[12,1,15],[15,-4,-67],[12,-2,-54],[12,1,22]][frame]:
+    skill?[[11,4,59],[13,0,0],[13,-7,-70],[20,-3,-12],[18,0,15],[11,3,42]][frame]:
+    [12,3+step*2,weapon==='staff'?62:38];
+  const fan=weapon==='war_fan';
+  const main={x:cx+sign*(p[0]+(fan?2:0)),y:y+p[1],a:(fan?Math.max(-32,Math.min(20,p[2])):p[2])*Math.PI/180,sign};
+  const off={x:cx-sign*(skill&&frame===3?18:12),y:y+3-step*3-(attack?frame%3*3:0),
+    a:(attack?[20,-30,25,60,35,40][frame]:48)*Math.PI/180,sign:-sign};
+  const feet=[-1,1].map(s=>({x:64+s*(mounted?13:6.4+step*.9),y:FOOT+root-
+    (mounted?10:Math.max(0,step*s)*4)+(side&&s===sign?0:-1)}));
+  const shoulders=[-1,1].map(s=>({x:cx+8*s,y:y-9}));
+  return {cx,y,side,up,sign,mounted,step,feet,shoulders,main,off,frame,state,dir,
+    head:{x:cx+(side?sign*2:0),y:y-29},blink:(state==='idle'||mounted)&&frame===2,
+    behind:attack?(up?frame>=2&&frame<=3:frame<2):up&&state!=='defend',
+    seat:{x:64,y:root+86}};
+}
+
+// Draw in cell coordinates. No gradients, filters or canvas state escape the bake.
+const ink='#483828', skin='#ffe0c5', hair='#403449', shine='#68516a', cream='#fff4db';
+const base=['#d9d6ca','#787587','#f4d493'];
+const tau=2*Math.PI;
+function fill(g,c,w=1.65,edge=ink){
+  g.fillStyle=c;g.fill();
+  if(w){g.lineWidth=w;g.strokeStyle=edge;g.stroke()}
+}
+function oval(g,x,y,w,h,c,line=1.65,rot=0){
+  g.beginPath();g.ellipse(x,y,w,h,rot,0,tau);fill(g,c,line);
+}
+function shape(g,c,d,w=1.65){g.beginPath();d(g);g.closePath();fill(g,c,w)}
+function line(g,c,w,...points){
+  g.beginPath();g.moveTo(points[0],points[1]);
+  for(let i=2;i<points.length;i+=2)g.lineTo(points[i],points[i+1]);
+  g.lineWidth=w;g.strokeStyle=c;g.stroke();
+}
+function back(g,r,item){
+  const [c,d,a]=item.colors;
+  g.save();g.translate(r.cx,r.y-10);g.scale(r.sign,1);
+  if(item.style==='cloak'){
+    if(r.mounted)g.scale(.78,.65);
+    shape(g,c,p=>{p.moveTo(-9,0);p.quadraticCurveTo(0,-6,9,0);p.lineTo(17,25);
+      p.quadraticCurveTo(4,33,-19-r.step*2,26);p.quadraticCurveTo(-11,13,-9,0)});
+    shape(g,d,p=>{p.moveTo(-9,2);p.lineTo(-17,25);p.lineTo(-8,26);p.lineTo(0,5)},0);
+    line(g,a,1.5,-16,24,0,27,15,23);oval(g,0,4,3,3,a,1);
+  }else if(item.style==='gourd'){
+    line(g,d,2,0,0,-14,10);
+    oval(g,-15,12,5,6,c);oval(g,-16,19,7,8,c);
+    line(g,d,3,-19,14,-11,15);line(g,a,2,-19,18,-20,21);line(g,ink,3,-14,6,-13,3);
+  }else if(item.style==='scabbard'){
+    line(g,ink,7,-16,-10,15,27);line(g,d,4,-16,-10,15,27);
+    line(g,a,2,-14,-2,-9,-6);line(g,c,2,-8,1,12,24);line(g,a,3,12,25,15,23);
+  }else{
+    for(let s of [-1,1]){
+      const x=s*24+r.step*4;
+      shape(g,c,p=>{p.moveTo(0,0);p.bezierCurveTo(s*24,2,s*8,18,x,25);
+        p.lineTo(x-8*s,24);p.quadraticCurveTo(s*9,22,0,0)},1.3);
+      line(g,a,1,s*12,16,x-5*s,23);
+    }
+  }
+  g.restore();
+}
+function legs(g,r,pal){
+  for(let i=0;i<2;i++){
+    const s=i?1:-1,{x,y}=r.feet[i],knee=r.cx+s*(r.mounted?14:6);
+    line(g,ink,10,r.cx+s*4,r.y+6,knee,y-12,x,y-4);
+    line(g,pal[1],7,r.cx+s*4,r.y+6,knee,y-12,x,y-4);
+    line(g,pal[2],1.8,x-2.8,y-9,x+2.8,y-9);
+    oval(g,x+(r.side?r.sign*.9:s*.4),y-3.8,5.1,3.9,hair,1.6);
+    line(g,'#d4bcc2',1.2,x-2,y-5,x+.5,y-5.6);
+  }
+}
+function robe(g,r,item){
+  const [c,d,a]=item?.colors||base;
+  const skirt=item?.style==='hanfu', armor=item?.style==='armor';
+  const b=r.mounted?10:skirt?17:14,w=skirt?17:14;
+  g.save();g.translate(r.cx,r.y);
+  shape(g,c,p=>{p.moveTo(-10,-10);p.quadraticCurveTo(0,-16,10,-10);p.lineTo(9,1);
+    p.lineTo(w,b);p.quadraticCurveTo(0,b+5,-w,b);p.lineTo(-9,1)});
+  shape(g,d,p=>{p.moveTo(-9,-9);p.lineTo(-5,1);p.lineTo(-8,b+.6);p.lineTo(-w+1,b-.5);p.lineTo(-8,0)},0);
+  line(g,a,1.6,-w+2,b-1,-2,b+1,w-2,b-1);
+  if(skirt){line(g,cream,2,-6,14,1,3,8,14);line(g,d,1,0,6,-2,14)}
+  if(armor){
+    for(let y=-8;y<=7;y+=5)line(g,d,3,-8,y,0,y+3,8,y);
+    for(let s of [-1,1])oval(g,s*9,-9,5,3.6,a,1.4);
+  }
+  // A continuous collar overlaps both sleeve roots and the lower jaw.
+  oval(g,0,-11,8,4,d,1);
+  if(!r.up){line(g,cream,3,-7,-10,1,-3,6,-10);line(g,d,1.1,-6,-9,1,-2,7,-10)}
+  line(g,ink,5.7,-9,1,9,1);line(g,d,3.5,-9,1,9,1);
+  oval(g,1,1,2.8,2.5,a,1);
+  g.restore();
+}
+function sleeve(g,r,h,item){
+  const [c,d,a]=item?.colors||base,s=h.sign;
+  const q=r.shoulders[s>0?1:0],elbow=q.x+s*3,ey=(h.y+q.y)*.5+2;
+  const wide=item?.style==='hanfu';
+  line(g,ink,11,q.x,q.y,elbow,ey,h.x,h.y);
+  line(g,c,8,q.x,q.y,elbow,ey,h.x,h.y);
+  line(g,cream,1.25,q.x-1,q.y-2,elbow-1,ey-1);
+  oval(g,h.x,h.y-1,wide?6.3:4.6,wide?5:3.6,d,1.3);
+  line(g,a,1.45,h.x-3,h.y-2,h.x+3,h.y-2);
+}
+function trinket(g,r,item){
+  const [c,d,a]=item.colors;
+  if(item.style==='bracers'){
+    for(const h of [r.main,r.off]){
+      oval(g,h.x,h.y-2,4.6,3.2,c,1.1);
+      line(g,d,1.5,h.x-2,h.y-3,h.x+2,h.y-3);
+    }
+    return;
+  }
+  const x=r.cx-6*r.sign,y=r.y+2;
+  line(g,d,1.5,x,y,x+r.step*2,y+9);
+  if(item.style==='jade'){
+    oval(g,x,y+8,3.7,4,c,1.25);oval(g,x,y+8,1.2,1.3,d,0);oval(g,x-1,y+6,1,.7,cream,0);
+  }else{
+    for(let j=-2;j<=2;j+=2)line(g,c,2,x,y+6,x+j+r.step*2,y+13);
+    oval(g,x,y+5,2.6,2.6,a,1);
+  }
+}
+function head(g,r){
+  g.save();g.translate(r.head.x,r.head.y);
+  const turn=r.side?r.sign*4:0;
+  oval(g,0,-17,8,7,hair,1.8);
+  oval(g,-1,-20,4.5,1.7,shine,0,-.2);
+  line(g,'#e2a974',3,-6,-15,6,-15);
+  oval(g,0,-1,18,18,hair,2);
+  if(!r.up){
+    for(const s of [-1,1])oval(g,s*15,5,3,4,skin,1.4);
+    oval(g,turn*.47,2,15.7,15,skin,1.7);
+    oval(g,turn*.4,11,9,3.6,'#ffd5b9',0);
+    for(let s of [-1,1]){
+      const x=turn+s*(r.side?5.1:6.4),y=5;
+      oval(g,x+s*2,9,3,1.6,'#f6a69b',0);
+      if(r.blink){
+        g.beginPath();g.moveTo(x-2.6,y);g.quadraticCurveTo(x,y+2.6,x+2.6,y);
+        g.strokeStyle=ink;g.lineWidth=1.7;g.stroke();
+      }else{
+        oval(g,x,y,3.1,4.1,hair,0);oval(g,x,y+1.7,2.1,1.7,'#996544',0);
+        oval(g,x-1,y-1.4,1.32,1.4,'white',0);oval(g,x+1,y+1,.6,.6,cream,0);
+      }
+      line(g,ink,1.25,x-2,-1,x+1,-1.5);
+    }
+    g.beginPath();g.arc(turn,9,2,.3,Math.PI-.3);g.strokeStyle=ink;g.lineWidth=1.4;g.stroke();
+    shape(g,hair,p=>{p.moveTo(-16,5);p.quadraticCurveTo(-22,-16,-2,-19);p.quadraticCurveTo(16,-20,17,1);
+      p.quadraticCurveTo(9,-1,6,-8);p.lineTo(2,-3);p.lineTo(-3,-8);p.quadraticCurveTo(-12,1,-16,5)},1.5);
+  }else{
+    line(g,shine,2,-11,-8,-13,3,-9,10);
+    line(g,shine,1,10,-6,12,5,8,12);
+    line(g,'#bd7569',2,-8,-12,8,-12);
+  }
+  line(g,shine,3,-12,-9,-8,-13,-3,-14);
+  line(g,'#b59aa3',1.4,-10,-10,-7,-12);
+  g.restore();
+}
+function headwear(g,r,item){
+  const [c,d,a]=item.colors;
+  g.save();g.translate(r.head.x,r.head.y);g.scale(r.sign,1);
+  switch(item.style){
+    case 'hairpin':
+      line(g,a,2,-20,-16,-6,-6);
+      for(let i=0;i<5;i++)oval(g,-13+Math.cos(i*tau/5)*3,-11+Math.sin(i*tau/5)*3,2.7,2.7,c,.8);
+      oval(g,-13,-11,2,2,a,.8);line(g,a,1,-17,-9,-19,0);oval(g,-19,0,1.7,2.3,c,.8);break;
+    case 'ribbon':
+      for(const s of [-1,1]){
+        oval(g,s*6,-16,5.7,3.8,c,1.4,-s*.45);
+        line(g,d,2,s*4,-14,s*11,-7);
+      }
+      oval(g,0,-15,3.3,3.3,a,1);break;
+    case 'headband':
+      line(g,d,6,-15,-6,0,-8,15,-6);line(g,c,3,-15,-6,0,-8,15,-6);
+      oval(g,0,-8,3,3,a,1);break;
+    case 'crown':
+      shape(g,d,p=>{p.moveTo(-10,-15);p.lineTo(-8,-24);p.lineTo(0,-28);p.lineTo(8,-24);p.lineTo(10,-15)});
+      line(g,a,2,-12,-17,12,-17);oval(g,0,-21,3,4,c,1);break;
+    case 'hat':
+      shape(g,c,p=>{p.moveTo(-25,-7);p.lineTo(-2,-26);p.lineTo(2,-26);p.lineTo(25,-7);p.quadraticCurveTo(0,-2,-25,-7)});
+      line(g,d,2,-23,-7,23,-7);line(g,a,1.5,-14,-10,-1,-23,11,-11);break;
+  }
+  g.restore();
+}
+function weapon(g,h,item){
+  const [c,d,a]=item.colors,k=item.style;
+  g.save();g.translate(h.x,h.y);g.scale(h.sign,1);g.rotate(h.a);
+  if(k==='staff'){
+    line(g,ink,5,-13,0,30,0);line(g,c,3,-13,0,30,0);
+    for(let j=-11;j<=29;j+=8)line(g,d,1.4,j,-1.6,j,1.6);
+  }else if(k==='war_fan'){
+    shape(g,c,p=>{p.moveTo(0,0);p.arc(0,0,24,-1,1)});
+    for(let j=-3;j<=3;j++)line(g,d,1.25,0,0,23*Math.cos(j/3),23*Math.sin(j/3));
+    g.beginPath();g.arc(0,0,20,-1,1);g.strokeStyle=a;g.lineWidth=2;g.stroke();
+  }else{
+    const len=k==='twin_blades'?22:29;
+    line(g,ink,4,-6,0,6,0);line(g,d,2,-6,0,6,0);
+    shape(g,c,p=>{p.moveTo(4,-2.6);
+      if(k==='jian'){p.lineTo(len-5,-2);p.lineTo(len,0);p.lineTo(len-5,2)}
+      else{p.quadraticCurveTo(len-6,-2,len,-7);p.quadraticCurveTo(len-2,2,10,3)}
+      p.lineTo(4,2.6)});
+    line(g,cream,1.1,7,-1,len-6,k==='jian'?-1:-2);
+    oval(g,5,0,1.9,5,a,1.1);oval(g,-6,0,2,2,a,1);
+  }
+  g.restore();
+}
+function paintCell(g,r,gear,drawPart){
+  const pal=gear.outfit?.colors||base;
+  const cape=()=>gear.back&&drawPart('back','back',()=>back(g,r,gear.back));
+  const arm=h=>drawPart('outfit',h.sign<0?'leftSleeve':'rightSleeve',()=>sleeve(g,r,h,gear.outfit));
+  const held=(h,part)=>{
+    if(gear.weapon&&(part==='main'||gear.weapon.weaponClass==='twin_blades'))
+      drawPart('weapon',part,()=>weapon(g,h,gear.weapon));
+    oval(g,h.x,h.y+1,3.35,3.4,skin,1.45);
+  };
+  g.lineCap=g.lineJoin='round';
+  if(!r.up)cape();
+  legs(g,r,pal);
+  if(r.behind&&gear.weapon)drawPart('weapon','main',()=>weapon(g,r.main,gear.weapon));
+  if(r.side)arm(r.off);
+  drawPart('outfit','robe',()=>robe(g,r,gear.outfit));
+  if(!r.side)arm(r.off);
+  arm(r.main);
+  if(gear.accessory)drawPart('accessory','accessory',()=>trinket(g,r,gear.accessory));
+  if(r.up)cape();
+  head(g,r);
+  if(gear.headgear)drawPart('headgear','headgear',()=>headwear(g,r,gear.headgear));
+  held(r.off,'off');
+  if(!r.behind)held(r.main,'main');else oval(g,r.main.x,r.main.y+1,3.35,3.4,skin,1.45);
+}
+
+
+
+
+function surface(w,h){
+  if(typeof OffscreenCanvas==='function')return new OffscreenCanvas(w,h);
+  const canvas=document.createElement('canvas');
+  canvas.width=w;canvas.height=h;
+  return canvas;
+}
+// Remove edge-connected white only, so enclosed eye and fabric highlights survive.
+function keyWhite(canvas,threshold=250){
+  if(!Number.isInteger(threshold)||threshold<1||threshold>255)throw new RangeError('threshold');
+  if(canvas.width%CELL||canvas.height%CELL)throw new RangeError('Expected complete cells');
+  const {width:w,height:h}=canvas,g=canvas.getContext('2d');
+  const image=g.getImageData(0,0,w,h),p=image.data;
+  const queue=new Uint32Array(w*h),seen=new Uint8Array(w*h);
+  let n=0;
+  function visit(i){
+    if(seen[i])return;
+    seen[i]=1;
+    const j=i*4;
+    if(p[j+3]&&(p[j]<threshold||p[j+1]<threshold||p[j+2]<threshold))return;
+    p[j+3]=0;queue[n++]=i;
+  }
+  for(let y=0;y<h;y+=CELL)for(let x=0;x<w;x+=CELL){
+    for(let k=0;k<CELL;k++){
+      visit(y*w+x+k);visit((y+CELL-1)*w+x+k);
+      visit((y+k)*w+x);visit((y+k)*w+x+CELL-1);
+    }
+  }
+  for(let k=0;k<n;k++){
+    const i=queue[k];
+    if(i%w)visit(i-1);
+    if(i%w!==w-1)visit(i+1);
+    if(i>=w)visit(i-w);
+    if(i+w<w*h)visit(i+w);
+  }
+  g.putImageData(image,0,0);
+  return canvas;
+}
+async function loadSheet(blob,{white=false,threshold=250}={}){
+  if(!(blob instanceof Blob)||blob.type!=='image/png')throw new TypeError('Expected PNG');
+  const bmp=await createImageBitmap(blob);
+  try{
+    if(bmp.width!==WIDTH||bmp.height!==HEIGHT)throw new RangeError('Expected '+WIDTH+' × '+HEIGHT);
+    const c=surface(WIDTH,HEIGHT);
+    c.getContext('2d').drawImage(bmp,0,0);
+    return white?keyWhite(c,threshold):c;
+  }finally{bmp.close()}
+}
+class AvatarBaker {
+  constructor(sheets=new Map()){
+    this.sheets=new Map(sheets);
+    // Flush vector rasterization in cell-sized batches. A large deferred
+    // display list would otherwise be charged to the first visible blit.
+    this.cell=surface(CELL,CELL).getContext('2d',{willReadFrequently:true});
+    this.serial=0;this.worker=null;this.busy=false;this.failed=false;
+    this.atlas=null;this.job=null;this.spare=null;this.count=0;this.lastMs=0;
+  }
+  schedule(gear){
+    for(const item of Object.values(gear))if(item)for(const name of Object.values(item.sheets)){
+      const image=this.sheets.get(name);
+      if(image?.width!==WIDTH||image.height!==HEIGHT)throw new Error('Missing or invalid sheet '+name);
+    }
+    this.cancel();
+    this.job={gear,serial:++this.serial,index:0,cpu:0};
+  }
+  cancel(){
+    this.job?.bitmap?.close();
+    this.job=null;
+  }
+  dispose(){
+    this.cancel();this.worker?.terminate();this.worker=null;
+    this.atlas?.close?.();this.atlas=this.spare=null;
+  }
+  startWorker(){
+    const fail=()=>{
+      this.failed=true;this.worker?.terminate();this.worker=null;this.busy=false;
+    };
+    try{
+      const w=new Worker(workerURL,{type:'module'});
+      this.worker=w;
+      w.onerror=e=>{e.preventDefault();fail()};
+      w.onmessageerror=fail;
+      w.onmessage=({data})=>{
+        this.busy=false;
+        if(data.serial!==this.job?.serial){data.bitmap.close();return}
+        this.job.bitmap=data.bitmap;
+        this.job.cpu=data.ms;
+      };
+      if(this.sheets.size){
+        this.busy=true;
+        Promise.all([...this.sheets].map(async ([key,image])=>[key,await createImageBitmap(image)]))
+          .then(list=>{
+            if(this.worker!==w){for(const [,image] of list)image.close();return}
+            w.postMessage({sheets:list},list.map(pair=>pair[1]));
+            this.busy=false;
+          }).catch(fail);
+      }
+    }catch{fail()}
+  }
+  commit(image,ms){
+    if(this.atlas?.close)this.atlas.close();
+    else if(this.atlas)this.spare=this.atlas;
+    this.atlas=image;this.lastMs=ms;this.count++;this.job=null;
+    return true;
+  }
+  pump(budget=1.7){
+    const j=this.job;
+    if(!j)return false;
+    if(j.bitmap)return this.commit(j.bitmap,j.cpu);
+    // Defer swaps to a worker. Explicit flush(), startup and restricted
+    // browsers retain the exact same painter without requiring a worker.
+    if(budget!==Infinity&&!this.failed&&typeof Worker==='function'&&typeof OffscreenCanvas==='function'){
+      if(!this.worker)this.startWorker();
+      if(this.worker){
+        if(!this.busy){
+          this.busy=true;
+          this.worker.postMessage({gear:j.gear,serial:j.serial});
+        }
+        return false;
+      }
+    }
+    if(!j.canvas){
+      j.canvas=this.spare||surface(WIDTH,HEIGHT);this.spare=null;
+      j.atlas=j.canvas.getContext('2d',{willReadFrequently:true});
+    }
+    const start=performance.now(),cols=frames.length,direct=budget===Infinity;
+    do{
+      const col=j.index%cols,row=Math.floor(j.index/cols),{state,frame}=frames[col];
+      const x=col*CELL,y=row*CELL,g=direct?j.atlas:this.cell,gear=j.gear;
+      const r=pose(state,directions[row],frame,gear.weapon?.weaponClass);
+      g.save();
+      try{
+        if(direct)g.translate(x,y);
+        g.clearRect(0,0,CELL,CELL);
+        g.beginPath();g.rect(0,0,CELL,CELL);g.clip();
+        paintCell(g,r,gear,(slot,part,draw)=>{
+          const item=gear[slot],file=item?.sheets[part];
+          g.save();
+          try{
+            if(item)g.translate(item.anchor.x*r.sign,item.anchor.y);
+            if(file)g.drawImage(this.sheets.get(file),x,y,CELL,CELL,0,0,CELL,CELL);
+            else draw();
+          }finally{g.restore()}
+        });
+      }finally{g.restore()}
+      if(!direct)j.atlas.putImageData(g.getImageData(0,0,CELL,CELL),x,y);
+      j.index++;
+    }while(j.index<cols*directions.length&&performance.now()-start<budget);
+    // Force completion here on the worker (or during explicit loading).
+    // Materialize all tiles, including the first atlas before any gameplay.
+    // A single-pixel read leaves deferred tiles in Chromium's display list.
+    if(direct&&j.canvas.transferToImageBitmap){
+      const image=j.canvas.transferToImageBitmap();
+      // Resolve lazy image decoding during initial load, before swapping.
+      if(typeof document!=='undefined'){
+        this.cell.drawImage(image,0,0,CELL,CELL,0,0,CELL,CELL);
+        this.cell.getImageData(0,0,1,1);
+      }
+      this.spare=j.canvas;
+      return this.commit(image,j.cpu+performance.now()-start);
+    }
+    j.cpu+=performance.now()-start;
+    if(j.index<cols*directions.length)return false;
+    return this.commit(j.canvas,j.cpu);
+  }
+}
+
+
+
+
+const offsets=Object.fromEntries(Object.keys(timing).map(k=>[k,frames.findIndex(f=>f.state===k)]));
+const cycles=Object.fromEntries(Object.entries(timing).map(([k,t])=>[k,t.reduce((a,b)=>a+b,0)]));
+const emptyGear=Object.fromEntries(slots.map(s=>[s,null]));
+class PlayerAvatarController {
+  static async load({catalogURL=new URL('./equipment-catalog.json',import.meta.url),
+    layerURL=new URL('../../assets/player-layers/',import.meta.url),white=false,loadout}={}){
+    const get=async url=>{
+      const response=await fetch(url);
+      if(!response.ok)throw new Error('Avatar file '+url+' '+response.status);
+      return response;
+    };
+    const catalog=validateCatalog(await (await get(catalogURL)).json());
+    const sheets=new Map();
+    for(const item of catalog.items)for(const file of Object.values(item.sheets)){
+      if(!sheets.has(file))sheets.set(file,await loadSheet(await (await get(new URL(file,layerURL))).blob(),{white}));
+    }
+    return new PlayerAvatarController(catalog,{sheets,loadout});
+  }
+  constructor(catalog,{sheets,loadout=emptyGear}={}){
+    this.catalog=validateCatalog(JSON.parse(JSON.stringify(validateCatalog(catalog))));
+    this.baker=new AvatarBaker(sheets);
+    this.state='idle';this.dir='down';this.frame=0;this.time=0;
+    this.setLoadout(loadout);this.flush();
+    if(typeof Worker==='function'&&typeof OffscreenCanvas==='function')this.baker.startWorker();
+  }
+  setLoadout(next){
+    validateLoadout(this.catalog,next);
+    if(this.loadout&&slots.every(k=>next[k]===this.loadout[k]))return false;
+    if(this.displayed&&slots.every(k=>next[k]===this.displayed[k])){
+      this.baker.cancel();this.loadout=this.displayed;
+      return true;
+    }
+    const gear=Object.fromEntries(slots.map(k=>[k,this.catalog.items.find(i=>i.id===next[k])||null]));
+    this.baker.schedule(gear);
+    this.loadout=Object.freeze({...next});
+    return true;
+  }
+  equip(slot,itemId){
+    if(!slots.includes(slot)||typeof itemId!=='string')throw new TypeError('Invalid slot or item');
+    return this.setLoadout({...this.loadout,[slot]:itemId});
+  }
+  unequip(slot){
+    if(!slots.includes(slot))throw new RangeError('Unknown slot');
+    return this.setLoadout({...this.loadout,[slot]:null});
+  }
+  dispose(){this.baker.dispose()}
+  async exportPNG(){
+    this.flush();
+    const image=this.baker.atlas;
+    const c=document.createElement('canvas');
+    c.width=image.width;c.height=image.height;
+    c.getContext('2d').drawImage(image,0,0);
+    return new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(Error('PNG export failed'))));
+  }
+  get pending(){return !!this.baker.job}
+  get stats(){
+    const result=Object.fromEntries(modifiers.map(k=>[k,0]));
+    for(const i of this.catalog.items)if(this.loadout[i.slot]===i.id)
+      for(const k of modifiers)result[k]+=i.stats[k];
+    return result;
+  }
+  flush(){
+    if(this.baker.pump(Infinity))this.displayed=this.loadout;
+  }
+  setState(state,dir=this.dir){
+    if(!Object.hasOwn(timing,state)||!directions.includes(dir))throw new RangeError('Unknown animation');
+    if(this.state!==state){this.frame=0;this.time=0}
+    this.state=state;this.dir=dir;
+  }
+  // Optional authoritative phase for attack timing, held guard and replay.
+  seek(frame){
+    if(!Number.isInteger(frame)||!timing[this.state][frame])throw new RangeError('Invalid frame');
+    this.frame=frame;this.time=0;
+  }
+  update(dt){
+    if(!Number.isFinite(dt)||dt<0)throw new RangeError('Expected seconds');
+    if(this.baker.pump())this.displayed=this.loadout;
+    const seq=timing[this.state];
+    this.time+=dt%cycles[this.state];
+    while(this.time>=seq[this.frame]){
+      this.time-=seq[this.frame];this.frame=(this.frame+1)%seq.length;
+    }
+  }
+  render(ctx,x,y,zoom=1){
+    const col=offsets[this.state]+this.frame;
+    ctx.drawImage(this.baker.atlas,col*CELL,directions.indexOf(this.dir)*CELL,CELL,CELL,
+      x-CELL*zoom/2,y-FOOT*zoom,CELL*zoom,CELL*zoom);
+  }
+}
+
+const workerURL=URL.createObjectURL(new Blob(["const styles = Object.freeze({\n  weapon: ['jian','dao','staff','twin_blades','war_fan'],\n  outfit: ['robe','hanfu','armor'],\n  headgear: ['hairpin','ribbon','headband','crown','hat'],\n  back: ['cloak','scabbard','gourd','sash'],\n  accessory: ['jade','tassel','bracers']\n});\nconst slots = Object.freeze(Object.keys(styles));\nconst parts = Object.freeze({\n  weapon:['main','off'],outfit:['robe','leftSleeve','rightSleeve'],\n  headgear:['headgear'],back:['back'],accessory:['accessory']\n});\nconst modifiers = ['attack','guard','maxQi','yang','yin','taiChi'];\nconst orderRules = {weapon:'phase',outfit:'body',headgear:'aboveHair',back:'direction',accessory:'aboveRobe'};\nconst exact = (value,keys) => value && typeof value==='object' && !Array.isArray(value) &&\n  Object.keys(value).length===keys.length && keys.every(k=>Object.hasOwn(value,k));\nfunction validateCatalog(data) {\n  if(!exact(data,['version','items']) || data.version!==1 || !Array.isArray(data.items) || !data.items.length)\n    throw new TypeError('Expected catalog version 1');\n  const ids=new Set();\n  for(const [i,item] of data.items.entries()){\n    const fail=field=>{throw new TypeError('items['+i+'].'+field)};\n    if(!exact(item,['id','slot','name','style','weaponClass','colors','anchor','order','stats','sheets']))fail('keys');\n    const {slot,id,style,weaponClass,colors,anchor,stats,sheets}=item;\n    if(typeof id!=='string'||!/^[a-z][a-z0-9_]{0,47}$/.test(id)||ids.has(id))fail('id');\n    ids.add(id);\n    if(typeof item.name!=='string'||!item.name.trim()||item.name.length>64)fail('name');\n    if(!slots.includes(slot)||!styles[slot].includes(style))fail('style');\n    if(weaponClass!==(slot==='weapon'?style:null)||item.order!==orderRules[slot])fail('weaponClass/order');\n    if(!Array.isArray(colors)||colors.length!==3||colors.some(c=>typeof c!=='string'||!/^#[0-9a-f]{6}$/i.test(c)))fail('colors');\n    if(!exact(anchor,['x','y'])||Object.values(anchor).some(x=>!Number.isInteger(x)||Math.abs(x)>4))fail('anchor');\n    if(!exact(stats,modifiers)||Object.values(stats).some(x=>!Number.isFinite(x)||Math.abs(x)>10000))fail('stats');\n    if(!sheets||typeof sheets!=='object'||Array.isArray(sheets))fail('sheets');\n    for(const [part,path] of Object.entries(sheets)){\n      if(!parts[slot].includes(part)||typeof path!=='string'||!/^[a-zA-Z0-9_-]+\\.png$/.test(path)||\n        (part==='off'&&style!=='twin_blades'))fail('sheets.'+part);\n    }\n  }\n  return data;\n}\nfunction validateLoadout(catalog,loadout){\n  if(!exact(loadout,slots))throw new TypeError('Expected all five slots');\n  for(const slot of slots)if(loadout[slot]!==null&&!catalog.items.some(i=>i.slot===slot&&i.id===loadout[slot]))\n    throw new RangeError('Invalid '+slot+': '+loadout[slot]);\n  return loadout;\n}\n\nconst directions=['down','left','right','up'];\n// Each sequence owns contiguous columns. Durations are seconds per cell.\nconst timing={\n  idle:[1.35,.38,.12,1.55],walk:[.125,.125,.125,.125],\n  attack:[.10,.07,.07,.09,.12,.09],defend:[.09,.32,.09,.13],\n  skill:[.14,.13,.14,.10,.13,.15],mounted:[1.35,.38,.12,1.55]\n};\nconst frames=Object.entries(timing).flatMap(([state,delays])=>delays.map((_,frame)=>({state,frame})));\nconst CELL=128, FOOT=104, WIDTH=CELL*frames.length, HEIGHT=CELL*directions.length;\nconst swings={\n  jian: [[12,-7,-65],[14,-5,-38],[20,-1,0],[17,3,35],[13,4,62],[11,3,42]],\n  dao: [[12,-8,-78],[15,-6,-56],[18,-3,-15],[18,4,46],[12,6,77],[11,3,42]],\n  staff: [[14,-5,-76],[15,-4,-48],[19,-1,0],[17,0,12],[14,3,47],[12,3,66]],\n  twin_blades:[[12,1,58],[14,-5,5],[17,-5,-48],[16,0,0],[12,6,77],[11,3,42]],\n  war_fan:[[10,0,72],[13,-3,32],[17,-4,-14],[18,-1,10],[15,3,36],[11,3,42]]\n};\n// Hand targets use an outward-facing local x axis. Angles are in degrees.\nfunction pose(state,dir,frame,weapon='jian'){\n  if(weapon!=null&&!Object.hasOwn(swings,weapon))throw new RangeError('Unknown weapon');\n  if(!directions.includes(dir)||!Object.hasOwn(timing,state)||!Number.isInteger(frame)||!timing[state][frame])\n    throw new RangeError('Unknown pose');\n  const side=dir==='left'||dir==='right', sign=dir==='left'||dir==='up'?-1:1;\n  const up=dir==='up',mounted=state==='mounted',walking=state==='walk';\n  const attack=state==='attack',skill=state==='skill',defend=state==='defend';\n  const step=walking?[1,0,-1,0][frame]:0;\n  const bob=walking?[0,-2,0,-2][frame]:attack?[1,2,0,1,1,0][frame]:\n    skill?[3,2,-2,-1,0,0][frame]:defend?[1,2,3,1][frame]:[0,-1,-1,0][frame];\n  const root=mounted?-10:0;\n  const cx=64+(attack?[0,-1,3,2,1,0][frame]*sign:0),y=73+root+bob;\n  const p=attack?swings[weapon||'jian'][frame]:defend?[[12,1,15],[15,-4,-67],[12,-2,-54],[12,1,22]][frame]:\n    skill?[[11,4,59],[13,0,0],[13,-7,-70],[20,-3,-12],[18,0,15],[11,3,42]][frame]:\n    [12,3+step*2,weapon==='staff'?62:38];\n  const fan=weapon==='war_fan';\n  const main={x:cx+sign*(p[0]+(fan?2:0)),y:y+p[1],a:(fan?Math.max(-32,Math.min(20,p[2])):p[2])*Math.PI/180,sign};\n  const off={x:cx-sign*(skill&&frame===3?18:12),y:y+3-step*3-(attack?frame%3*3:0),\n    a:(attack?[20,-30,25,60,35,40][frame]:48)*Math.PI/180,sign:-sign};\n  const feet=[-1,1].map(s=>({x:64+s*(mounted?13:6.4+step*.9),y:FOOT+root-\n    (mounted?10:Math.max(0,step*s)*4)+(side&&s===sign?0:-1)}));\n  const shoulders=[-1,1].map(s=>({x:cx+8*s,y:y-9}));\n  return {cx,y,side,up,sign,mounted,step,feet,shoulders,main,off,frame,state,dir,\n    head:{x:cx+(side?sign*2:0),y:y-29},blink:(state==='idle'||mounted)&&frame===2,\n    behind:attack?(up?frame>=2&&frame<=3:frame<2):up&&state!=='defend',\n    seat:{x:64,y:root+86}};\n}\n\n// Draw in cell coordinates. No gradients, filters or canvas state escape the bake.\nconst ink='#483828', skin='#ffe0c5', hair='#403449', shine='#68516a', cream='#fff4db';\nconst base=['#d9d6ca','#787587','#f4d493'];\nconst tau=2*Math.PI;\nfunction fill(g,c,w=1.65,edge=ink){\n  g.fillStyle=c;g.fill();\n  if(w){g.lineWidth=w;g.strokeStyle=edge;g.stroke()}\n}\nfunction oval(g,x,y,w,h,c,line=1.65,rot=0){\n  g.beginPath();g.ellipse(x,y,w,h,rot,0,tau);fill(g,c,line);\n}\nfunction shape(g,c,d,w=1.65){g.beginPath();d(g);g.closePath();fill(g,c,w)}\nfunction line(g,c,w,...points){\n  g.beginPath();g.moveTo(points[0],points[1]);\n  for(let i=2;i<points.length;i+=2)g.lineTo(points[i],points[i+1]);\n  g.lineWidth=w;g.strokeStyle=c;g.stroke();\n}\nfunction back(g,r,item){\n  const [c,d,a]=item.colors;\n  g.save();g.translate(r.cx,r.y-10);g.scale(r.sign,1);\n  if(item.style==='cloak'){\n    if(r.mounted)g.scale(.78,.65);\n    shape(g,c,p=>{p.moveTo(-9,0);p.quadraticCurveTo(0,-6,9,0);p.lineTo(17,25);\n      p.quadraticCurveTo(4,33,-19-r.step*2,26);p.quadraticCurveTo(-11,13,-9,0)});\n    shape(g,d,p=>{p.moveTo(-9,2);p.lineTo(-17,25);p.lineTo(-8,26);p.lineTo(0,5)},0);\n    line(g,a,1.5,-16,24,0,27,15,23);oval(g,0,4,3,3,a,1);\n  }else if(item.style==='gourd'){\n    line(g,d,2,0,0,-14,10);\n    oval(g,-15,12,5,6,c);oval(g,-16,19,7,8,c);\n    line(g,d,3,-19,14,-11,15);line(g,a,2,-19,18,-20,21);line(g,ink,3,-14,6,-13,3);\n  }else if(item.style==='scabbard'){\n    line(g,ink,7,-16,-10,15,27);line(g,d,4,-16,-10,15,27);\n    line(g,a,2,-14,-2,-9,-6);line(g,c,2,-8,1,12,24);line(g,a,3,12,25,15,23);\n  }else{\n    for(let s of [-1,1]){\n      const x=s*24+r.step*4;\n      shape(g,c,p=>{p.moveTo(0,0);p.bezierCurveTo(s*24,2,s*8,18,x,25);\n        p.lineTo(x-8*s,24);p.quadraticCurveTo(s*9,22,0,0)},1.3);\n      line(g,a,1,s*12,16,x-5*s,23);\n    }\n  }\n  g.restore();\n}\nfunction legs(g,r,pal){\n  for(let i=0;i<2;i++){\n    const s=i?1:-1,{x,y}=r.feet[i],knee=r.cx+s*(r.mounted?14:6);\n    line(g,ink,10,r.cx+s*4,r.y+6,knee,y-12,x,y-4);\n    line(g,pal[1],7,r.cx+s*4,r.y+6,knee,y-12,x,y-4);\n    line(g,pal[2],1.8,x-2.8,y-9,x+2.8,y-9);\n    oval(g,x+(r.side?r.sign*.9:s*.4),y-3.8,5.1,3.9,hair,1.6);\n    line(g,'#d4bcc2',1.2,x-2,y-5,x+.5,y-5.6);\n  }\n}\nfunction robe(g,r,item){\n  const [c,d,a]=item?.colors||base;\n  const skirt=item?.style==='hanfu', armor=item?.style==='armor';\n  const b=r.mounted?10:skirt?17:14,w=skirt?17:14;\n  g.save();g.translate(r.cx,r.y);\n  shape(g,c,p=>{p.moveTo(-10,-10);p.quadraticCurveTo(0,-16,10,-10);p.lineTo(9,1);\n    p.lineTo(w,b);p.quadraticCurveTo(0,b+5,-w,b);p.lineTo(-9,1)});\n  shape(g,d,p=>{p.moveTo(-9,-9);p.lineTo(-5,1);p.lineTo(-8,b+.6);p.lineTo(-w+1,b-.5);p.lineTo(-8,0)},0);\n  line(g,a,1.6,-w+2,b-1,-2,b+1,w-2,b-1);\n  if(skirt){line(g,cream,2,-6,14,1,3,8,14);line(g,d,1,0,6,-2,14)}\n  if(armor){\n    for(let y=-8;y<=7;y+=5)line(g,d,3,-8,y,0,y+3,8,y);\n    for(let s of [-1,1])oval(g,s*9,-9,5,3.6,a,1.4);\n  }\n  // A continuous collar overlaps both sleeve roots and the lower jaw.\n  oval(g,0,-11,8,4,d,1);\n  if(!r.up){line(g,cream,3,-7,-10,1,-3,6,-10);line(g,d,1.1,-6,-9,1,-2,7,-10)}\n  line(g,ink,5.7,-9,1,9,1);line(g,d,3.5,-9,1,9,1);\n  oval(g,1,1,2.8,2.5,a,1);\n  g.restore();\n}\nfunction sleeve(g,r,h,item){\n  const [c,d,a]=item?.colors||base,s=h.sign;\n  const q=r.shoulders[s>0?1:0],elbow=q.x+s*3,ey=(h.y+q.y)*.5+2;\n  const wide=item?.style==='hanfu';\n  line(g,ink,11,q.x,q.y,elbow,ey,h.x,h.y);\n  line(g,c,8,q.x,q.y,elbow,ey,h.x,h.y);\n  line(g,cream,1.25,q.x-1,q.y-2,elbow-1,ey-1);\n  oval(g,h.x,h.y-1,wide?6.3:4.6,wide?5:3.6,d,1.3);\n  line(g,a,1.45,h.x-3,h.y-2,h.x+3,h.y-2);\n}\nfunction trinket(g,r,item){\n  const [c,d,a]=item.colors;\n  if(item.style==='bracers'){\n    for(const h of [r.main,r.off]){\n      oval(g,h.x,h.y-2,4.6,3.2,c,1.1);\n      line(g,d,1.5,h.x-2,h.y-3,h.x+2,h.y-3);\n    }\n    return;\n  }\n  const x=r.cx-6*r.sign,y=r.y+2;\n  line(g,d,1.5,x,y,x+r.step*2,y+9);\n  if(item.style==='jade'){\n    oval(g,x,y+8,3.7,4,c,1.25);oval(g,x,y+8,1.2,1.3,d,0);oval(g,x-1,y+6,1,.7,cream,0);\n  }else{\n    for(let j=-2;j<=2;j+=2)line(g,c,2,x,y+6,x+j+r.step*2,y+13);\n    oval(g,x,y+5,2.6,2.6,a,1);\n  }\n}\nfunction head(g,r){\n  g.save();g.translate(r.head.x,r.head.y);\n  const turn=r.side?r.sign*4:0;\n  oval(g,0,-17,8,7,hair,1.8);\n  oval(g,-1,-20,4.5,1.7,shine,0,-.2);\n  line(g,'#e2a974',3,-6,-15,6,-15);\n  oval(g,0,-1,18,18,hair,2);\n  if(!r.up){\n    for(const s of [-1,1])oval(g,s*15,5,3,4,skin,1.4);\n    oval(g,turn*.47,2,15.7,15,skin,1.7);\n    oval(g,turn*.4,11,9,3.6,'#ffd5b9',0);\n    for(let s of [-1,1]){\n      const x=turn+s*(r.side?5.1:6.4),y=5;\n      oval(g,x+s*2,9,3,1.6,'#f6a69b',0);\n      if(r.blink){\n        g.beginPath();g.moveTo(x-2.6,y);g.quadraticCurveTo(x,y+2.6,x+2.6,y);\n        g.strokeStyle=ink;g.lineWidth=1.7;g.stroke();\n      }else{\n        oval(g,x,y,3.1,4.1,hair,0);oval(g,x,y+1.7,2.1,1.7,'#996544',0);\n        oval(g,x-1,y-1.4,1.32,1.4,'white',0);oval(g,x+1,y+1,.6,.6,cream,0);\n      }\n      line(g,ink,1.25,x-2,-1,x+1,-1.5);\n    }\n    g.beginPath();g.arc(turn,9,2,.3,Math.PI-.3);g.strokeStyle=ink;g.lineWidth=1.4;g.stroke();\n    shape(g,hair,p=>{p.moveTo(-16,5);p.quadraticCurveTo(-22,-16,-2,-19);p.quadraticCurveTo(16,-20,17,1);\n      p.quadraticCurveTo(9,-1,6,-8);p.lineTo(2,-3);p.lineTo(-3,-8);p.quadraticCurveTo(-12,1,-16,5)},1.5);\n  }else{\n    line(g,shine,2,-11,-8,-13,3,-9,10);\n    line(g,shine,1,10,-6,12,5,8,12);\n    line(g,'#bd7569',2,-8,-12,8,-12);\n  }\n  line(g,shine,3,-12,-9,-8,-13,-3,-14);\n  line(g,'#b59aa3',1.4,-10,-10,-7,-12);\n  g.restore();\n}\nfunction headwear(g,r,item){\n  const [c,d,a]=item.colors;\n  g.save();g.translate(r.head.x,r.head.y);g.scale(r.sign,1);\n  switch(item.style){\n    case 'hairpin':\n      line(g,a,2,-20,-16,-6,-6);\n      for(let i=0;i<5;i++)oval(g,-13+Math.cos(i*tau/5)*3,-11+Math.sin(i*tau/5)*3,2.7,2.7,c,.8);\n      oval(g,-13,-11,2,2,a,.8);line(g,a,1,-17,-9,-19,0);oval(g,-19,0,1.7,2.3,c,.8);break;\n    case 'ribbon':\n      for(const s of [-1,1]){\n        oval(g,s*6,-16,5.7,3.8,c,1.4,-s*.45);\n        line(g,d,2,s*4,-14,s*11,-7);\n      }\n      oval(g,0,-15,3.3,3.3,a,1);break;\n    case 'headband':\n      line(g,d,6,-15,-6,0,-8,15,-6);line(g,c,3,-15,-6,0,-8,15,-6);\n      oval(g,0,-8,3,3,a,1);break;\n    case 'crown':\n      shape(g,d,p=>{p.moveTo(-10,-15);p.lineTo(-8,-24);p.lineTo(0,-28);p.lineTo(8,-24);p.lineTo(10,-15)});\n      line(g,a,2,-12,-17,12,-17);oval(g,0,-21,3,4,c,1);break;\n    case 'hat':\n      shape(g,c,p=>{p.moveTo(-25,-7);p.lineTo(-2,-26);p.lineTo(2,-26);p.lineTo(25,-7);p.quadraticCurveTo(0,-2,-25,-7)});\n      line(g,d,2,-23,-7,23,-7);line(g,a,1.5,-14,-10,-1,-23,11,-11);break;\n  }\n  g.restore();\n}\nfunction weapon(g,h,item){\n  const [c,d,a]=item.colors,k=item.style;\n  g.save();g.translate(h.x,h.y);g.scale(h.sign,1);g.rotate(h.a);\n  if(k==='staff'){\n    line(g,ink,5,-13,0,30,0);line(g,c,3,-13,0,30,0);\n    for(let j=-11;j<=29;j+=8)line(g,d,1.4,j,-1.6,j,1.6);\n  }else if(k==='war_fan'){\n    shape(g,c,p=>{p.moveTo(0,0);p.arc(0,0,24,-1,1)});\n    for(let j=-3;j<=3;j++)line(g,d,1.25,0,0,23*Math.cos(j/3),23*Math.sin(j/3));\n    g.beginPath();g.arc(0,0,20,-1,1);g.strokeStyle=a;g.lineWidth=2;g.stroke();\n  }else{\n    const len=k==='twin_blades'?22:29;\n    line(g,ink,4,-6,0,6,0);line(g,d,2,-6,0,6,0);\n    shape(g,c,p=>{p.moveTo(4,-2.6);\n      if(k==='jian'){p.lineTo(len-5,-2);p.lineTo(len,0);p.lineTo(len-5,2)}\n      else{p.quadraticCurveTo(len-6,-2,len,-7);p.quadraticCurveTo(len-2,2,10,3)}\n      p.lineTo(4,2.6)});\n    line(g,cream,1.1,7,-1,len-6,k==='jian'?-1:-2);\n    oval(g,5,0,1.9,5,a,1.1);oval(g,-6,0,2,2,a,1);\n  }\n  g.restore();\n}\nfunction paintCell(g,r,gear,drawPart){\n  const pal=gear.outfit?.colors||base;\n  const cape=()=>gear.back&&drawPart('back','back',()=>back(g,r,gear.back));\n  const arm=h=>drawPart('outfit',h.sign<0?'leftSleeve':'rightSleeve',()=>sleeve(g,r,h,gear.outfit));\n  const held=(h,part)=>{\n    if(gear.weapon&&(part==='main'||gear.weapon.weaponClass==='twin_blades'))\n      drawPart('weapon',part,()=>weapon(g,h,gear.weapon));\n    oval(g,h.x,h.y+1,3.35,3.4,skin,1.45);\n  };\n  g.lineCap=g.lineJoin='round';\n  if(!r.up)cape();\n  legs(g,r,pal);\n  if(r.behind&&gear.weapon)drawPart('weapon','main',()=>weapon(g,r.main,gear.weapon));\n  if(r.side)arm(r.off);\n  drawPart('outfit','robe',()=>robe(g,r,gear.outfit));\n  if(!r.side)arm(r.off);\n  arm(r.main);\n  if(gear.accessory)drawPart('accessory','accessory',()=>trinket(g,r,gear.accessory));\n  if(r.up)cape();\n  head(g,r);\n  if(gear.headgear)drawPart('headgear','headgear',()=>headwear(g,r,gear.headgear));\n  held(r.off,'off');\n  if(!r.behind)held(r.main,'main');else oval(g,r.main.x,r.main.y+1,3.35,3.4,skin,1.45);\n}\n\n\n\n\nfunction surface(w,h){\n  if(typeof OffscreenCanvas==='function')return new OffscreenCanvas(w,h);\n  const canvas=document.createElement('canvas');\n  canvas.width=w;canvas.height=h;\n  return canvas;\n}\n// Remove edge-connected white only, so enclosed eye and fabric highlights survive.\nfunction keyWhite(canvas,threshold=250){\n  if(!Number.isInteger(threshold)||threshold<1||threshold>255)throw new RangeError('threshold');\n  if(canvas.width%CELL||canvas.height%CELL)throw new RangeError('Expected complete cells');\n  const {width:w,height:h}=canvas,g=canvas.getContext('2d');\n  const image=g.getImageData(0,0,w,h),p=image.data;\n  const queue=new Uint32Array(w*h),seen=new Uint8Array(w*h);\n  let n=0;\n  function visit(i){\n    if(seen[i])return;\n    seen[i]=1;\n    const j=i*4;\n    if(p[j+3]&&(p[j]<threshold||p[j+1]<threshold||p[j+2]<threshold))return;\n    p[j+3]=0;queue[n++]=i;\n  }\n  for(let y=0;y<h;y+=CELL)for(let x=0;x<w;x+=CELL){\n    for(let k=0;k<CELL;k++){\n      visit(y*w+x+k);visit((y+CELL-1)*w+x+k);\n      visit((y+k)*w+x);visit((y+k)*w+x+CELL-1);\n    }\n  }\n  for(let k=0;k<n;k++){\n    const i=queue[k];\n    if(i%w)visit(i-1);\n    if(i%w!==w-1)visit(i+1);\n    if(i>=w)visit(i-w);\n    if(i+w<w*h)visit(i+w);\n  }\n  g.putImageData(image,0,0);\n  return canvas;\n}\nasync function loadSheet(blob,{white=false,threshold=250}={}){\n  if(!(blob instanceof Blob)||blob.type!=='image/png')throw new TypeError('Expected PNG');\n  const bmp=await createImageBitmap(blob);\n  try{\n    if(bmp.width!==WIDTH||bmp.height!==HEIGHT)throw new RangeError('Expected '+WIDTH+' × '+HEIGHT);\n    const c=surface(WIDTH,HEIGHT);\n    c.getContext('2d').drawImage(bmp,0,0);\n    return white?keyWhite(c,threshold):c;\n  }finally{bmp.close()}\n}\nclass AvatarBaker {\n  constructor(sheets=new Map()){\n    this.sheets=new Map(sheets);\n    // Flush vector rasterization in cell-sized batches. A large deferred\n    // display list would otherwise be charged to the first visible blit.\n    this.cell=surface(CELL,CELL).getContext('2d',{willReadFrequently:true});\n    this.serial=0;this.worker=null;this.busy=false;this.failed=false;\n    this.atlas=null;this.job=null;this.spare=null;this.count=0;this.lastMs=0;\n  }\n  schedule(gear){\n    for(const item of Object.values(gear))if(item)for(const name of Object.values(item.sheets)){\n      const image=this.sheets.get(name);\n      if(image?.width!==WIDTH||image.height!==HEIGHT)throw new Error('Missing or invalid sheet '+name);\n    }\n    this.cancel();\n    this.job={gear,serial:++this.serial,index:0,cpu:0};\n  }\n  cancel(){\n    this.job?.bitmap?.close();\n    this.job=null;\n  }\n  dispose(){\n    this.cancel();this.worker?.terminate();this.worker=null;\n    this.atlas?.close?.();this.atlas=this.spare=null;\n  }\n  startWorker(){\n    const fail=()=>{\n      this.failed=true;this.worker?.terminate();this.worker=null;this.busy=false;\n    };\n    try{\n      const w=new Worker(new URL('./BakeWorker.js',import.meta.url),{type:'module'});\n      this.worker=w;\n      w.onerror=e=>{e.preventDefault();fail()};\n      w.onmessageerror=fail;\n      w.onmessage=({data})=>{\n        this.busy=false;\n        if(data.serial!==this.job?.serial){data.bitmap.close();return}\n        this.job.bitmap=data.bitmap;\n        this.job.cpu=data.ms;\n      };\n      if(this.sheets.size){\n        this.busy=true;\n        Promise.all([...this.sheets].map(async ([key,image])=>[key,await createImageBitmap(image)]))\n          .then(list=>{\n            if(this.worker!==w){for(const [,image] of list)image.close();return}\n            w.postMessage({sheets:list},list.map(pair=>pair[1]));\n            this.busy=false;\n          }).catch(fail);\n      }\n    }catch{fail()}\n  }\n  commit(image,ms){\n    if(this.atlas?.close)this.atlas.close();\n    else if(this.atlas)this.spare=this.atlas;\n    this.atlas=image;this.lastMs=ms;this.count++;this.job=null;\n    return true;\n  }\n  pump(budget=1.7){\n    const j=this.job;\n    if(!j)return false;\n    if(j.bitmap)return this.commit(j.bitmap,j.cpu);\n    // Defer swaps to a worker. Explicit flush(), startup and restricted\n    // browsers retain the exact same painter without requiring a worker.\n    if(budget!==Infinity&&!this.failed&&typeof Worker==='function'&&typeof OffscreenCanvas==='function'){\n      if(!this.worker)this.startWorker();\n      if(this.worker){\n        if(!this.busy){\n          this.busy=true;\n          this.worker.postMessage({gear:j.gear,serial:j.serial});\n        }\n        return false;\n      }\n    }\n    if(!j.canvas){\n      j.canvas=this.spare||surface(WIDTH,HEIGHT);this.spare=null;\n      j.atlas=j.canvas.getContext('2d',{willReadFrequently:true});\n    }\n    const start=performance.now(),cols=frames.length,direct=budget===Infinity;\n    do{\n      const col=j.index%cols,row=Math.floor(j.index/cols),{state,frame}=frames[col];\n      const x=col*CELL,y=row*CELL,g=direct?j.atlas:this.cell,gear=j.gear;\n      const r=pose(state,directions[row],frame,gear.weapon?.weaponClass);\n      g.save();\n      try{\n        if(direct)g.translate(x,y);\n        g.clearRect(0,0,CELL,CELL);\n        g.beginPath();g.rect(0,0,CELL,CELL);g.clip();\n        paintCell(g,r,gear,(slot,part,draw)=>{\n          const item=gear[slot],file=item?.sheets[part];\n          g.save();\n          try{\n            if(item)g.translate(item.anchor.x*r.sign,item.anchor.y);\n            if(file)g.drawImage(this.sheets.get(file),x,y,CELL,CELL,0,0,CELL,CELL);\n            else draw();\n          }finally{g.restore()}\n        });\n      }finally{g.restore()}\n      if(!direct)j.atlas.putImageData(g.getImageData(0,0,CELL,CELL),x,y);\n      j.index++;\n    }while(j.index<cols*directions.length&&performance.now()-start<budget);\n    // Force completion here on the worker (or during explicit loading).\n    // Materialize all tiles, including the first atlas before any gameplay.\n    // A single-pixel read leaves deferred tiles in Chromium's display list.\n    if(direct&&j.canvas.transferToImageBitmap){\n      const image=j.canvas.transferToImageBitmap();\n      // Resolve lazy image decoding during initial load, before swapping.\n      if(typeof document!=='undefined'){\n        this.cell.drawImage(image,0,0,CELL,CELL,0,0,CELL,CELL);\n        this.cell.getImageData(0,0,1,1);\n      }\n      this.spare=j.canvas;\n      return this.commit(image,j.cpu+performance.now()-start);\n    }\n    j.cpu+=performance.now()-start;\n    if(j.index<cols*directions.length)return false;\n    return this.commit(j.canvas,j.cpu);\n  }\n}\n\n\n\n\nconst offsets=Object.fromEntries(Object.keys(timing).map(k=>[k,frames.findIndex(f=>f.state===k)]));\nconst cycles=Object.fromEntries(Object.entries(timing).map(([k,t])=>[k,t.reduce((a,b)=>a+b,0)]));\nconst emptyGear=Object.fromEntries(slots.map(s=>[s,null]));\nclass PlayerAvatarController {\n  static async load({catalogURL=new URL('./equipment-catalog.json',import.meta.url),\n    layerURL=new URL('../../assets/player-layers/',import.meta.url),white=false,loadout}={}){\n    const get=async url=>{\n      const response=await fetch(url);\n      if(!response.ok)throw new Error('Avatar file '+url+' '+response.status);\n      return response;\n    };\n    const catalog=validateCatalog(await (await get(catalogURL)).json());\n    const sheets=new Map();\n    for(const item of catalog.items)for(const file of Object.values(item.sheets)){\n      if(!sheets.has(file))sheets.set(file,await loadSheet(await (await get(new URL(file,layerURL))).blob(),{white}));\n    }\n    return new PlayerAvatarController(catalog,{sheets,loadout});\n  }\n  constructor(catalog,{sheets,loadout=emptyGear}={}){\n    this.catalog=validateCatalog(JSON.parse(JSON.stringify(validateCatalog(catalog))));\n    this.baker=new AvatarBaker(sheets);\n    this.state='idle';this.dir='down';this.frame=0;this.time=0;\n    this.setLoadout(loadout);this.flush();\n    if(typeof Worker==='function'&&typeof OffscreenCanvas==='function')this.baker.startWorker();\n  }\n  setLoadout(next){\n    validateLoadout(this.catalog,next);\n    if(this.loadout&&slots.every(k=>next[k]===this.loadout[k]))return false;\n    if(this.displayed&&slots.every(k=>next[k]===this.displayed[k])){\n      this.baker.cancel();this.loadout=this.displayed;\n      return true;\n    }\n    const gear=Object.fromEntries(slots.map(k=>[k,this.catalog.items.find(i=>i.id===next[k])||null]));\n    this.baker.schedule(gear);\n    this.loadout=Object.freeze({...next});\n    return true;\n  }\n  equip(slot,itemId){\n    if(!slots.includes(slot)||typeof itemId!=='string')throw new TypeError('Invalid slot or item');\n    return this.setLoadout({...this.loadout,[slot]:itemId});\n  }\n  unequip(slot){\n    if(!slots.includes(slot))throw new RangeError('Unknown slot');\n    return this.setLoadout({...this.loadout,[slot]:null});\n  }\n  dispose(){this.baker.dispose()}\n  async exportPNG(){\n    this.flush();\n    const image=this.baker.atlas;\n    const c=document.createElement('canvas');\n    c.width=image.width;c.height=image.height;\n    c.getContext('2d').drawImage(image,0,0);\n    return new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(Error('PNG export failed'))));\n  }\n  get pending(){return !!this.baker.job}\n  get stats(){\n    const result=Object.fromEntries(modifiers.map(k=>[k,0]));\n    for(const i of this.catalog.items)if(this.loadout[i.slot]===i.id)\n      for(const k of modifiers)result[k]+=i.stats[k];\n    return result;\n  }\n  flush(){\n    if(this.baker.pump(Infinity))this.displayed=this.loadout;\n  }\n  setState(state,dir=this.dir){\n    if(!Object.hasOwn(timing,state)||!directions.includes(dir))throw new RangeError('Unknown animation');\n    if(this.state!==state){this.frame=0;this.time=0}\n    this.state=state;this.dir=dir;\n  }\n  // Optional authoritative phase for attack timing, held guard and replay.\n  seek(frame){\n    if(!Number.isInteger(frame)||!timing[this.state][frame])throw new RangeError('Invalid frame');\n    this.frame=frame;this.time=0;\n  }\n  update(dt){\n    if(!Number.isFinite(dt)||dt<0)throw new RangeError('Expected seconds');\n    if(this.baker.pump())this.displayed=this.loadout;\n    const seq=timing[this.state];\n    this.time+=dt%cycles[this.state];\n    while(this.time>=seq[this.frame]){\n      this.time-=seq[this.frame];this.frame=(this.frame+1)%seq.length;\n    }\n  }\n  render(ctx,x,y,zoom=1){\n    const col=offsets[this.state]+this.frame;\n    ctx.drawImage(this.baker.atlas,col*CELL,directions.indexOf(this.dir)*CELL,CELL,CELL,\n      x-CELL*zoom/2,y-FOOT*zoom,CELL*zoom,CELL*zoom);\n  }\n}\n\n\n// The owning page transfers copies of PNGs once. This worker never touches the DOM.\nconst workerBaker=new AvatarBaker();\nself.onmessage=({data})=>{\n  if(data.sheets){workerBaker.sheets=new Map(data.sheets);return}\n  const start=performance.now();\n  workerBaker.schedule(data.gear);\n  workerBaker.pump(Infinity);\n  const bitmap=workerBaker.atlas;\n  self.postMessage({serial:data.serial,bitmap,ms:performance.now()-start},[bitmap]);\n};\n"],{type:"text/javascript"}));
+const $=id=>document.getElementById(id), canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d',{alpha:false});
+const catalog={"version":1,"items":[{"id":"jian","name":"Frost Jian","style":"jian","weaponClass":"jian","slot":"weapon","colors":["#c3e6e6","#567184","#f4c679"],"stats":{"attack":0,"guard":0,"maxQi":0,"yang":0,"yin":0,"taiChi":0},"anchor":{"x":0,"y":0},"order":"phase","sheets":{}},{"id":"dao","name":"Ember Dao","style":"dao","weaponClass":"dao","slot":"weapon","colors":["#f8dfb3","#995648","#efab5c"],"stats":{"attack":0,"guard":0,"maxQi":0,"yang":0,"yin":0,"taiChi":0},"anchor":{"x":0,"y":1},"order":"phase","sheets":{}},{"id":"staff","name":"Jade Bamboo","style":"staff","weaponClass":"staff","slot":"weapon","colors":["#a4c497","#53705e","#f5d883"],"stats":{"attack":0,"guard":0,"maxQi":0,"yang":0,"yin":0,"taiChi":0},"anchor":{"x":0,"y":-2},"order":"phase","sheets":{}},{"id":"twin_blades","name":"Moon Twins","style":"twin_blades","weaponClass":"twin_blades","slot":"weapon","colors":["#dbdaed","#675781","#f5bc87"],"stats":{"attack":0,"guard":0,"maxQi":0,"yang":0,"yin":0,"taiChi":0},"anchor":{"x":0,"y":0},"order":"phase","sheets":{}},{"id":"war_fan","name":"Orchid Fan","style":"war_fan","weaponClass":"war_fan","slot":"weapon","colors":["#f5afba","#995578","#fce4be"],"stats":{"attack":0,"guard":0,"maxQi":0,"yang":0,"yin":0,"taiChi":0},"anchor":{"x":0,"y":-1},"order":"phase","sheets":{}},{"id":"robe","name":"River Robe","style":"robe","weaponClass":null,"slot":"outfit","colors":["#99d9cd","#387e83","#ffe2a1"],"stats":{"attack":0,"guard":0,"maxQi":0,"yang":0,"yin":0,"taiChi":0},"anchor":{"x":0,"y":0},"order":"body","sheets":{}},{"id":"hanfu","name":"Peony Hanfu","style":"hanfu","weaponClass":null,"slot":"outfit","colors":["#f6b6b6","#ab5972","#ffe6bb"],"stats":{"attack":0,"guard":0,"maxQi":0,"yang":0,"yin":0,"taiChi":0},"anchor":{"x":0,"y":0},"order":"body","sheets":{}},{"id":"armor","name":"Dusk Armor","style":"armor","weaponClass":null,"slot":"outfit","colors":["#acbadd","#485783","#e2bb7a"],"stats":{"attack":0,"guard":0,"maxQi":0,"yang":0,"yin":0,"taiChi":0},"anchor":{"x":0,"y":0},"order":"body","sheets":{}},{"id":"hairpin","name":"Plum Blossom","style":"hairpin","weaponClass":null,"slot":"headgear","colors":["#f599ac","#8f4965","#ffe4a7"],"stats":{"attack":0,"guard":0,"maxQi":0,"yang":0,"yin":0,"taiChi":0},"anchor":{"x":0,"y":0},"order":"aboveHair","sheets":{}},{"id":"ribbon","name":"Silk Bows","style":"ribbon","weaponClass":null,"slot":"headgear","colors":["#e98580","#a34963","#ffdda0"],"stats":{"attack":0,"guard":0,"maxQi":0,"yang":0,"yin":0,"taiChi":0},"anchor":{"x":0,"y":0},"order":"aboveHair","sheets":{}},{"id":"headband","name":"Azure Band","style":"headband","weaponClass":null,"slot":"headgear","colors":["#89d1d8","#406879","#f5d18e"],"stats":{"attack":0,"guard":0,"maxQi":0,"yang":0,"yin":0,"taiChi":0},"anchor":{"x":0,"y":0},"order":"aboveHair","sheets":{}},{"id":"crown","name":"Scholar Crown","style":"crown","weaponClass":null,"slot":"headgear","colors":["#b0b8d3","#414b72","#f2cc89"],"stats":{"attack":0,"guard":0,"maxQi":0,"yang":0,"yin":0,"taiChi":0},"anchor":{"x":0,"y":0},"order":"aboveHair","sheets":{}},{"id":"hat","name":"Reed Hat","style":"hat","weaponClass":null,"slot":"headgear","colors":["#eac38e","#996547","#fff1c3"],"stats":{"attack":0,"guard":0,"maxQi":0,"yang":0,"yin":0,"taiChi":0},"anchor":{"x":0,"y":0},"order":"aboveHair","sheets":{}},{"id":"cloak","name":"Cloud Cape","style":"cloak","weaponClass":null,"slot":"back","colors":["#9fa8de","#526095","#f3d4a4"],"stats":{"attack":0,"guard":0,"maxQi":0,"yang":0,"yin":0,"taiChi":0},"anchor":{"x":0,"y":0},"order":"direction","sheets":{}},{"id":"scabbard","name":"Night Sheath","style":"scabbard","weaponClass":null,"slot":"back","colors":["#607496","#394361","#e9c67b"],"stats":{"attack":0,"guard":0,"maxQi":0,"yang":0,"yin":0,"taiChi":0},"anchor":{"x":0,"y":0},"order":"direction","sheets":{}},{"id":"gourd","name":"Amber Gourd","style":"gourd","weaponClass":null,"slot":"back","colors":["#dd985f","#934842","#ffd98e"],"stats":{"attack":0,"guard":0,"maxQi":0,"yang":0,"yin":0,"taiChi":0},"anchor":{"x":0,"y":0},"order":"direction","sheets":{}},{"id":"sash","name":"Vermilion Silk","style":"sash","weaponClass":null,"slot":"back","colors":["#ee9582","#a84757","#f9dea4"],"stats":{"attack":0,"guard":0,"maxQi":0,"yang":0,"yin":0,"taiChi":0},"anchor":{"x":0,"y":0},"order":"direction","sheets":{}},{"id":"jade","name":"Jade Knot","style":"jade","weaponClass":null,"slot":"accessory","colors":["#85dac1","#408372","#ffdf9d"],"stats":{"attack":0,"guard":0,"maxQi":0,"yang":0,"yin":0,"taiChi":0},"anchor":{"x":0,"y":0},"order":"aboveRobe","sheets":{}},{"id":"tassel","name":"Silk Tassel","style":"tassel","weaponClass":null,"slot":"accessory","colors":["#fb9482","#9a4864","#ffdb92"],"stats":{"attack":0,"guard":0,"maxQi":0,"yang":0,"yin":0,"taiChi":0},"anchor":{"x":0,"y":0},"order":"aboveRobe","sheets":{}},{"id":"bracers","name":"Sun Bracers","style":"bracers","weaponClass":null,"slot":"accessory","colors":["#e2b475","#925554","#ffe7a3"],"stats":{"attack":0,"guard":0,"maxQi":0,"yang":0,"yin":0,"taiChi":0},"anchor":{"x":0,"y":0},"order":"aboveRobe","sheets":{}}]};
+const presets={
+  'Jade':['jian','robe','hairpin','sash','jade'],
+  'Peach':['war_fan','hanfu','ribbon','cloak','tassel'],
+  'Dusk':['twin_blades','armor','crown','scabbard','bracers']
+};
+const asGear=list=>Object.fromEntries(slots.map((s,i)=>[s,list[i]]));
+let player=new PlayerAvatarController(catalog,{loadout:asGear(presets.Jade)});
+let playing=true,zoom=3,last=0,then=0,count=0,work=0;
+const imported=new Map(),pick={};
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+function buttons(id,values,onSelect){
+  $(id).replaceChildren();
+  for(const name of values){
+    const b=document.createElement('button');b.textContent=name;b.onclick=()=>onSelect(name);$(id).append(b);
+  }
+}
+function active(id,test){
+  [...$(id).children].forEach((b,i)=>b.setAttribute('aria-pressed',String(test(b.textContent,i))));
+}
+function sync(){
+  const outfit=player.catalog.items.find(i=>i.id===player.loadout.outfit);
+  $('title').textContent=outfit?.name||'Travel clothes';
+  $('direction').textContent=player.dir+' / '+player.state;
+  $('play').textContent=playing?'Pause':'Play';
+  active('dirs',n=>n===cap(player.dir));active('states',n=>n===cap(player.state));
+  active('zoom',n=>n===zoom+'×');
+  active('looks',n=>slots.every((s,i)=>player.loadout[s]===presets[n][i]));
+  if($('timeline').childElementCount!==timing[player.state].length){
+    buttons('timeline',timing[player.state].map((_,i)=>String(i+1)),n=>step(+n-1));
+    for(const b of $('timeline').children){
+      b.setAttribute('aria-label','Frame '+b.textContent);b.style.color='transparent';b.style.overflow='hidden';
+    }
+  }
+  active('timeline',(_,i)=>i===player.frame);
+  for(const slot of slots){
+    const item=player.catalog.items.find(i=>i.id===player.loadout[slot]);
+    pick[slot].value=item?.id||'';
+    pick[slot].nextSibling.style.background=item?'linear-gradient(135deg,'+item.colors.join(',')+')':'transparent';
+  }
+}
+for(const slot of slots){
+  const label=document.createElement('label'),s=pick[slot]=document.createElement('select');
+  label.append(cap(slot),s,document.createElement('i'));$('items').append(label);
+  s.add(new Option('None',''));
+  for(const item of catalog.items.filter(i=>i.slot===slot))s.add(new Option(item.name,item.id));
+  s.onchange=()=>{if(s.value)player.equip(slot,s.value);else player.unequip(slot);sync()};
+  for(const part of parts[slot])$('part').add(new Option(slot+' / '+part,slot+':'+part));
+}
+$('file').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  e.target.value='';
+  try{
+    const [slot,part]=$('part').value.split(':'),id=player.loadout[slot];
+    if(!id)throw Error('Equip the slot first.');
+    const data=structuredClone(player.catalog),name=id+'_'+part+'.png';
+    const image=await loadSheet(f,{white:$('key').checked});
+    data.items.find(i=>i.id===id).sheets[part]=name;
+    validateCatalog(data);
+    imported.set(name,image);
+    const next=new PlayerAvatarController(data,{sheets:imported,loadout:player.loadout});
+    next.setState(player.state,player.dir);player.dispose();player=next;sync();$('status').textContent='Loaded '+name;
+  }catch(err){$('status').textContent=err.message}
+};
+function step(n){playing=false;player.seek((n+timing[player.state].length)%timing[player.state].length);sync()}
+buttons('looks',Object.keys(presets),n=>{player.setLoadout(asGear(presets[n]));sync()});
+buttons('states',Object.keys(timing).map(cap),n=>{player.setState(n.toLowerCase());sync()});
+buttons('dirs',directions.map(cap),n=>{player.setState(player.state,n.toLowerCase());sync()});
+buttons('zoom',['1×','3×'],n=>{zoom=parseInt(n);sync()});
+$('next').onclick=()=>step(player.frame+1);$('prev').onclick=()=>step(player.frame-1);
+$('play').onclick=()=>{playing=!playing;sync()};
+$('reset').onclick=()=>{
+  if(imported.size){imported.clear();player.dispose();player=new PlayerAvatarController(catalog,{loadout:asGear(presets.Jade)})}
+  else player.setLoadout(asGear(presets.Jade));
+  player.setState('idle','down');zoom=3;playing=true;$('status').textContent='';sync();
+};
+$('save').onclick=async()=>{
+  player.flush();
+  const a=document.createElement('a'),blob=await player.exportPNG();
+  a.href=URL.createObjectURL(blob);a.download='yuttapop-atlas.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+};
+// The courtyard is a preview backdrop only. It is never part of the exported atlas.
+const bg=surface(1280,720),b=bg.getContext('2d');
+const sky=b.createLinearGradient(0,0,0,650);
+sky.addColorStop(0,'#c3ded4');sky.addColorStop(.55,'#fff0cd');sky.addColorStop(1,'#c1cfc3');
+b.fillStyle=sky;b.fillRect(0,0,1280,720);oval(b,789,170,72,72,'#ffedbe',0);
+for(let j=0;j<3;j++){
+  b.fillStyle=['#b4cfc4','#89b3a7','#618f84'][j];b.beginPath();b.moveTo(0,480);
+  for(let x=0;x<=1280;x+=4){
+    const y=215+j*65+55*Math.sin(x/87+j*4)+18*Math.cos(x/18)+7*Math.cos(x/9)+2*Math.cos(x/3);
+    b.lineTo(x,y);
+  }
+  b.lineTo(1280,500);b.fill();
+}
+b.fillStyle='#bed8c7';b.fillRect(0,403,1280,317);
+for(let i=0;i<90;i++){
+  const y=412+i*2.5,x=(i*179)%1280;line(b,'#f9f4cf88',1.6,x,y,x+16+i%40,y);
+}
+for(const [x,y,k] of [[365,337,1],[926,367,.7]]){
+  b.save();b.translate(x,y);b.scale(k,k);
+  for(let i=0;i<4;i++){
+    const w=49-i*7;b.fillStyle='#54796e';b.fillRect(-w*.55,-24,w*1.1,43);
+    for(let u=-1;u<=1;u++)line(b,'#ffd897',5,u*11,-6,u*11,5);
+    shape(b,'#3e645c',p=>{p.moveTo(-w,-15);p.quadraticCurveTo(-w,-5,0,-36);p.quadraticCurveTo(w,-5,w,-15);p.lineTo(w-7,-6);p.lineTo(-w+7,-6)},0);
+    b.translate(0,-27);
+  }
+  line(b,'#456759',3,0,0,0,-28);b.restore();
+}
+oval(b,640,525,314,70,'#87ab9e',0);
+oval(b,640,503,279,72,'#778e80',0);oval(b,640,492,279,72,'#f7e7bf',0);
+oval(b,640,492,268,66,'#ac9361',0);oval(b,640,492,264,64,'#ebd8ae',0);
+oval(b,640,492,174,43,'#d1b983',0);oval(b,640,492,170,41,'#efdfbb',0);
+for(let i=0;i<55;i++)oval(b,i*147%1280,100+i*49%465,5,2.5,'#fff0dfb0',0,i*.7);
+sync();
+function tick(now){
+  const dt=last?(now-last)/1000:0;last=now;
+  const t=performance.now(),frame=player.frame;
+  player.update(playing?dt:0);
+  ctx.drawImage(bg,0,0);
+  const y=zoom===3?492:422;
+  oval(ctx,640,y,16*zoom,4*zoom,'#503c373b',0);
+  player.render(ctx,640,y,zoom);
+  work+=performance.now()-t;count++;
+  if(frame!==player.frame)active('timeline',(_,i)=>i===player.frame);
+  if(now-then>=500){
+    $('bake').textContent=player.baker.lastMs.toFixed(2)+' ms';
+    $('draw').textContent=(work/count).toFixed(2)+' ms';
+    $('interval').textContent=((now-then)/count).toFixed(2)+' ms';
+    $('fps').textContent=(1000*count/(now-then)).toFixed(1)+' FPS';
+    work=count=0;then=now;
+  }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+</script>
+</html>

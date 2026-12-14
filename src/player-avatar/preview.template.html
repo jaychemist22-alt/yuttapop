@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Silk &amp; Steel · Yuttapop</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#ebe8dc;color:#263e39;font:14px system-ui,sans-serif}
+main{max-width:1440px;margin:auto;padding:0 4vw 24px}header,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{padding:22px 0}.mark{display:flex;align-items:center;gap:14px}.seal{background:#aa4837;color:#fff7df;border-radius:10px 4px;padding:9px;font:26px Georgia;box-shadow:inset 0 0 0 3px #aa4837,inset 0 0 0 4px #ffffff77}
+h1,h2,p{margin:0}h1,h2{font:normal 30px Georgia,serif}h2{font-size:25px}small,legend,.cap{font-size:10px;font-weight:700;letter-spacing:1.7px;text-transform:uppercase;color:#646854}
+button,select{border:1px solid #cfcebe;background:#fffdf6;color:#284039;border-radius:7px;padding:9px 12px;font:inherit;cursor:pointer;min-width:0}
+button:hover,select:hover{border-color:#a87440}button[aria-pressed=true],.primary{color:#fff9df;background:#245247;border-color:#245247}
+section{display:grid;grid-template-columns:minmax(0,1fr) 342px;box-shadow:0 14px 45px #343b3120;border-radius:18px;overflow:hidden;background:#fbfaf3}
+.stage{position:relative;min-height:602px;background:#e8ddbd;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.top,.bottom{position:absolute;left:5%;right:5%}.top{top:5%}.bottom{bottom:5%}
+.top p{font:italic 26px Georgia,serif;margin-top:4px}.bottom .row{justify-content:center;flex-wrap:wrap;gap:6px}
+.bottom button{background:#fffdf0e8}.bottom [aria-pressed=true]{background:#245247}
+#timeline{display:flex;gap:4px;justify-content:center;margin:12px 0}
+#timeline button{height:7px;width:30px;padding:0;border:0}
+aside{padding:24px;display:flex;flex-direction:column;gap:15px}
+fieldset{border:0;margin:0;padding:0}legend{margin-bottom:9px}
+.group{display:flex;gap:4px}.group button{flex:1;padding:8px}
+#items label{display:grid;grid-template-columns:79px 1fr 19px;align-items:center;gap:6px;margin-bottom:9px;font-size:13px}
+i{height:22px;border-radius:5px;border:1px solid #48382822}
+#items select{width:100%}.rule{border-top:1px solid #ddd9ca;padding-top:15px}
+#status{min-height:18px;font-size:12px;color:#8e422b}
+footer{flex-wrap:wrap;padding:18px 0;font:13px ui-monospace,monospace}footer b{color:#245247}
+summary{cursor:pointer}details label{display:block;margin:8px 0}input[type=file]{width:100%;font-size:12px}
+@media(max-width:850px){section{grid-template-columns:1fr}.stage{min-height:520px}.top p{font-size:20px}.bottom button{padding:7px;font-size:12px}aside{padding:18px}header small{letter-spacing:1px}h1{font-size:24px}header>.cap{display:none}}
+</style>
+<main>
+<header><div class="mark"><span class="seal">羽</span><div><small>Yuttapop · Character studio</small><h1>Silk &amp; Steel</h1></div></div><span class="cap">Paper doll &nbsp; / &nbsp; 128 × 128</span></header>
+<section>
+<div class="stage">
+<canvas width="1280" height="720" aria-label="Animated equipped character"></canvas>
+<div class="top row"><div><small id="direction"></small><p id="title"></p></div><div class="group" id="zoom"></div></div>
+<div class="bottom"><div class="row" id="states"></div><div id="timeline"></div>
+<div class="row"><button id="prev" aria-label="Previous frame">‹</button><button id="play">Pause</button><button id="next" aria-label="Next frame">›</button><button id="save">Export atlas ↓</button></div></div>
+</div>
+<aside>
+<div class="row"><h2>Wardrobe</h2><button id="reset">Reset</button></div>
+<fieldset><legend>Looks</legend><div class="group" id="looks"></div></fieldset>
+<div id="items"></div>
+<fieldset class="rule"><legend>Facing</legend><div id="dirs" class="group"></div></fieldset>
+<details class="rule"><summary>Try a PNG layer</summary>
+<label>Replace part <select id="part"></select></label>
+<label><input type="checkbox" id="key"> Remove solid white background</label>
+<input type="file" id="file" accept="image/png">
+<p>3584 × 512 px · Replaces the selected item's part until reset.</p></details>
+<div id="status" role="status"></div>
+</aside>
+</section>
+<footer><span>Bake CPU <b id="bake"></b></span><span>Draw CPU <b id="draw"></b></span><span>Frame interval <b id="interval"></b></span><span id="fps"></span></footer>
+</main>
+<script type="module">
+/* MODULES */
+const $=id=>document.getElementById(id), canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d',{alpha:false});
+const catalog=/* CATALOG */;
+const presets={
+  'Jade':['jian','robe','hairpin','sash','jade'],
+  'Peach':['war_fan','hanfu','ribbon','cloak','tassel'],
+  'Dusk':['twin_blades','armor','crown','scabbard','bracers']
+};
+const asGear=list=>Object.fromEntries(slots.map((s,i)=>[s,list[i]]));
+let player=new PlayerAvatarController(catalog,{loadout:asGear(presets.Jade)});
+let playing=true,zoom=3,last=0,then=0,count=0,work=0;
+const imported=new Map(),pick={};
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+function buttons(id,values,onSelect){
+  $(id).replaceChildren();
+  for(const name of values){
+    const b=document.createElement('button');b.textContent=name;b.onclick=()=>onSelect(name);$(id).append(b);
+  }
+}
+function active(id,test){
+  [...$(id).children].forEach((b,i)=>b.setAttribute('aria-pressed',String(test(b.textContent,i))));
+}
+function sync(){
+  const outfit=player.catalog.items.find(i=>i.id===player.loadout.outfit);
+  $('title').textContent=outfit?.name||'Travel clothes';
+  $('direction').textContent=player.dir+' / '+player.state;
+  $('play').textContent=playing?'Pause':'Play';
+  active('dirs',n=>n===cap(player.dir));active('states',n=>n===cap(player.state));
+  active('zoom',n=>n===zoom+'×');
+  active('looks',n=>slots.every((s,i)=>player.loadout[s]===presets[n][i]));
+  if($('timeline').childElementCount!==timing[player.state].length){
+    buttons('timeline',timing[player.state].map((_,i)=>String(i+1)),n=>step(+n-1));
+    for(const b of $('timeline').children){
+      b.setAttribute('aria-label','Frame '+b.textContent);b.style.color='transparent';b.style.overflow='hidden';
+    }
+  }
+  active('timeline',(_,i)=>i===player.frame);
+  for(const slot of slots){
+    const item=player.catalog.items.find(i=>i.id===player.loadout[slot]);
+    pick[slot].value=item?.id||'';
+    pick[slot].nextSibling.style.background=item?'linear-gradient(135deg,'+item.colors.join(',')+')':'transparent';
+  }
+}
+for(const slot of slots){
+  const label=document.createElement('label'),s=pick[slot]=document.createElement('select');
+  label.append(cap(slot),s,document.createElement('i'));$('items').append(label);
+  s.add(new Option('None',''));
+  for(const item of catalog.items.filter(i=>i.slot===slot))s.add(new Option(item.name,item.id));
+  s.onchange=()=>{if(s.value)player.equip(slot,s.value);else player.unequip(slot);sync()};
+  for(const part of parts[slot])$('part').add(new Option(slot+' / '+part,slot+':'+part));
+}
+$('file').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  e.target.value='';
+  try{
+    const [slot,part]=$('part').value.split(':'),id=player.loadout[slot];
+    if(!id)throw Error('Equip the slot first.');
+    const data=structuredClone(player.catalog),name=id+'_'+part+'.png';
+    const image=await loadSheet(f,{white:$('key').checked});
+    data.items.find(i=>i.id===id).sheets[part]=name;
+    validateCatalog(data);
+    imported.set(name,image);
+    const next=new PlayerAvatarController(data,{sheets:imported,loadout:player.loadout});
+    next.setState(player.state,player.dir);player.dispose();player=next;sync();$('status').textContent='Loaded '+name;
+  }catch(err){$('status').textContent=err.message}
+};
+function step(n){playing=false;player.seek((n+timing[player.state].length)%timing[player.state].length);sync()}
+buttons('looks',Object.keys(presets),n=>{player.setLoadout(asGear(presets[n]));sync()});
+buttons('states',Object.keys(timing).map(cap),n=>{player.setState(n.toLowerCase());sync()});
+buttons('dirs',directions.map(cap),n=>{player.setState(player.state,n.toLowerCase());sync()});
+buttons('zoom',['1×','3×'],n=>{zoom=parseInt(n);sync()});
+$('next').onclick=()=>step(player.frame+1);$('prev').onclick=()=>step(player.frame-1);
+$('play').onclick=()=>{playing=!playing;sync()};
+$('reset').onclick=()=>{
+  if(imported.size){imported.clear();player.dispose();player=new PlayerAvatarController(catalog,{loadout:asGear(presets.Jade)})}
+  else player.setLoadout(asGear(presets.Jade));
+  player.setState('idle','down');zoom=3;playing=true;$('status').textContent='';sync();
+};
+$('save').onclick=async()=>{
+  player.flush();
+  const a=document.createElement('a'),blob=await player.exportPNG();
+  a.href=URL.createObjectURL(blob);a.download='yuttapop-atlas.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+};
+// The courtyard is a preview backdrop only. It is never part of the exported atlas.
+const bg=surface(1280,720),b=bg.getContext('2d');
+const sky=b.createLinearGradient(0,0,0,650);
+sky.addColorStop(0,'#c3ded4');sky.addColorStop(.55,'#fff0cd');sky.addColorStop(1,'#c1cfc3');
+b.fillStyle=sky;b.fillRect(0,0,1280,720);oval(b,789,170,72,72,'#ffedbe',0);
+for(let j=0;j<3;j++){
+  b.fillStyle=['#b4cfc4','#89b3a7','#618f84'][j];b.beginPath();b.moveTo(0,480);
+  for(let x=0;x<=1280;x+=4){
+    const y=215+j*65+55*Math.sin(x/87+j*4)+18*Math.cos(x/18)+7*Math.cos(x/9)+2*Math.cos(x/3);
+    b.lineTo(x,y);
+  }
+  b.lineTo(1280,500);b.fill();
+}
+b.fillStyle='#bed8c7';b.fillRect(0,403,1280,317);
+for(let i=0;i<90;i++){
+  const y=412+i*2.5,x=(i*179)%1280;line(b,'#f9f4cf88',1.6,x,y,x+16+i%40,y);
+}
+for(const [x,y,k] of [[365,337,1],[926,367,.7]]){
+  b.save();b.translate(x,y);b.scale(k,k);
+  for(let i=0;i<4;i++){
+    const w=49-i*7;b.fillStyle='#54796e';b.fillRect(-w*.55,-24,w*1.1,43);
+    for(let u=-1;u<=1;u++)line(b,'#ffd897',5,u*11,-6,u*11,5);
+    shape(b,'#3e645c',p=>{p.moveTo(-w,-15);p.quadraticCurveTo(-w,-5,0,-36);p.quadraticCurveTo(w,-5,w,-15);p.lineTo(w-7,-6);p.lineTo(-w+7,-6)},0);
+    b.translate(0,-27);
+  }
+  line(b,'#456759',3,0,0,0,-28);b.restore();
+}
+oval(b,640,525,314,70,'#87ab9e',0);
+oval(b,640,503,279,72,'#778e80',0);oval(b,640,492,279,72,'#f7e7bf',0);
+oval(b,640,492,268,66,'#ac9361',0);oval(b,640,492,264,64,'#ebd8ae',0);
+oval(b,640,492,174,43,'#d1b983',0);oval(b,640,492,170,41,'#efdfbb',0);
+for(let i=0;i<55;i++)oval(b,i*147%1280,100+i*49%465,5,2.5,'#fff0dfb0',0,i*.7);
+sync();
+function tick(now){
+  const dt=last?(now-last)/1000:0;last=now;
+  const t=performance.now(),frame=player.frame;
+  player.update(playing?dt:0);
+  ctx.drawImage(bg,0,0);
+  const y=zoom===3?492:422;
+  oval(ctx,640,y,16*zoom,4*zoom,'#503c373b',0);
+  player.render(ctx,640,y,zoom);
+  work+=performance.now()-t;count++;
+  if(frame!==player.frame)active('timeline',(_,i)=>i===player.frame);
+  if(now-then>=500){
+    $('bake').textContent=player.baker.lastMs.toFixed(2)+' ms';
+    $('draw').textContent=(work/count).toFixed(2)+' ms';
+    $('interval').textContent=((now-then)/count).toFixed(2)+' ms';
+    $('fps').textContent=(1000*count/(now-then)).toFixed(1)+' FPS';
+    work=count=0;then=now;
+  }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+</script>
+</html>
