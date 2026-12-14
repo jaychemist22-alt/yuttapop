@@ -57,6 +57,25 @@ async function run(){
   }
   if(war)assert.equal(sample.bots,59);
  }
+ if(process.env.PORTRAITS91){
+  const art=await browser.newPage({viewport:{width:1280,height:720}});
+  art.on('pageerror',e=>errors.push(e.stack));
+  await art.setContent(html0.replace("\n}\n</script>","\nwindow.sheet91=("+sheet91.toString()+");\n}\n</script>"));
+  const {image,rig,count}=await art.evaluate(()=>sheet91());
+  console.log('Portrait cells',count,'2B',rig);
+  fs.writeFileSync(process.env.PORTRAITS91,Buffer.from(image.split(',')[1],'base64'));
+  assert.equal(count,40);
+  for(const [width,height] of [[1280,720],[390,844],[844,390]]){
+   await live.setViewportSize({width,height});
+   await live.waitForTimeout(400);
+   const bad=await live.evaluate(()=>[...document.querySelectorAll('#mm,#realm,#zn,#hudAct>button,#bP,#bQ,#bW')].filter(el=>{
+    const b=el.getBoundingClientRect();
+    return b.width&&b.height&&(b.left< -1||b.right>innerWidth+1||b.top< -1||b.bottom>innerHeight+1||
+      el.scrollWidth>el.clientWidth+2&&getComputedStyle(el).overflowX==='visible');
+   }).map(el=>el.id));
+   console.log(width,height,'HUD bounds',bad);
+  }
+ }
  assert.deepEqual(errors,[]);
  for(const r of result.perf)assert(r.gen<12&&r.terrain<12&&r.frame<12&&r.p95<12,JSON.stringify(r));
  }finally{await browser.close()}
@@ -195,9 +214,37 @@ function check(){
    if(i>=25){frames.push(done-draw);total.push(done-now)}
   }
   ok(ZID===id&&(!war||WAR84.isActive()&&fighters.length===60),'match changed '+ZID);
-  perf.push({id,size,count,gen:mean(gen),terrain:mean(terrain),frame:mean(frames),p95:percentile(frames),total:mean(total),total95:percentile(total)});
+  perf.push({id,size,count,gen:mean(gen),terrain:mean(terrain),frame:mean(frames),p95:percentile(frames),max:Math.max(...frames),overBudget:frames.filter(ms=>ms>=12).length,total:mean(total),total95:percentile(total),totalMax:Math.max(...total)});
   if(war){WAR84.endMatch('cancel');ok(ZID==='sect_cloud','war exit')}
  }
  return {rows,perf};
 }
 run().catch(e=>{console.error(e);process.exitCode=1});
+
+function sheet91(){
+ const keys=Object.keys(SCH).slice(0,8);
+ keys.push('Luo Feng','2B');
+ const sheet=document.createElement('canvas'),g=sheet.getContext('2d');
+ sheet.width=1000;sheet.height=8*192;
+ g.fillStyle='#ebeff4';g.fillRect(0,0,sheet.width,sheet.height);
+ const prev=ctx,mode=RIG2B.getMode();
+ let count=0,rig='not loaded';
+ try{
+  ctx=g;
+  for(const [i,key] of keys.entries()){
+   const scKey=i<8?key:'cloud',school=SCH[scKey];
+   const f=mkF({sc:scKey,set:0,robe:school.robe,sash:school.sash,wep:school.sets[0].wep,gd:i%2?'f':'m'});
+   if(i===8)Object.assign(f,{lfPlay:true,lfSet:'human'});
+   if(i===9){RIG2B.setMode('2B');rig=RIG2B.headPart(f)?'loaded':'fallback';}
+   for(let j=0;j<4;j++){
+    Object.assign(f,{face:j===1?-1:1,fa:[PI/2,PI,-PI/2,0][j],moving:j===1||j===2,walk:j===1?PI/2:-PI/2,parry:j===3,atkDur:.4,atkT:j===3?.25:0,swingT:.15,swing:0});
+    g.save();g.translate(i%5*200,Math.floor(i/5)*768+j*192);
+    g.beginPath();g.rect(0,0,200,192);g.clip();
+    g.fillStyle='#364054';g.font='13px sans-serif';g.fillText(key+(i===9?' '+rig:''),6,15);
+    g.translate(100,177);g.scale(2.55,2.55);g.lineJoin=g.lineCap='round';
+    drawBody(f,0,false,f.face);g.restore();count++;
+   }
+  }
+ }finally{ctx=prev;RIG2B.setMode(mode)}
+ return {image:sheet.toDataURL(),count,rig};
+}

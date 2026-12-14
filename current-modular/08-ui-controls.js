@@ -140,7 +140,7 @@ function drawMM(){const W=mm.width,H=mm.height,k=W/WW;mmc.imageSmoothingEnabled=
  if(Z.t==='sect'){mmc.strokeStyle=SAFEON?'#8be7f3':'#ff9a8a';mmc.lineWidth=2;mmc.strokeRect(SX*k,SY*k,SW*k,SH*k)}mmGates(k);
  drawMMFog(W,H,k);
  for(const f of fighters){if(f.dead||(!f.isP&&f._vp!==2))continue;mmc.fillStyle=dotCol(f);mmc.beginPath();mmc.arc(f.x*k,f.y*k,f.isP?5:3.5,0,TAU);mmc.fill();if(f.isP){mmc.strokeStyle='#000';mmc.lineWidth=1.5;mmc.stroke()}}
- const vw=innerWidth/scale,vh=innerHeight/scale;mmc.strokeStyle='rgba(255,255,255,.7)';mmc.lineWidth=1.5;mmc.strokeRect((camX-vw/2)*k,(camY-vh/2)*k,vw*k,vh*k)}
+ const ms=leg90()?scale:cameraScale91(),vw=innerWidth/ms,vh=innerHeight/ms;mmc.strokeStyle='rgba(255,255,255,.7)';mmc.lineWidth=1.5;mmc.strokeRect((camX-vw/2)*k,(camY-vh/2)*k,vw*k,vh*k)}
 
 /* ---------- flow & live school costume preview (1.7: the real chibi body, drawn by swapping ctx) ---------- */
 function renderAvatar(canvas,key,mode,gd){

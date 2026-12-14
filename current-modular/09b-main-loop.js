@@ -516,7 +516,7 @@ resize();
 let next91=0;
 requestAnimationFrame(t=>{last=t;requestAnimationFrame(function loop(ts){requestAnimationFrame(loop);
  if(!leg90()){
-  if(ts+0.5<next91)return;
+  if(ts+0.5<next91&&ts-last<16)return;
   next91=(next91&&ts-next91<16?next91:ts)+1000/60;
  }
  let dt=Math.min(.05,(ts-last)/1000||0);last=ts;

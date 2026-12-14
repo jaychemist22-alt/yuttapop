@@ -321,3 +321,25 @@ function m87_hudPolish(K) {
  };
 }
 /* ==== [Claude 8.7] END 08f-merge ==== */
+
+// Keep short controls tappable and constrain long Thai/English labels.
+if(!leg90()&&typeof document!=='undefined'&&document.head){
+ const style91=document.createElement('style');
+ style91.textContent=`
+ body.hud70 :is(#realm,#zone,#zn,#board li,#hudAct>button,#hudTopCenter>div){
+   min-width:0;max-width:100%;box-sizing:border-box;white-space:nowrap;
+   overflow:hidden;text-overflow:ellipsis;
+ }
+ body.hud70 :is(#mm,#hudAct button,#bP,#bQ,#bW){touch-action:none;pointer-events:auto}
+ body.hud70 #mm{cursor:pointer}
+ @media(max-width:600px){
+  body.hud70.pc:not(.uiedit) #pad{
+    display:grid!important;grid-template-columns:repeat(5,52px);
+    width:max-content!important;gap:4px;justify-content:center;
+  }
+  body.hud70 #hudAct{gap:3px;max-width:calc(100vw - 20px)}
+  body.hud70 #hudAct>button{font-size:clamp(10px,3vw,13px);padding-inline:5px}
+  body.hud70 #realm{font-size:11px;line-height:1.45}
+ }`;
+ document.head.appendChild(style91);
+}

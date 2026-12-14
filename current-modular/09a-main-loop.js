@@ -68,8 +68,15 @@ addEventListener('keydown',e=>{
  else if(k==='q'){const i=nextSet(P);if(i>=0)switchSet(P,i)}else if(k==='m')toggleMed();else if(k==='g')toggleAB();else if(k==='b'||k==='tab')openSkills();
 });
 addEventListener('blur',()=>clearInput());
-cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')mouseW={x:camX+(e.clientX-innerWidth/2)/scale,y:camY+(e.clientY-innerHeight/2)/scale}});
-cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&state==='play'){if(e.button===0)mouseAtk=true;else if(e.button===2)mouseParry=true}});
+let speedZoom91=0;
+function cameraScale91(){return scale*(1+zoomK+(leg90()?0:speedZoom91))}
+function mouseAim91(e){
+ const s=leg90()?scale:cameraScale91();
+ mouseW={x:camX+(e.clientX-innerWidth/2)/s,y:camY+(e.clientY-innerHeight/2)/s};
+}
+cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')mouseAim91(e)});
+cv.addEventListener('pointercancel',e=>{if(!leg90()&&e.pointerType==='mouse')mouseAtk=mouseParry=false});
+cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&state==='play'){if(!leg90())mouseAim91(e);if(e.button===0)mouseAtk=true;else if(e.button===2)mouseParry=true}});
 addEventListener('pointerup',e=>{if(e.pointerType==='mouse'){if(e.button===2)mouseParry=false;else mouseAtk=false}});
 cv.addEventListener('mousedown',e=>{if(e.button===2&&state==='play')mouseParry=true});
 sz.addEventListener('pointerdown',e=>{if(stick.id!==null||state!=='play')return;e.preventDefault();stick.id=e.pointerId;try{sz.setPointerCapture(e.pointerId)}catch(_){}
@@ -162,8 +169,13 @@ function update(dt){
  if(P){const fr=P.dead?0:P.hp/P.mhp;if(fr>=hpLag){hpLag=fr;hpLagT=0}else{hpLagT+=dt;if(hpLagT>.35)hpLag=Math.max(fr,hpLag-dt*.7)}}
  if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').style.opacity=0}
  let tx,ty;if(P&&state==='play'){tx=P.x;ty=P.y-10}else{tx=SP.x+300+Math.cos(gt*.07)*900;ty=SP.y+Math.sin(gt*.05)*700}
- const k=Math.min(1,dt*(P?7:1.5));camX+=(tx-camX)*k;camY+=(ty-camY)*k;
- const vw=innerWidth/scale,vh=innerHeight/scale;camX=vw<WW?clamp(camX,vw/2,WW-vw/2):WW/2;camY=vh<WH?clamp(camY,vh/2,WH-vh/2):WH/2;
+ if(!leg90()){
+  const target=P&&state==='play'&&!P.dead?(P.dashT>0?-.055:P.qgRun&&P.moving?-.032:0):0;
+  speedZoom91+=(target-speedZoom91)*(1-Math.exp(-dt*8));
+  if(Math.abs(speedZoom91-target)<.0003)speedZoom91=target;
+ }
+ const k=leg90()?Math.min(1,dt*(P?7:1.5)):1-Math.exp(-dt*(P?8.5:1.5));camX+=(tx-camX)*k;camY+=(ty-camY)*k;
+ const viewScale=leg90()?scale:cameraScale91(),vw=innerWidth/viewScale,vh=innerHeight/viewScale;camX=vw<WW?clamp(camX,vw/2,WW-vw/2):WW/2;camY=vh<WH?clamp(camY,vh/2,WH-vh/2):WH/2;
  if(P&&state==='play'){uiT-=dt;if(uiT<=0){uiT=.5;updBoard();updTod()}saveT+=dt;if(saveT>10){saveT=0;save()}}
 }
 function resize(){const w=innerWidth,h=innerHeight;

@@ -1,10 +1,10 @@
 {
   "version": "v9.1",
-  "updatedAt": "2026-12-14T15:35:16.162Z",
+  "updatedAt": "2026-12-14T15:41:08.941Z",
   "playUrl": "https://jaychemist22-alt.github.io/yuttapop/v91/",
-  "playVersion": "v9.1-compact",
+  "playVersion": "v9.1-pastel",
   "singleHtml": "index.html",
   "modularFolder": "current-modular",
   "has08fMerged": false,
-  "notes": "แผนที่ 128/112 ช่อง ถนนสัตว์ขี่และระบบคัดวัตถุตามกรอบกล้อง · ทดสอบก่อนรวม"
+  "notes": "จิบิพาสเทล • ปรับท่วงท่า แสง กล้อง และ HUD"
 }
