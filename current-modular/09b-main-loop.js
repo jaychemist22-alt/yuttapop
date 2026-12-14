@@ -512,7 +512,14 @@ zoneDerived();populate();updZn();
  $('go').addEventListener('click',tryLand);}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')openMenu()});
 resize();
-requestAnimationFrame(t=>{last=t;requestAnimationFrame(function loop(ts){requestAnimationFrame(loop);let dt=Math.min(.05,(ts-last)/1000||0);last=ts;
+// Pace presentation on high-refresh screens without accumulating drift.
+let next91=0;
+requestAnimationFrame(t=>{last=t;requestAnimationFrame(function loop(ts){requestAnimationFrame(loop);
+ if(!leg90()){
+  if(ts+0.5<next91)return;
+  next91=(next91&&ts-next91<16?next91:ts)+1000/60;
+ }
+ let dt=Math.min(.05,(ts-last)/1000||0);last=ts;
  if(dt>0){avgDt+=(dt-avgDt)*.05;fxQ=avgDt>.026?Math.max(.45,fxQ-.02):avgDt<.019?Math.min(1,fxQ+.01):fxQ}
  if(dt>0&&(state==='play'||state==='title'||(state==='school'&&!inGame()))){if(typeof BT6!=='undefined'&&BT6.t>0){BT6.t-=dt;dt*=BT6.s}if(hitStop>0){hitStop-=dt;dt*=.15}update(dt);if(state==='play')updHud()}
  render()})});

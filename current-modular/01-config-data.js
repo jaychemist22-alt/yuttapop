@@ -3,7 +3,7 @@
    ไฟล์ทั้งหมดโหลดด้วย <script src> ตามลำดับใน index.html และใช้ตัวแปรร่วมกัน (classic script, ไม่ใช่ ES module)
    ดูว่าฟังก์ชันไหนอยู่ไฟล์ไหนได้ใน FILE_MAP.md */
 const $=i=>document.getElementById(i);
-let cv=$('cv'),ctx=cv.getContext('2d');
+let cv=$('cv'),ctx=cv.getContext('2d',leg90()?undefined:{alpha:false});
 const TILE=48,CH=8,CPX=CH*TILE,CELL=96;let MW=80,MH=80,WW=MW*TILE,WH=MH*TILE,ZSX=0,ZSY=0;
 const T={GRASS:0,FOREST:1,SAND:2,WATER:3,PATH:4,FLOOR:5,ROCK:6,BRIDGE:7};
 const PI=Math.PI,TAU=PI*2;
