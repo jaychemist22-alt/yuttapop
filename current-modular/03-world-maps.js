@@ -5,13 +5,231 @@
 
 
 /* ---------- 3.1 world: 13 zones, loaded one at a time (8 sects 80x80, 3 trade cities 64x64, 2 secret peaks 72x72) ---------- */
-const map=new Uint8Array(80*80);
+const MAX_MAP_DIM=256;
+const map=new Uint8Array(MAX_MAP_DIM*MAX_MAP_DIM);
+const queue91=new Int32Array(4*map.length);
+const roads91=new Uint8Array(map.length);
+const oldSizes91=new WeakMap();
+let district91=[],stones91=[],flags91=[],pin91=null,panel91=null,marker91=null;
+
+function size91(z,n){
+ if(!oldSizes91.has(z))oldSizes91.set(z,{sz:z.sz,w:z.w,h:z.h});
+ const old=oldSizes91.get(z);
+ for(const k of ['sz','w','h']){
+  if(!leg90())z[k]=n;
+  else if(old[k]===undefined)delete z[k];
+  else z[k]=old[k];
+ }
+}
+function sizes91(){
+ for(const [id,z] of Object.entries(ZONES)){
+  if(z.t==='sect'||id==='city_center')size91(z,224);
+  else if(z.t==='city'||z.t==='peak')size91(z,192);
+ }
+}
+function roadSpeedMul91(f){
+ if(leg90()||!f||!district91.length)return 1;
+ const x=Math.floor(f.x/TILE),y=Math.floor(f.y/TILE);
+ if(x<0||y<0||x>=MW||y>=MH||!(roads91[y*MW+x]===6||tAt(x,y)===T.BRIDGE))return 1;
+ return f.mounted?1.18:1.08;
+}
+if(typeof window!=='undefined')window.roadSpeedMul91=roadSpeedMul91;
+
+// Mark solid tiles at half-tile resolution. A 14px body at a sample centre
+// overlaps the four adjacent edges, but not a diagonal tile (sqrt(288)>14).
+function reach91(){
+ const n=RW,g=new Uint8Array(n*n),q=queue91;
+ for(let i=0;i<MW*MH;i++)if(map[i]===T.WATER||map[i]===T.ROCK){
+  const a=2*((i/MW|0)*n+i%MW);
+  g[a]=g[a+1]=g[a+n]=g[a+n+1]=2;
+  g[a-1]=g[a+2]=g[a+n-1]=g[a+n+2]=2;
+  g[a-n]=g[a-n+1]=g[a+2*n]=g[a+2*n+1]=2;
+ }
+ for(const o of obs){
+  if(o.nc||o.broken)continue;
+  const r=o.w?14:o.r+14;
+  for(let y=Math.floor((o.y-r)/RS);y<=(o.y+(o.h||0)+r)/RS;y++)
+   for(let x=Math.floor((o.x-r)/RS);x<=(o.x+(o.w||0)+r)/RS;x++){
+    const px=x*RS+12,py=y*RS+12;
+    const dx=px-(o.w?clamp(px,o.x,o.x+o.w):o.x),dy=py-(o.w?clamp(py,o.y,o.y+o.h):o.y);
+    if(dx*dx+dy*dy<r*r)g[y*n+x]=2;
+   }
+ }
+ let end=1;
+ q[0]=(SP.y/RS|0)*n+(SP.x/RS|0);
+ g[q[0]]=1;
+ for(let j=0;j<end;j++){
+  const a=q[j];
+  if(!g[a-1])g[q[end++]=a-1]=1;
+  if(!g[a+1])g[q[end++]=a+1]=1;
+  if(!g[a-n])g[q[end++]=a-n]=1;
+  if(!g[a+n])g[q[end++]=a+n]=1;
+ }
+ for(let j=0;j<g.length;j++)if(g[j]===2)g[j]=0;
+ reachG=g;
+}
+
+function mega91(z){
+ const s=MW,c=s/2,city=z.t==='city',sect=z.t==='sect',war=z.warZone||z.gwarZone;
+ const px=x=>(x+.5)*TILE;
+ const point=(x,y,n)=>({x:px(x),y:px(y),n});
+ const rect=(x,y,w,h,t)=>fillR({x,y,w,h},t);
+ const sign=(x,y,txt)=>addObs({k:'sign',nc:1,x:px(x),y:px(y),r:8,txt,col:'#ffe6ac'});
+ const house=(x,y,n)=>{
+  rect(x-1,y-1,7,6,T.FLOOR);
+  addObs({k:'house',x:x*TILE,y:y*TILE,w:5*TILE,h:2*TILE,c:z.seed%6});
+  sign(x+2,y+3,n);
+ };
+ // Axis-aligned segments. Mark shoulders before placing any foliage.
+ function lane(x,y,u,v,w=6){
+  const a=Math.min(x,u)-w/2,b=Math.min(y,v)-w/2;
+  const m=Math.max(x,u)+w/2,h=Math.max(y,v)+w/2;
+  for(let j=Math.max(2,b-2);j<Math.min(s-2,h+2);j++)
+   for(let i=Math.max(2,a-2);i<Math.min(s-2,m+2);i++){
+    const k=j*s+i;
+    if(i<a||i>=m||j<b||j>=h){
+     if(!roads91[k])roads91[k]=1;
+     if(map[k]===T.ROCK)map[k]=T.GRASS;
+    }else{
+     roads91[k]=Math.max(w,roads91[k]);
+     map[k]=map[k]===T.WATER||map[k]===T.BRIDGE?T.BRIDGE:T.PATH;
+    }
+   }
+ }
+ riverX=()=>-99;
+ map.fill(T.GRASS);
+ rect(0,0,s,2,T.ROCK);rect(0,s-2,s,2,T.ROCK);
+ rect(0,0,2,s,T.ROCK);rect(s-2,0,2,s,T.ROCK);
+ SECT={x:c-12,y:c-10,w:24,h:20};
+ SX=SECT.x*TILE;SY=SECT.y*TILE;SW=24*TILE;SH=20*TILE;
+ SP.x=px(c);SP.y=px(c+1);
+ if(war){
+  for(const x of [50,104])rect(x,2,6,s-4,T.WATER);
+  for(const x of [26,80,134])lane(x,16,x,144);
+  for(const y of [40,80,120]){
+   lane(12,y,148,y);
+   flags91.push({x:c*TILE,y:y*TILE,n:['ธงเหนือ','ธงกลาง','ธงใต้'][flags91.length]});
+   rect(c-6,y-5,12,10,T.FLOOR);
+  }
+  for(const y of [16,144])lane(26,y,134,y);
+  for(const p of flags91)sign(c-5,p.y/TILE-4,p.n);
+  for(const x of [26,134]){
+   rect(x-9,c-9,18,18,T.FLOOR);
+   for(const dx of [-9,9])for(const dy of [-9,5])
+    addObs({k:'wall',x:(x+dx)*TILE,y:(c+dy)*TILE,w:16,h:4*TILE});
+  }
+  district91=[point(26,80,'ค่ายตะวันตก'),...flags91,point(134,80,'ค่ายตะวันออก')];
+  stones91=[point(26,40,'ตะวันตกเหนือ'),point(134,40,'ตะวันออกเหนือ'),point(26,120,'ตะวันตกใต้'),point(134,120,'ตะวันออกใต้')];
+ }else{
+  // Contours and streams vary by seed, while the main axis stays clear.
+  const ridgeY=Array.from({length:s},(_,x)=>c+18*Math.sin((x-c)*.045+z.seed));
+  for(let y=2;y<s-2;y++){
+   const bank=c+40+Math.round(3*Math.sin(y*.09+z.seed));
+   for(let x=2;x<s-2;x++){
+    if(Math.abs(x-c)>34&&Math.abs(y-ridgeY[x])<4)map[y*s+x]=T.ROCK;
+    else if(city?x>=bank&&x<bank+7:y>=bank&&y<bank+7)map[y*s+x]=T.WATER;
+    else if(y<42||hash(x>>3,y>>3)<.25)map[y*s+x]=T.FOREST;
+   }
+  }
+  rect(c-19,c-18,38,36,T.FLOOR);
+  lane(c,4,c,s-4);lane(4,c,s-4,c);
+  for(const g of GATES){
+   const side=g.side==='W'||g.side==='E';
+   const edge=g.side==='W'||g.side==='N'?10:s-10;
+   if(side){lane(g.tx,g.ty,edge,g.ty);lane(edge,g.ty,edge,c)}
+   else{lane(g.tx,g.ty,g.tx,edge);lane(g.tx,edge,c,edge)}
+  }
+  if(city){
+   if(typeof WORLD85!=='undefined'&&WORLD85?.anchors){
+    WORLD85.anchors[ZID]={
+     inn:point(c-14,c-10),smith:point(c+12,c-10),bm:point(c-11,c+10),
+     teller:point(c-5,c+4),envoy:point(c+5,c-4),twgate:point(c+7,c+11),
+     lfgate:point(c,c-12),dgate:point(c+13,c+5)
+    };
+   }
+   VIL={x:c-18,y:c-16,w:36,h:32};
+   const d=c-36;
+   for(const a of [c-d,c+d]){
+    for(const b of [c-d,c+5]){
+     addObs({k:'wall',x:a*TILE,y:b*TILE,w:24,h:(d-5)*TILE});
+     addObs({k:'wall',x:b*TILE,y:a*TILE,w:(d-5)*TILE,h:24});
+    }
+    const outside=a<c?a-12:a+8;
+    house(outside,c+7,'คอกม้า');house(c+7,outside,'คอกม้า');
+    for(const u of [c-5,c+5]){
+     sign(a,u,'ประตูเมือง');sign(u,a,'ประตูเมือง');
+    }
+   }
+   house(c-16,c-13,'โรงเตี๊ยม');house(c+10,c-13,'โรงหลอม');
+   for(const x of [c-14,c+10])for(const y of [c-7,c+7])
+    addObs({k:'stall',x:x*TILE,y:y*TILE,w:3*TILE,h:TILE,v:(x+y)%4});
+   addObs({k:'flag',nc:1,x:px(c),y:px(c),r:96,col:'#fff'});
+   district91=[point(c,c,'ตลาดกลาง'),point(c,24,'ชานเมืองเหนือ'),point(s-24,c,'ท่าตะวันออก'),point(c,s-24,'ชานเมืองใต้'),point(24,c,'ด่านตะวันตก')];
+   stones91=district91.slice(1);
+   for(const y of [c-28,c+28])lane(c-28,y,c+28,y,4);
+   for(const x of [c-28,c+28])lane(x,c-28,x,c+28,4);
+  }else{
+   district91=[point(c,s-24,'ตีนเขา'),point(c,c+43,'สะพานศิลา'),point(c,c,sect?'ลานประลอง':'ลานยอดเขา'),point(c,62,sect?'หอคัมภีร์':'ผาชมเมฆ'),point(c,24,'หุบเขาฝึกตน')];
+   stones91=district91.filter((_,i)=>i!==1);
+   for(const y of [24,62,s-24])lane(c-32,y,c+32,y,4);
+   if(sect){
+    house(c+9,s-29,'คอกพักสัตว์ขี่');
+    for(const x of [c-5,c+5])addObs({k:'lampP',lk:'stone',x:px(x),y:px(s-24),r:8});
+    sign(c-5,s-23,'ซุ้มประตู '+z.n);
+    house(c-16,55,'หอคัมภีร์');house(c+10,55,'โรงหลอม');
+    addObs({k:'hall',x:(c-11)*TILE,y:(c-9)*TILE,w:320,h:96});
+    for(let i=0;i<3;i++)addObs({k:'dummy',dummy:true,name:'หุ่นไม้',x:px(c-10+i*2),y:px(c+7),r:10,dead:false,wob:0,wobA:0,parryAlways:i===1,parry:i===1,parryE:100,mParryE:100,parryBreakT:0,hitT:0});
+    z.sub.forEach((n,i)=>{
+     const x=c+(i?26:-34);
+     ZSUB.push({x,y:54,w:9,h:7,n});
+     rect(x,54,9,7,T.FLOOR);
+     addObs({k:'pav',x:(x+1)*TILE,y:55*TILE,w:6*TILE,h:2*TILE,col:SCHC[z.sect]});
+     sign(x+4,59,n);
+    });
+   }
+  }
+  for(const g of GATES)addObs({k:'gate',nc:1,x:g.x,y:g.y,r:30,to:g.to,side:g.side});
+  const mix=Object.entries(TH[z.th]?.mix||{tree:1});
+  for(let y=4;y<s-4;y+=4)for(let x=4;x<s-4;x+=4){
+   const i=y*s+x;
+   if(roads91[i]||map[i]>T.FOREST||hash(x,y)>(map[i]===T.FOREST?.78:.19))continue;
+   let h=hash(y,x),k='tree';
+   for(let j=0;j<mix.length;j++)if((h-=mix[j][1])<0){k=mix[j][0];break}
+   addObs({k:h>0||hash(x+9,y)<.08?'rock':k,x:px(x),y:px(y),r:14,s:.8+hash(x,y+4)*.45});
+  }
+ }
+ for(const p of stones91)sign(p.x/TILE-.5,p.y/TILE-.5,'ม้าด่วน · '+p.n);
+ reach91();
+}
+
 const tAt=(tx,ty)=>(tx<0||ty<0||tx>=MW||ty>=MH)?T.ROCK:map[ty*MW+tx];
 const setT=(tx,ty,t)=>{if(tx>=0&&ty>=0&&tx<MW&&ty<MH)map[ty*MW+tx]=t};
 var SECT_NOFF=true;
 const FACT={cloud:'orthodox',iron:'orthodox',jade:'orthodox',wind:'orthodox',fire:'evil',moon:'evil',venom:'evil',phoenix:'evil'};
 const FACTN={orthodox:'ฝ่ายธรรมะ',evil:'ฝ่ายอธรรม'};
 const ZKEYS=Object.keys(ZONES);
+const worlds91=new Set(ZKEYS);
+const baseGen91=genZone;
+// The later world-graph module replaces genZone for standard zones.
+// Keep its routing for legacy mode, extra territories and instances.
+function install91(){
+ const previous=genZone;
+ if(previous===baseGen91||previous.mega91)return;
+ genZone=function(id){
+  if(!leg90()&&worlds91.has(id)){
+   if(typeof WORLD85!=='undefined')WORLD85?.syncLegacy?.();
+   return baseGen91(id);
+  }
+  sizes91();
+  if(!worlds91.has(id)){
+   district91=[];stones91=[];pin91=null;flags91=[];
+   if(panel91)toggleMap91();
+  }
+  return previous.apply(this,arguments);
+ };
+ genZone.mega91=true;
+}
+if(typeof queueMicrotask==='function')queueMicrotask(install91);
 let SECT={x:31,y:33,w:17,h:13},VIL=null,LAKE=null,riverX=()=>-99,SX=0,SY=0,SW=1,SH=1,Z=ZONES.sect_cloud,ZID='',SAFEON=false,ZSUB=[],GATES=[];
 const SP={x:0,y:0};
 const inSafe=(x,y)=>SAFEON&&x>SX&&x<SX+SW&&y>SY&&y<SY+SH;
@@ -42,7 +260,12 @@ function spotNear(x,y,r){for(let i=0;i<60;i++){const a=Math.random()*TAU,d=i<1?0
 function gatePos(S,z,to){const t=ZONES[to],a=Math.atan2(t.wy-z.wy,t.wx-z.wx),c=Math.cos(a),s=Math.sin(a);
  if(Math.abs(c)>=Math.abs(s))return{side:c>0?'E':'W',p:S/2+s*S*.36};return{side:s>0?'S':'N',p:S/2+c*S*.36}}
 function genZone(id){
- const _dz=typeof dgOf==='function'?dgOf(id):null;const z=ZONES[id]||_dz||ZONES.sect_cloud;Z=z;ZID=ZONES[id]||_dz?id:'sect_cloud';MW=MH=z.sz;WW=WH=MW*TILE;RW=WW/RS;
+ sizes91();
+ roads91.fill(0);district91=[];stones91=[];flags91=[];pin91=null;
+ if(panel91)panel91.remove();
+ panel91=null;
+ if(marker91)marker91.hidden=true;
+ const _dz=typeof dgOf==='function'?dgOf(id):null;if(_dz&&(_dz.warZone||_dz.gwarZone))size91(_dz,160);const z=ZONES[id]||_dz||ZONES.sect_cloud;Z=z;ZID=ZONES[id]||_dz?id:'sect_cloud';MW=MH=z.sz;WW=WH=MW*TILE;RW=WW/RS;
  ZSX=z.seed*977;ZSY=z.seed*613;
  const th=TH[z.th]||{},S=MW,c=S>>1;
  map.fill(0);obs.length=0;grid.clear();ZSUB=[];GATES=[];VIL=null;LAKE=null;
@@ -52,6 +275,7 @@ function genZone(id){
   for(let i=a.length-1;i>0;i--)if(a[i].p-a[i-1].p<11)a[i-1].p=Math.max(11,a[i].p-11);
   for(const g of a){const tx=sd==='W'?3:sd==='E'?S-4:g.p,ty=sd==='N'?3:sd==='S'?S-4:g.p;GATES.push({to:g.to,side:sd,tx,ty,x:(tx+.5)*TILE,y:(ty+.5)*TILE})}}
  // base / plaza / summit rect
+ if(!leg90()&&(worlds91.has(ZID)||z.warZone||z.gwarZone))return mega91(z);
  if(z.t==='sect')SECT={x:c-8,y:c-6,w:17,h:13};else if(z.t==='city')SECT={x:c-4,y:c-3,w:8,h:6};else SECT={x:c-5,y:c-4,w:10,h:8};
  // sub-sect zones (sect maps): corners farthest from the gates
  if(z.t==='sect'){const cand=[[9,9],[S-18,9],[9,S-16],[S-18,S-16]].map(([x,y])=>({x,y,w:9,h:7,d:Math.min(...GATES.map(g=>Math.hypot(g.tx-x-4,g.ty-y-3)))})).sort((a,b)=>b.d-a.d);
@@ -219,9 +443,16 @@ function stepObs(dt){/* [Claude 9.0] when night turns to dawn every broken tree,
  if(o.regrowT<=0){let busy=false;for(const f of fighters)if(!f.dead&&Math.hypot(f.x-o.x,f.y-o.y)<o.r+f.r+(leg90()?24:WR90.treeNoOverlapRadius)){busy=true;break}
  if(!busy){o.broken=false;o.hp=o.mhp;o.wobT=.4;if(nearC(o.x,o.y))fxs.push({k:'aura',x:o.x,y:o.y,life:.6,max:.6,c:'160,230,150'})}else o.regrowT=.5}}}
 const tcol=(t,tx,ty)=>{const a=COL[t];return a[(hash(tx*13+1,ty*7+3)*a.length)|0]};
-let chunkRes=1,chunkCap=24;const chunks=new Map();
+let chunkRes=1,chunkCap=leg90()?24:64;const chunks=new Map();
 function chunk(cx,cy){const k=gk(cx,cy);let c=chunks.get(k);if(c){chunks.delete(k);chunks.set(k,c);return c}
- c=buildChunk(cx,cy);chunks.set(k,c);while(chunks.size>chunkCap)chunks.delete(chunks.keys().next().value);return c}
+ c=buildChunk(cx,cy);
+ // Some builds replace buildChunk with the later scenery renderer.
+ if(!leg90()&&district91.length){
+  const g=c.getContext('2d'),r=c.width/CPX;
+  g.save();g.setTransform(r,0,0,r,-cx*c.width,-cy*c.height);
+  detail91(g,cx*CH-1,cy*CH-1,cx*CH+CH,cy*CH+CH);g.restore();
+ }
+ chunks.set(k,c);while(chunks.size>(leg90()?chunkCap:64))chunks.delete(chunks.keys().next().value);return c}
 function rrect(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.lineTo(x+w-r,y);g.quadraticCurveTo(x+w,y,x+w,y+r);g.lineTo(x+w,y+h-r);g.quadraticCurveTo(x+w,y+h,x+w-r,y+h);g.lineTo(x+r,y+h);g.quadraticCurveTo(x,y+h,x,y+h-r);g.lineTo(x,y+r);g.quadraticCurveTo(x,y,x+r,y);g.closePath()}
 const STONE=['#d3cabe','#c9bfb2','#dcd4c8','#bfb5a9','#d0c6b9'],BRICK=['#f3e7d3','#eedfc8','#f6ecdb','#eadbc3'];
 function buildChunk(cx,cy){
@@ -265,7 +496,7 @@ function buildChunk(cx,cy){
  g.fillStyle='#a5764f';if(tAt(tx,ty-1)===T.WATER)g.fillRect(X,Y,TILE+1,5);if(tAt(tx,ty+1)===T.WATER)g.fillRect(X,Y+TILE-5,TILE+1,5);if(tAt(tx-1,ty)===T.WATER)g.fillRect(X,Y,5,TILE+1);if(tAt(tx+1,ty)===T.WATER)g.fillRect(X+TILE-5,Y,5,TILE+1)}
  if(ZTINT){g.save();g.globalCompositeOperation=ZTINT[1];g.fillStyle=ZTINT[0];g.fillRect(cx*CPX,cy*CPX,CPX,CPX);g.restore()}
  return c;
-}function mmBuild(){mmImg.width=MW;mmImg.height=MH;{const g=mmImg.getContext('2d');for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){g.fillStyle=COL[tAt(x,y)][0];g.fillRect(x,y,1,1)}g.fillStyle='rgba(232,128,110,.9)';obs.forEach(o=>{if(o.k==='house'||o.k==='hall'||o.k==='stall'||o.k==='pav')g.fillRect(o.x/TILE,o.y/TILE,o.w/TILE,o.h/TILE)})}}
+}function mmBuild(){mmImg.width=MW;mmImg.height=MH;if(!leg90()&&district91.length)return paintMap91();{const g=mmImg.getContext('2d');for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){g.fillStyle=COL[tAt(x,y)][0];g.fillRect(x,y,1,1)}g.fillStyle='rgba(232,128,110,.9)';obs.forEach(o=>{if(o.k==='house'||o.k==='hall'||o.k==='stall'||o.k==='pav')g.fillRect(o.x/TILE,o.y/TILE,o.w/TILE,o.h/TILE)})}}
 const hexA=(h,a)=>'rgba('+parseInt(h.slice(1,3),16)+','+parseInt(h.slice(3,5),16)+','+parseInt(h.slice(5,7),16)+','+a+')';
 const isPS=g=>!!g&&(g.isP||!!g.party);
 const repOf=k=>(W3.rep[k]|0);
@@ -308,6 +539,7 @@ function fastTravel(id){if(!P||!ZONES[id])return'ไม่พบแผนที�
  ftCd=45;warpQ={id,mode:'fast'};return''}
 /* per-frame world logic */
 function w3Tick(dt){
+ if(!leg90()&&(pin91||marker91&&!marker91.hidden))guide91();
  if(warpCd>0)warpCd-=dt;if(ftCd>0)ftCd-=dt;
  repT+=dt;if(repT>=15){repT-=15;for(const k in W3.rep){const v=W3.rep[k];if(v)W3.rep[k]=v>0?v-1:v+1}}
  for(const f of fighters)if(f.lsT>0){f.lsT-=dt;if(f.lsT<=0){f.lsT=0;f.lsF=0}}
@@ -373,6 +605,7 @@ function m87_actZones(K) {
  minL: 1, lv: 10, maxR: 0, mob: ['cloud'], boss: 'cloud', bn: 'แม่ทัพใหญ่', mat: [], from: 'city_center'
  }
  };
+ for(const zone of Object.values(K.ACT_ZONES86))size91(zone,160);
  /* Register dedicated activity maps in dgOf() so genZone() recognizes them natively */
  if (typeof dgOf === 'function') {
  _dgOf86f12 = dgOf;
@@ -576,6 +809,7 @@ function m87_activityMaps(K) {
  var r = _gz86act.apply(this, arguments);
  try {
  if (isOn()) {
+ if (!leg90() && flags91.length) return r;
  if (id === 'war_fortress') buildWarFortressMap86();
  else if (id === 'event_grandwar') buildGrandWarMap86();
  }
@@ -583,6 +817,7 @@ function m87_activityMaps(K) {
  return r;
  };
  }
+ install91();
  /* Strip gather nodes & default dexit portal inside war_fortress / event_grandwar */
  if (typeof zoneDerived === 'function') {
  _zd86act = zoneDerived;
@@ -640,3 +875,127 @@ function m87_activityMaps(K) {
  };
 }
 /* ==== [Claude 8.7] END 08f-merge ==== */
+
+// The detached mmImg canvas is shared by drawMM and the large map.
+function paintMap91(){
+ const g=mmImg.getContext('2d'),img=g.createImageData(MW,MH);
+ const data=new Uint32Array(img.data.buffer);
+ for(let i=0;i<8;i++){g.fillStyle=COL[i][0];g.fillRect(i,0,1,1)}
+ const palette=new Uint32Array(g.getImageData(0,0,8,1).data.buffer);
+ for(let i=0;i<data.length;i++)data[i]=palette[map[i]];
+ g.putImageData(img,0,0);
+ for(const o of obs)if(o.w){
+  g.fillStyle=o.k==='wall'?'#483f56':'#ae6557';
+  g.fillRect(o.x/TILE,o.y/TILE,Math.max(1,o.w/TILE),Math.max(1,o.h/TILE));
+ }
+}
+function detail91(g,x0,y0,x1,y1){
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+  const t=tAt(x,y),X=x*TILE,Y=y*TILE;
+  if(t===T.WATER){
+   let depth=4;
+   for(const [a,b] of RING.slice(0,4)){
+    for(let d=1;d<=3;d++){
+     const n=tAt(x+a*d,y+b*d);
+     if(n===T.WATER||n===T.BRIDGE)continue;
+     depth=Math.min(depth,d);
+     if(d===1){
+      g.fillStyle='#ffefccaf';
+      g.fillRect(X+(a>0?43:0),Y+(b>0?43:0),a?5:48,b?5:48);
+     }
+     break;
+    }
+   }
+   g.fillStyle=['','#94f0dd66','#43a9b24a','#176c9d55','#18438777'][depth];
+   g.fillRect(X,Y,48,48);
+  }else if(t===T.ROCK&&tAt(x,y+1)!==T.ROCK){
+   for(let i=0;i<3;i++){
+    g.fillStyle=['#76688299','#574b70b0','#392b493d'][i];
+    g.fillRect(X,Y+32+i*8,48,8);
+   }
+  }else if(t===T.FLOOR||t===T.PATH&&roads91[y*MW+x]===6){
+   g.fillStyle=t===T.FLOOR?'#fff1d885':'#eee5cf99';
+   g.fillRect(X+1,Y+1,46,46);
+   g.fillStyle='#71604e55';g.fillRect(X,Y+46,48,2);
+   g.fillStyle='#ffffff88';g.fillRect(X,Y,48,2);
+  }
+ }
+}
+function travel91(p){
+ if(leg90()||!stones91.includes(p)||!P||P.dead||state!=='play'||warpQ)return false;
+ if(gt-Math.max(P.lastCombat??-99,P.lastHurt??-99)<5||P.inCombat===true||P.combatT>0)return false;
+ if(blocked(p.x,p.y,P.r||14)||!reachOk(p.x,p.y))return false;
+ P.x=camX=p.x;P.y=camY=p.y;
+ P.kx=P.ky=P.vx=P.vy=P.airT=P.vaultT=0;P.qgRun=false;
+ pin91=null;warpCd=1.5;
+ return true;
+}
+function guide91(){
+ if(!marker91&&!pin91)return;
+ if(!marker91){
+  marker91=document.createElement('div');
+  marker91.style.cssText='position:fixed;top:12%;left:50%;transform:translateX(-50%);background:#14232ede;color:#ffda81;padding:6px 14px;border-radius:18px;pointer-events:none;z-index:9900';
+  document.body.append(marker91);
+ }
+ if(!P||leg90()||!pin91||state!=='play'){marker91.hidden=true;return}
+ const dx=pin91.x-P.x,dy=pin91.y-P.y,d=Math.hypot(dx,dy);
+ if(d<48){pin91=null;marker91.hidden=true;return}
+ marker91.hidden=false;
+ marker91.textContent='→↘↓↙←↖↑↗'[(Math.round(Math.atan2(dy,dx)*4/Math.PI)+8)%8]+' '+Math.ceil(d/TILE)+' ช่อง';
+}
+function toggleMap91(){
+ if(panel91){panel91.remove();panel91=null;return}
+ if(leg90()||!district91.length||state!=='play'||!P)return;
+ const el=t=>document.createElement(t),box=panel91=el('section'),canvas=el('canvas'),hint=el('div');
+ box.style.cssText='position:fixed;inset:0;z-index:99999;background:#101e2af5;color:#f9e5bc;text-align:center;overflow:auto;padding:2vh 0;font:15px sans-serif;touch-action:pan-y';
+ canvas.width=canvas.height=800;
+ canvas.style.cssText='display:block;width:min(96vw,72vh);height:auto;margin:8px auto;cursor:crosshair;border:1px solid #ba9760';
+ function button(label,click){
+  const b=el('button');b.textContent=label;b.onclick=click;
+  b.style.cssText='display:inline-block;position:static;width:auto;height:auto;padding:8px;margin:3px;background:#254554;color:#fff2c8;border:1px solid #bb985d;border-radius:7px';
+  box.append(b);
+ }
+ box.append(Z.n+'  ·  ');button('ปิด ×',toggleMap91);
+ hint.textContent='แตะเพื่อปักหมุด · สีขาว ตัวเรา · สีม่วง NPC · สีทอง ม้าด่วน';
+ box.append(canvas,hint);
+ for(const p of stones91)button('ไป '+p.n,()=>{
+  if(travel91(p))toggleMap91();
+  else hint.textContent='เดินทางไม่ได้ ต้องพ้นการต่อสู้ 5 วินาที';
+ });
+ for(const ev of ['pointerdown','mousedown','click','touchstart'])box.addEventListener(ev,e=>e.stopPropagation());
+ document.body.append(box);
+ const g=canvas.getContext('2d'),k=800/WW;
+ g.imageSmoothingEnabled=false;g.drawImage(mmImg,0,0,800,800);
+ function dot(p,color,r){
+  g.beginPath();g.arc(p.x*k,p.y*k,r,0,TAU);g.fillStyle=color;g.fill();g.strokeStyle='#302c38';g.lineWidth=2;g.stroke();
+ }
+ g.textAlign='center';g.font='bold 23px sans-serif';
+ for(const p of district91){
+  const x=clamp(p.x*k,85,715),y=p.y*k-18;
+  g.strokeStyle='#182536';g.lineWidth=6;g.strokeText(p.n,x,y);g.fillStyle='white';g.fillText(p.n,x,y);
+ }
+ for(const p of GATES)dot(p,'#75ffff',6);
+ for(const p of stones91)dot(p,'#ffd24c',12);
+ for(const p of [...fighters,...obs])if(!p.dead&&(p.npc||p.k==='npc'||p.k==='npc85'||p.k==='jh67npc'||p.dummy))dot(p,'#c586ff',5);
+ if(pin91)dot(pin91,'#ff4934',9);
+ dot(P,'white',6);
+ canvas.onclick=e=>{
+  const r=canvas.getBoundingClientRect();
+  pin91={x:(e.clientX-r.left)*WW/r.width,y:(e.clientY-r.top)*WH/r.height};
+  toggleMap91();guide91();
+ };
+}
+if(typeof window!=='undefined'&&window.addEventListener){
+ function handleMap91(e){
+  if(leg90()||!district91.length||typeof document==='undefined'||document.body?.classList.contains('uiedit'))return;
+  if(e.type==='keydown'){
+   if(e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||e.target?.closest?.('input,textarea,select,[contenteditable]'))return;
+   if(e.code!=='KeyM'&&e.key?.toLowerCase()!=='m'&&!(panel91&&e.key==='Escape'))return;
+  }else if(!e.target?.closest?.('#mm'))return;
+  if(state!=='play'&&!panel91)return;
+  e.stopImmediatePropagation();e.preventDefault();
+  if(!e.repeat)toggleMap91();
+ }
+ window.addEventListener('keydown',handleMap91,true);
+ window.addEventListener('click',handleMap91,true);
+}
