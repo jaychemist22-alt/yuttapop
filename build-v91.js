@@ -87,10 +87,50 @@ for(const kind of ['PATH','FLOOR']){
  if(end<0)throw Error('Missing paving end '+kind);
  html=html.slice(0,body)+'pave91(g,t,tx,ty,X,Y,(g,tx,ty,X,Y)=>{'+html.slice(body,end)+'g.restore()});});'+html.slice(end+'g.restore()});'.length);
 }
+// Four costume renderers exist only in the embedded art modules.
+// Preserve their palettes, seated poses and original legacy bodies.
+for(const [name,boot,trim] of [
+ ['drawEqPastelBody','bootC','trimC'],['drawSpecialHumanoid','P.boot','P.trim'],
+ ['drawPastelTownNpc',"'#41354c'",'P0.trim'],['drawNpcRegaliaBody','P.boot','armT']
+]){
+ const start=html.indexOf('function '+name+'(');
+ const end=html.indexOf('\n  function ',start+1);
+ if(start<0||end<0)throw Error(name);
+ let body=html.slice(start,end);
+ if(body.includes('boots91('))continue;
+ const town=name==='drawPastelTownNpc';
+ const feet=body.indexOf(town?'      ctx.beginPath(); ctx.ellipse(-4.5, -2.8':'      var sw = Math.sin(wk), lp');
+ const stop=body.indexOf('\n    }',feet);
+ if(feet<0||stop<0)throw Error('Feet '+name);
+ body=body.slice(0,feet)+'      if(!leg90())boots91('+(town?'null':'f')+','+boot+');else{\n'+body.slice(feet,stop)+'\n      }'+body.slice(stop);
+ body=body.replace('var bot = sit ? -5 : -4;', 'var bot = sit ? -5 : leg90() ? -4 : -7.3;')
+  .replace('var hy = top - 11.5','var hy = top - (leg90()?11.5:10.9)')
+  .replace(/ctx\.save\(\);\s*ctx\.translate\(0, hy - 1\.5\);/,'if(!leg90())collar91(top,'+trim+');\n    ctx.save(); ctx.translate(0, hy - 1.5);');
+ if(!body.includes('collar91('))throw Error('Collar '+name);
+ html=html.slice(0,start)+body+html.slice(end);
+}
+if(!html.includes('const gripPose91=')){
+ html=html.replace('    return { a: a, a0: a0, q: q, act: act, grd: grd, hx: hx, hy: hy, va: va };',
+ `    if(!leg90()){
+      const gripPose91=grip91(f,fx,hx,hy,bob||0);
+      hx=gripPose91[0];hy=gripPose91[1];
+    }
+    return { a: a, a0: a0, q: q, act: act, grd: grd, hx: hx, hy: hy, va: va };`);
+}
+// Preserve 2B definitions and segmented artwork. Space the two hip
+// pivots on standing humanoids only. Seated and fallen poses stay intact.
+if(!html.includes('hipGap91')){
+ const a=html.indexOf('/* 1. Far leg */',html.indexOf('function drawHumanoidRig2B'));
+ const b=html.indexOf('/* 5. Torso',a);
+ if(a<0||b<0)throw Error('2B joints');
+ const section=html.slice(a,b).replace(/, -3.4, pose.hipY/g,', -3.4-hipGap91, pose.hipY')
+  .replace(/, 3.6, 0.0, LEG_H/g,', 3.6+hipGap91, 0.0, LEG_H');
+ html=html.slice(0,a)+'const hipGap91=leg90()||sit||isDeadH?0:1.2;\n    '+section+html.slice(b);
+}
 new Function(html.split('<script>')[1].split('</script>')[0]);
 const latest=JSON.parse(read('LATEST.json'));
-Object.assign(latest,{version:'v9.1',playVersion:'v9.1-compact',updatedAt:html===read('index.html')&&latest.version==='v9.1'?latest.updatedAt:new Date().toISOString(),
+Object.assign(latest,{version:'v9.1',playVersion:'v9.1-pastel',updatedAt:html===read('index.html')&&latest.version==='v9.1'?latest.updatedAt:new Date().toISOString(),
  playUrl:'https://jaychemist22-alt.github.io/yuttapop/v91/',singleHtml:'index.html',modularFolder:'current-modular',
- has08fMerged:false,notes:'แผนที่ 128/112 ช่อง ถนนสัตว์ขี่และระบบคัดวัตถุตามกรอบกล้อง · ทดสอบก่อนรวม'});
+ has08fMerged:false,notes:'จิบิพาสเทล • ปรับท่วงท่า แสง กล้อง และ HUD'});
 fs.writeFileSync('index.html',html);
 fs.writeFileSync('LATEST.json',JSON.stringify(latest,null,2)+'\n');
