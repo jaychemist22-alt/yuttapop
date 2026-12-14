@@ -1,30 +1,19 @@
 'use strict';
-// Node + Playwright + Chromium. Splice current 01, 03, 05, 06a and 08 into the older
-// HTML shell in memory.
+// Exercise the checked-in Pages build, with a test entry point inside the game scope.
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const read=p=>fs.readFileSync(p,'utf8');
-const src=read('current-modular/03-world-maps.js');
-const config=read('current-modular/01-config-data.js');
-const entities=read('current-modular/05-entities-ai.js');
-const shell=read('index.html');
-const marker=name=>{
- const i=shell.indexOf(name);
- assert(i>0,name);
- return shell.lastIndexOf('/* ยุทธภพพเนจร v6',i);
-};
-new Function(src);
-const html0=[
- shell.slice(0,marker('01-config-data.js')), config,
- shell.slice(marker('02-assets-audio.js'),marker('03-world-maps.js')),src,
- shell.slice(marker('04-combat-engine.js'),marker('05-entities-ai.js')),entities,
- read('current-modular/06a-render-anim.js'),shell.slice(marker('06b-render-anim.js'),marker('08-ui-controls.js')), read('current-modular/08-ui-controls.js'),shell.slice(marker('09a-main-loop.js'))
-].join('\n');
+const html0=read('index.html');
+for(const name of fs.readdirSync('current-modular').filter(n=>n.endsWith('.js'))){
+ const src=read('current-modular/'+name).trimEnd();
+ new Function(src);
+ assert(html0.includes(src),'stale build '+name);
+}
 const html=html0.replace('<script>', '<script>let fixture91=91;Math.random=()=>((fixture91=(Math.imul(fixture91,1664525)+1013904223)>>>0)/4294967296);').replace("\n}\n</script>", "\nwindow.probe91=("+check.toString()+");\n}\n</script>");
 async function run(){
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||(fs.existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined)});
  try{
- const page=await browser.newPage({viewport:{width:+process.env.WIDTH||800,height:+process.env.HEIGHT||450}});
+ const page=await browser.newPage({viewport:{width:+process.env.WIDTH||1280,height:+process.env.HEIGHT||720}});
  const errors=[];
  page.on('pageerror',e=>errors.push(e.stack));
  await page.setContent(html);
@@ -36,15 +25,31 @@ async function run(){
  assert.deepEqual(errors,[]);
  assert.equal(result.rows.length,15);
  assert(result.rows.every(r=>!r.missed.length));
- assert(result.perf.terrainMean<12&&result.perf.terrainP95<12&&result.perf.frameMean<12&&result.perf.frameP95<12&&result.perf.genMean<12);
+ await page.close();
+ // Measure actual presentation cadence separately from synchronous readbacks.
+ const live=await browser.newPage({viewport:{width:1280,height:720}});
+ live.on('pageerror',e=>errors.push(e.stack));
+ await live.setContent(html0.replace("\n}\n</script>","\nwindow.cadence91=()=>frame;\n}\n</script>"));
+ await live.locator('#go').click();
+ await live.locator('#scl .go').first().click();
+ for(const war of [false,true]){
+  if(war)assert(await live.evaluate(()=>WAR84.startMatch(30)));
+  await live.waitForTimeout(1300);
+  const sample=await live.evaluate(async()=>{
+   const t=performance.now(),start=cadence91();
+   await new Promise(resolve=>setTimeout(resolve,4000));
+   const elapsed=performance.now()-t,frames=cadence91()-start;
+   return {frames,elapsed,fps:frames*1000/elapsed,bots:WAR84.match.bots.length};
+  });
+  console.log(war?'30v30':'world',sample);
+  if(war)assert.equal(sample.bots,59);
+ }
+ assert.deepEqual(errors,[]);
+ for(const r of result.perf)assert(r.gen<12&&r.terrain<12&&r.frame<12&&r.p95<12,JSON.stringify(r));
  }finally{await browser.close()}
 }
 function check(){
  const ok=(b,msg)=>{if(!b)throw Error(msg)};
- const K={isOn:()=>true,lazy:n=>(...a)=>K[n](...a),export:o=>Object.assign(K,o),
-  syncBuildingsAndGrid86(){grid.clear();
-   const original=obs.splice(0);original.forEach(addObs)}};
- m87_actZones(K)();m87_activityMaps(K)();
  const ids=[...worlds91,'war_fortress','event_grandwar'];
  // FNV-1a over original active tile bytes at main 2b5653e.
  const original={"sect_cloud":1329667181,"sect_iron":2555010048,"sect_moon":3143968332,"sect_jade":2042393544,"sect_fire":3539206495,"sect_phoenix":3993680863,"sect_wind":3685270954,"sect_venom":1191275393,"city_center":1803662515,"city_east":3746613008,"city_west":1106565194,"peak_orthodox":2527027404,"peak_evil":3172442023,"war_fortress":1906620784,"event_grandwar":3652177041};
@@ -64,7 +69,7 @@ function check(){
   genZone(id);zonePal();zoneDerived();Object.assign(P,SP);
   populate();
   const war=id==='war_fortress'||id==='event_grandwar';
-  const expected=war?160:id.startsWith('sect')||id==='city_center'?224:192;
+  const expected=war?112:id.startsWith('sect')||id==='city_center'?128:112;
   ok(MW===expected&&MH===expected&&Z.w===MW&&Z.h===MH&&stones91.length===4&&district91.length===5,id+' size');
   const npcs=[...fighters.filter(f=>f!==P&&!f.dead),...obs.filter(o=>/npc/i.test(o.k))];
   ok(war||npcs.length>0,'empty population '+id);
@@ -72,8 +77,8 @@ function check(){
   for(const o of DOBS)ok(!roads91[(o.y/TILE|0)*MW+(o.x/TILE|0)],'road blocked '+id);
   const at=(x,y)=>roads91[y*MW+x];
   const mid=MW/2;
-  for(let dx=-5;dx<5;dx++)ok(at(mid+dx,war?58:32)===(dx>=-3&&dx<3?6:1),'road width '+id);
-  if(war)for(const y of [40,80,120])for(let dy=-3;dy<3;dy++)ok(tAt(52,y+dy)===T.BRIDGE,'bridge');
+  for(let dx=-3;dx<=3;dx++)ok(at(mid+dx,war?42:23)===(dx>=-2&&dx<3?5:1),'road width '+id);
+  if(war)for(const y of [28,56,84])for(let dy=-2;dy<3;dy++)ok(tAt(36,y+dy)===T.BRIDGE,'bridge');
   if(war){
    ok(flags91.length===3,'banners');
    for(const y of [.25,.5,.75])targets.push({x:WW/2,y:WH*y});
@@ -117,32 +122,69 @@ function check(){
  const press=()=>window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyM',key:'m'}));
  press();ok(panel91,'key');panel91.querySelector('canvas').click();ok(pin91,'pin');
  document.getElementById('mm').click();ok(panel91,'minimap');press();
- const gen=[],frames=[],terrain=[];
- for(let i=0;i<35;i++){
-  const t=performance.now();genZone('sect_cloud');
-  if(i>=5)gen.push(performance.now()-t);
+ // Verify the actual movement path, including the production mount flag.
+ const oldRide=RIDE6.on;
+ RIDE6.on=true;ok(roadSpeedMul91(P)===1.18,'mounted flag');RIDE6.on=oldRide;
+ const stepAt=(x,y)=>{
+  P.x=x;P.y=y;
+  stepF(P,1/60,{mx:1,my:0,atk:false,cast:null});
+  return P.x-x;
+ };
+ const walk=stepAt(SP.x,SP.y);
+ const normal=stepAt(SP.x+5*TILE,SP.y+4*TILE);
+ ok(normal>0&&Math.abs(walk/normal-1.08)<.001,'walk '+walk+'/'+normal);
+ const oldBot=botI,oldTime=gt;
+ let calls=0;
+ botI=()=>{calls++;return {mx:1,my:0,cast:'s1',atk:true}};
+ const far={x:P.x+1401,y:P.y};
+ try{
+  for(let i=0;i<60;i++){
+   gt=oldTime+i/60;
+   const I=worldIntent91(far,1/60);
+   if(i%15)ok(!I.cast&&!I.atk,'replayed action');
+  }
+  ok(calls===4,'4Hz '+calls);
+  far.x=P.x+1400;worldIntent91(far,1/60);ok(calls===5,'near AI');
+ }finally{botI=oldBot;gt=oldTime}
+ ok(startWar()&&ZID==='event_grandwar','grand war entry');
+ endWar('cancel');ok(ZID==='sect_cloud','grand war exit');
+ const perf=[];
+ const mean=a=>+(a.reduce((x,y)=>x+y,0)/a.length).toFixed(2);
+ const percentile=a=>+a.sort((x,y)=>x-y)[Math.ceil(a.length*.95)-1].toFixed(2);
+ for(const id of ['sect_cloud','war_fortress']){
+  const gen=[],terrain=[],frames=[],total=[];
+  for(let i=0;i<35;i++){
+   const now=performance.now();genZone(id);if(i>=5)gen.push(performance.now()-now);
+  }
+  warpTo('sect_cloud','silent');
+  const war=id==='war_fortress';
+  if(war){
+   ok(WAR84.startMatch(30)&&ZID===id&&fighters.length===60,'war '+ZID+' '+fighters.length);
+   ok(WAR84.match.banners.every(p=>reachOk(p.x,p.y)),'live banners');
+  }
+  const size=MW,count=fighters.length;
+  for(let i=0;i<125;i++){
+   const s=scale*dpr*(1+zoomK),w=cv.width/s,h=cv.height/s;
+   const x0=P.x+i*2-w/2,y0=P.y-h/2;
+   const now=performance.now();
+   terrain91(x0,y0,s,cv.width,cv.height);
+   drawMM();ctx.getImageData(0,0,1,1);mmc.getImageData(0,0,1,1);
+   if(i>=25)terrain.push(performance.now()-now);
+  }
+  for(let i=0;i<125;i++){
+   const now=performance.now();
+   update(1/60);updHud();
+   const draw=performance.now();
+   render();ctx.getImageData(0,0,1,1);
+   const done=performance.now();
+   ok(visible91.every(inView91),'offscreen sort');
+   if(war)ok(fighters.length===60&&WAR84.isActive(),'missing fighters');
+   if(i>=25){frames.push(done-draw);total.push(done-now)}
+  }
+  ok(ZID===id&&(!war||WAR84.isActive()&&fighters.length===60),'match changed '+ZID);
+  perf.push({id,size,count,gen:mean(gen),terrain:mean(terrain),frame:mean(frames),p95:percentile(frames),total:mean(total),total95:percentile(total)});
+  if(war){WAR84.endMatch('cancel');ok(ZID==='sect_cloud','war exit')}
  }
- zoneDerived();camX=P.x=SP.x;camY=P.y=SP.y;
- // Match the visible chunk loop in 06a. Flush both canvas samples.
- for(let i=0;i<125;i++){
-  const x0=SP.x+i*3-cv.width/2,y0=SP.y-cv.height/2;
-  const t=performance.now();
-  ctx.setTransform(1,0,0,1,-x0,-y0);
-  for(let y=Math.floor(y0/CPX);y<=(y0+cv.height)/CPX;y++)
-   for(let x=Math.floor(x0/CPX);x<=(x0+cv.width)/CPX;x++)
-    ctx.drawImage(chunk(x,y),x*CPX,y*CPX,CPX+.6,CPX+.6);
-  drawMM();ctx.getImageData(0,0,1,1);mmc.getImageData(0,0,1,1);
-  if(i>=25)terrain.push(performance.now()-t);
- }
- chunks.clear();
- for(let i=0;i<125;i++){
-  camX+=3;
-  const t=performance.now();render();
-  ctx.getImageData(0,0,1,1);
-  if(i>=25)frames.push(performance.now()-t);
- }
- const mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
- const p95=a=>a.sort((x,y)=>x-y)[Math.floor(.95*a.length)];
- return {rows,perf:{terrainMean:mean(terrain),terrainP95:p95(terrain),genMean:mean(gen),genP95:p95(gen),frameMean:mean(frames),frameP95:p95(frames),resolution:[cv.width,cv.height]}};
+ return {rows,perf};
 }
 run().catch(e=>{console.error(e);process.exitCode=1});

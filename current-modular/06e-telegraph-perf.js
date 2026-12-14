@@ -207,6 +207,7 @@ if (typeof drawFx === 'function') {
     if (!telegraphs.length || typeof ctx !== 'object' || !ctx) return r;
     for (var i = 0; i < telegraphs.length; i++) {
       var tg = telegraphs[i], f = tg.f;
+      if(f&&!inView91(f))continue;
       if (!f || f.dead) continue;
       var p = Math.max(0, Math.min(1, tg.t / tg.max));
       var col = tg.kind === 'danger' ? '#ff4258' : '#ffd85a';

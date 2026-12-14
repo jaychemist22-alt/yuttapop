@@ -128,7 +128,7 @@ const mm=$('mm'),mmc=mm.getContext('2d');
 /* ---------- update ---------- */
 function update(dt){
  gt+=dt;todNow=todPhase();stepObs(dt);
- for(const f of fighters){const I=f.isP?playerI():botI(f,dt);const ox=f.x,oy=f.y;stepF(f,dt,I);if(f.isP&&I.used)castQ=null;if(dt>0){f.vx=(f.x-ox)/dt;f.vy=(f.y-oy)/dt}else{f.vx=f.vy=0}
+ for(const f of fighters){const I=f.isP?playerI():worldIntent91(f,dt);const ox=f.x,oy=f.y;stepF(f,dt,I);if(f.isP&&I.used)castQ=null;if(dt>0){f.vx=(f.x-ox)/dt;f.vy=(f.y-oy)/dt}else{f.vx=f.vy=0}
  animF(f,dt);
  if(f.ai){const tp=!!P&&f.ai.tg===P&&!f.dead;if(tp&&!f._tgP)f.alertT=.9;f._tgP=tp;if((I.mx||I.my)&&!f.dead&&!f.med&&Math.hypot(f.x-ox,f.y-oy)<dt*20)f.ai.stuck+=dt;else f.ai.stuck=Math.max(0,f.ai.stuck-dt)}}
  for(const f of fighters)f._vp=!P||f===P?2:visState(P,f);

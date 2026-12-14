@@ -1,10 +1,10 @@
 {
- "version": "v9.0.3",
- "updatedAt": "2026-12-14T11:02:00Z",
- "playUrl": "https://claude.ai/artifact/Dasfh5gPfKZWgjr1BAWJpc",
- "playVersion": "1797246006-7c76",
- "singleHtml": "ยุทธภพพเนจร-v3-p9.0.3-ธาตุปราณแท้-บัฟสำนักอ่อน-2026-12-14.html",
- "modularFolder": "v3-modular-p9.0.3-ธาตุปราณแท้-บัฟสำนักอ่อน-2026-12-14",
- "has08fMerged": true,
- "notes": "v9.0.3 บนฐาน v9.0.2: ธาตุหยาง/หยิน/ไท่เก๊กมาจากปราณแท้ 24 เล่มที่สวม (เลิกสลับธาตุ 3 ปุ่มและข่มธาตุ +8%) ตารางเข้ากัน +10/+5/0 และบัฟสำนักอ่อน ลม หยก จันทรา หงส์ เมฆ ลดภูผา ผลซิม 1v1 2v2 4v4 อยู่ใน CLAUDE-HANDOFF-ถึงGemini-v9.0.3-2026-12-14.md ยังไม่ได้ลองในเบราว์เซอร์หรือมือถือจริง"
+  "version": "v9.1",
+  "updatedAt": "2026-12-14T14:19:20.329Z",
+  "playUrl": "https://jaychemist22-alt.github.io/yuttapop/v91/",
+  "playVersion": "v9.1-compact",
+  "singleHtml": "index.html",
+  "modularFolder": "current-modular",
+  "has08fMerged": false,
+  "notes": "แผนที่ 128/112 ช่อง ถนนสัตว์ขี่และระบบคัดวัตถุตามกรอบกล้อง · ทดสอบก่อนรวม"
 }

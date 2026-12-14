@@ -21,7 +21,9 @@ function botI(b,dt){
  if(inSafe(b.x,b.y)){const g1={x:SX+SW/2,y:SY+SH+60},g2={x:SX+SW+60,y:SY+SH/2};const g=Math.hypot(b.x-g1.x,b.y-g1.y)<Math.hypot(b.x-g2.x,b.y-g2.y)?g1:g2;I.mx=g.x-b.x;I.my=g.y-b.y;const l=Math.hypot(I.mx,I.my)||1;I.mx/=l;I.my/=l;b.med=false;return avoid(b,I)}
  if(A.think<=0){A.think=rand(.25,.5);
  let best=null,bd=1e9;
- for(const g of fighters){if(g===b||g.dead||inSafe(g.x,g.y)||hidden(g,b)||!hostile(b,g))continue;let d=Math.hypot(g.x-b.x,g.y-b.y);if(d>A.aggro&&g!==A.tg&&g!==b.lastBy)continue;if(d>A.aggro*1.8)continue;if(g.isP)d*=.7;if(g===A.tg)d*=.6;if(g===b.lastBy&&gt-b.lastHurt<4)d*=.4;if(d<bd){bd=d;best=g}}
+ for(const g of fighters){
+ if(!leg90()&&(g.x-b.x)**2+(g.y-b.y)**2>(A.aggro*1.8)**2)continue;
+ if(g===b||g.dead||inSafe(g.x,g.y)||hidden(g,b)||!hostile(b,g))continue;let d=Math.hypot(g.x-b.x,g.y-b.y);if(d>A.aggro&&g!==A.tg&&g!==b.lastBy)continue;if(d>A.aggro*1.8)continue;if(g.isP)d*=.7;if(g===A.tg)d*=.6;if(g===b.lastBy&&gt-b.lastHurt<4)d*=.4;if(d<bd){bd=d;best=g}}
  if(best&&best!==A.tg&&!b.med&&Math.random()<.6)say(b,pick(CHAL));
  A.tg=best;
  if(b.hp<b.mhp*.28&&A.mode!=='flee'&&best){A.mode='flee';A.fleeT=rand(3,5);if(Math.random()<.6)say(b,pick(FLEE))}
@@ -808,3 +810,33 @@ function m87_grandWar(K) {
  };
 }
 /* ==== [Claude 8.7] END 08f-merge ==== */
+
+// Throttle decisions only. Physics, cooldowns and animation still advance each tick.
+function worldIntent91(f,dt){
+ if(leg90())return botI(f,dt);
+ if(!P||f.dead||Z.dg||f.warTeam||!worlds91.has(ZID)||
+    (f.x-P.x)**2+(f.y-P.y)**2<=1400*1400){
+  f.farIntent91=null;
+  return botI(f,dt);
+ }
+ let intent=f.farIntent91;
+ if(!intent||intent.zone!==ZID||gt<intent.time||gt-intent.time>=.25-1e-8){
+  const next=botI(f,intent&&intent.zone===ZID&&gt>=intent.time?gt-intent.time:dt);
+  // Never replay a one-shot cast, dodge or attack from a previous decision.
+  f.farIntent91={mx:next.mx,my:next.my,atk:false,cast:null,zone:ZID,time:gt};
+  return next;
+ }
+ return intent;
+}
+
+// Approach the chosen banner via a bridge. A direct diagonal to the flag
+// would send many bots into the same moat and trigger simultaneous BFS.
+function laneGoal91(b,banner){
+ if(leg90()||ZID!=='war_fortress')return {x:banner.x,y:banner.y};
+ const goal=b.ai.laneGoal91||(b.ai.laneGoal91={x:0,y:0});
+ const west=b.x<34*TILE,east=b.x>=78*TILE;
+ const rotate=(west||east)&&Math.abs(b.y-banner.y)>TILE;
+ goal.x=rotate?(west?18:94)*TILE:banner.x;
+ goal.y=banner.y;
+ return goal;
+}

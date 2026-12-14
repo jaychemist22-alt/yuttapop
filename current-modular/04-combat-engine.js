@@ -576,7 +576,7 @@ function stepF(f,dt,I){
  if(f.castT>0)f.castT-=dt;
  if(f.spinT>0){f.spinT-=dt;f.spinA+=dt*22;f.spinTick-=dt;if(f.spinTick<=0){f.spinTick=.14;spinHit(f,f.spinT<.16)}}
  const gs=setOf(f),buf=Math.min(1.45,(1+(f.hasteF||0))*(f.stealthT>0?(f.sc==='venom'?1.08:1.18):1)),deb=Math.max(.45,(1-(f.slowF||0))*(f.bellT>0?.6:1)),sp=f.rootT>0?0:f.speed*buf*deb*(f.atkT>0?.3:1)*(f.spinT>0?.65:1)*(f.castT>0?.2:1)*(f.parry?(gs&&gs.guard360?gs.guardSpd:.4):1)*(f.qgRun?qgSpd90(f):1);/* [Claude 9.0] run tier */
- if(ml>.12){if(f.atkT<=0&&f.castT<=0&&f.spinT<=0&&!f.parry)f.fa=Math.atan2(my,mx);f.moving=tryMove(f,mx*sp*dt,my*sp*dt);if(f.moving)f.walk+=dt*11*Math.min(1,ml+.3)}
+ if(ml>.12){if(f.atkT<=0&&f.castT<=0&&f.spinT<=0&&!f.parry)f.fa=Math.atan2(my,mx);const walkSpeed91=leg90()?sp:sp*roadSpeedMul91(f);f.moving=tryMove(f,mx*walkSpeed91*dt,my*walkSpeed91*dt);if(f.moving)f.walk+=dt*11*Math.min(1,ml+.3)}
  const c=Math.cos(f.fa);if(c>.2)f.face=1;else if(c<-.2)f.face=-1;
 }
 /* ancient arts: extra golden wave after each attack skill (+30% reach); ancient neigong passives */
